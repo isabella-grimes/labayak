@@ -11,6 +11,7 @@ const WalletTransaction = model.define("wallet_transaction", {
   reason: model.enum([
     "topup",
     "order_payment",
+    "hotel_booking",
     "refund",
     "adjustment",
     "reversal",

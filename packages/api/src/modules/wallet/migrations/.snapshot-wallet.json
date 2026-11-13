@@ -564,6 +564,7 @@
           "enumItems": [
             "topup",
             "order_payment",
+            "hotel_booking",
             "refund",
             "adjustment",
             "reversal"
