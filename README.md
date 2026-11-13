@@ -38,9 +38,57 @@ Labayak connects Umrah service providers with the agencies that sell group Umrah
 4. **M4 Orders and payouts:** orders split per vendor, commission calculated, payment gateway, vendor payouts
 5. **M5 Storefront UX:** fast, animated, mobile-first experience
 
+## Repository layout
+
+```
+packages/api/      Mercur (Medusa v2) backend: modules, workflows, API routes, seed
+apps/admin/        Admin panel (operator), dev port 7000
+apps/vendor/       Vendor panel (sellers), dev port 7001
+apps/storefront/   Next.js storefront for agencies, port 3000
+docker-compose.yml Local Postgres + Redis
+```
+
+Built from the official Mercur **v2.4.1** `basic` template and storefront.
+
 ## Getting started
 
-The project hasn't been scaffolded yet. Open this repo in Claude Code and follow [`docs/build-prompt.md`](docs/build-prompt.md).
+Requirements: Node 22.23+ (24 LTS recommended), [Bun](https://bun.sh) 1.3+, and Docker (or a local PostgreSQL 14+ and Redis).
+
+```bash
+# 1. Start Postgres and Redis
+docker compose up -d
+
+# 2. Install dependencies
+bun install
+
+# 3. Configure the backend
+cp packages/api/.env.template packages/api/.env
+#    set DATABASE_URL=postgres://postgres:postgres@localhost:5432/labayak
+
+# 4. Build, migrate and seed (Saudi Arabia region, SAR)
+cd packages/api
+bun run build
+bunx medusa db:migrate
+bun run seed
+bunx medusa user -e admin@labayak.local --invite   # prints an admin invite token
+cd ../..
+
+# 5. Configure the storefront
+cp apps/storefront/.env.template apps/storefront/.env
+#    set NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY (Admin → Settings → Publishable API keys)
+
+# 6. Run everything
+bun run dev
+```
+
+| App | URL |
+|-----|-----|
+| API | http://localhost:9000 |
+| Admin panel | http://localhost:7000 |
+| Vendor panel | http://localhost:7001 (register at `/register`) |
+| Storefront | http://localhost:3000 |
+
+The seed currently loads Mercur's demo sellers (`seller@mercur.dev` / `supersecret`) and demo products, priced in SAR. These will be replaced with Umrah service data in M2.
 
 ---
 

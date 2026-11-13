@@ -7,12 +7,17 @@ Labayak is a B2B multivendor marketplace for group Umrah packages. It is **Power
 - **Vendor**: lists services in one or more categories: Visa, Hotels, Catering, Transport.
 - **Agency** (the buyer): builds a group package from several vendors' services and checks out.
 
-## Architecture (planned)
-- `/apps/backend`: Mercur on Medusa v2. Read https://docs.mercurjs.com and don't guess commands.
-- `/apps/storefront`: Next.js App Router, TypeScript, Tailwind, next-intl (Arabic RTL and English).
-- `/apps/vendor`: the Mercur vendor panel, if it's separate.
-- `/packages/shared`: shared types.
-- Local Postgres and Redis through docker-compose.
+## Architecture
+Scaffolded from the Mercur v2.4.1 `basic` template (Turborepo + Bun workspaces):
+- `packages/api/`: Mercur on Medusa v2 — custom modules, workflows, links, API routes, subscribers, `src/scripts/seed.ts`.
+- `apps/admin/`: admin panel host app (port 7000). Extend via `src/routes`, `src/widgets`, `src/_navigation.ts`.
+- `apps/vendor/`: vendor panel host app (port 7001). Same extension points.
+- `apps/storefront/`: Next.js storefront (port 3000). Still the Mercur demo design — to be rebuilt for Labayak (Arabic RTL + English, Umrah package builder).
+- `docker-compose.yml`: local Postgres + Redis.
+
+Mercur's own agent guidance follows; read the bundled docs in `node_modules/@mercurjs/docs` before changing marketplace logic.
+
+@AGENTS.md
 
 ## Rules
 - Currency SAR. Support Arabic RTL from day one.
@@ -22,4 +27,4 @@ Labayak is a B2B multivendor marketplace for group Umrah packages. It is **Power
 - Branches: `feature/*` and `fix/*`. Changes reach `main` through PRs.
 - Ask before anything you can't undo.
 
-The full setup task is in `docs/build-prompt.md`.
+The original setup brief is in `docs/build-prompt.md`; the scaffold is done.
