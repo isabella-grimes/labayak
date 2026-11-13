@@ -5,7 +5,13 @@ import { WALLET_MODULE, WalletModuleService } from "../../../modules/wallet"
 export type WalletTransactionInput = {
   customer_id: string
   type: "credit" | "debit"
-  reason: "topup" | "order_payment" | "refund" | "adjustment" | "reversal"
+  reason:
+    | "topup"
+    | "order_payment"
+    | "hotel_booking"
+    | "refund"
+    | "adjustment"
+    | "reversal"
   amount: number | string
   currency_code?: string
   reference?: string | null

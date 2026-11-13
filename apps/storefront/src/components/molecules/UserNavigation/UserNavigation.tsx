@@ -17,6 +17,10 @@ const navigationItems = [
     label: "account.wallet",
     href: "/user/wallet",
   },
+  {
+    label: "account.hotelBookings",
+    href: "/user/hotel-bookings",
+  },
   // {
   //   label: "Messages",
   //   href: "/user/messages",

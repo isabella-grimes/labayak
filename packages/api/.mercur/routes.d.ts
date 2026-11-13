@@ -510,6 +510,7 @@ export type Routes = {
             };
         };
         custom: typeof import("../src/api/admin/custom/route");
+        hotelBookings: typeof import("../src/api/admin/hotel-bookings/route");
         wallet: {
             topups: typeof import("../src/api/admin/wallet/topups/route") & {
                 $id: {
@@ -650,6 +651,15 @@ export type Routes = {
             };
         };
         custom: typeof import("../src/api/store/custom/route");
+        hotels: typeof import("../src/api/store/hotels/route") & {
+            $id: typeof import("../src/api/store/hotels/[id]/route");
+            bookings: typeof import("../src/api/store/hotels/bookings/route") & {
+                $id: typeof import("../src/api/store/hotels/bookings/[id]/route") & {
+                    cancel: typeof import("../src/api/store/hotels/bookings/[id]/cancel/route");
+                };
+            };
+            quotes: typeof import("../src/api/store/hotels/quotes/route");
+        };
         wallet: typeof import("../src/api/store/wallet/route") & {
             topups: typeof import("../src/api/store/wallet/topups/route");
             transactions: typeof import("../src/api/store/wallet/transactions/route");

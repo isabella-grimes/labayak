@@ -51,6 +51,18 @@ docker-compose.yml Local Postgres + Redis
 
 Built from the official Mercur **v2.4.1** `basic` template and storefront.
 
+## Hotels (LiteAPI)
+
+Agencies search live hotel availability in **Makkah and Madinah** (sorted by distance to the Haram), open a hotel to see rooms, meal plans and cancellation rules, and book by paying from their wallet.
+
+- Prices shown to agencies = LiteAPI net price + `HOTEL_MARKUP_PERCENT` (default 8%). Agencies never see Labayak's cost.
+- Choosing a room re-checks price and availability with LiteAPI and holds it for 20 minutes.
+- Booking debits the wallet, then books with LiteAPI (paid from Labayak's LiteAPI account). If LiteAPI fails, the debit is reversed automatically.
+- Cancelling refunds the wallet in proportion to what the hotel refunds.
+- Admins see every booking, its cost and margin in **Admin → Hotel Bookings**.
+
+Setup: create an account at liteapi.travel and set `LITEAPI_KEY` in `packages/api/.env`. Sandbox keys (`sand_…`) make test bookings only; switch to a production key (`prod_…`) and fund your LiteAPI account to go live.
+
 ## Payments
 
 | Method | How it works | Setup |

@@ -167,7 +167,7 @@ async function LocalizedHero() {
       heading={t("home.heroTitle")}
       paragraph={t("home.heroText")}
       buttons={[
-        { label: t("home.buy"), path: "/categories" },
+        { label: t("home.buy"), path: "/hotels" },
         {
           label: t("home.sell"),
           path:
