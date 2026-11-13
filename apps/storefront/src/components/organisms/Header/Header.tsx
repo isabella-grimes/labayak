@@ -12,6 +12,8 @@ import { listCategories } from "@/lib/data/categories"
 import { listRegions } from "@/lib/data/regions"
 import { ParentCategoryLinks } from "@/components/molecules/ParentCategoryLinks/ParentCategoryLinks"
 import { HeaderAccount, HeaderAccountFallback } from "./HeaderAccount"
+import { WalletBalance } from "@/components/molecules/WalletBalance/WalletBalance"
+import { LanguageSwitcher } from "@/i18n/LanguageSwitcher"
 
 export const Header = async () => {
   const [regions, { categories, parentCategories }] = await Promise.all([
@@ -34,7 +36,7 @@ export const Header = async () => {
             categories={categories}
           />
         </div>
-        <div className="flex lg:justify-center lg:w-1/3 items-center pl-4 lg:pl-0">
+        <div className="flex lg:justify-center lg:w-1/3 items-center ps-4 lg:ps-0">
           <LocalizedClientLink href="/" className="text-2xl font-bold" data-testid="header-logo-link">
             <Image
               src="/Logo.svg"
@@ -46,7 +48,12 @@ export const Header = async () => {
           </LocalizedClientLink>
         </div>
         <div className="flex items-center justify-end gap-2 lg:gap-4 w-full lg:w-1/3 py-2" data-testid="header-actions">
-          <CountrySelector regions={regions} />
+          {/* Labayak sells in one region; the picker only appears if more are added. */}
+          {regions.length > 1 && <CountrySelector regions={regions} />}
+          <LanguageSwitcher />
+          <Suspense fallback={null}>
+            <WalletBalance />
+          </Suspense>
           <Suspense fallback={<HeaderAccountFallback />}>
             <HeaderAccount />
           </Suspense>

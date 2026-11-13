@@ -510,6 +510,17 @@ export type Routes = {
             };
         };
         custom: typeof import("../src/api/admin/custom/route");
+        wallet: {
+            topups: typeof import("../src/api/admin/wallet/topups/route") & {
+                $id: {
+                    approve: typeof import("../src/api/admin/wallet/topups/[id]/approve/route");
+                    reject: typeof import("../src/api/admin/wallet/topups/[id]/reject/route");
+                };
+            };
+            wallets: typeof import("../src/api/admin/wallet/wallets/route") & {
+                $customerId: typeof import("../src/api/admin/wallet/wallets/[customer_id]/route");
+            };
+        };
     };
     auth: {
         $actorType: {
@@ -639,6 +650,10 @@ export type Routes = {
             };
         };
         custom: typeof import("../src/api/store/custom/route");
+        wallet: typeof import("../src/api/store/wallet/route") & {
+            topups: typeof import("../src/api/store/wallet/topups/route");
+            transactions: typeof import("../src/api/store/wallet/transactions/route");
+        };
     };
     vendor: {
         campaigns: typeof import("@mercurjs/core/api/vendor/campaigns/route") & {

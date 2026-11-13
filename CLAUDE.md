@@ -21,7 +21,10 @@ Mercur's own agent guidance follows; read the bundled docs in `node_modules/@mer
 
 ## Rules
 - Currency SAR. Support Arabic RTL from day one.
-- Payments go through a Saudi gateway (Moyasar, HyperPay or Tap). Don't assume Stripe Connect.
+- Payments: agency **wallet** (prepaid, topped up by bank transfer and approved by an admin) plus **Tabby** and **Tamara**. No card gateway for now. Don't assume Stripe Connect.
+  - Wallet money only moves through `applyWalletTransaction` (`packages/api/src/workflows/wallet/utils`), under a per-agency lock, with a ledger row for every change.
+  - Checkout debit happens in the `validate` hook of Mercur's cart completion (`src/workflows/hooks/wallet-checkout.ts`) and is compensated automatically if the order fails.
+- Storefront text goes through `src/i18n` (`useT()` in client components, `getT()` in server components). Add every new string to both `en.ts` and `ar.ts`. Use logical Tailwind classes (`ms-`, `pe-`, `text-start`) so layouts mirror in RTL.
 - Animations: Motion and Lenis. Animate only transform and opacity, respect `prefers-reduced-motion`, and lazy-load heavy animated components. Lighthouse budget: performance 90 or higher, LCP under 2.5s, CLS under 0.1.
 - TypeScript strict. Never commit secrets: use `.env.example`.
 - Branches: `feature/*` and `fix/*`. Changes reach `main` through PRs.

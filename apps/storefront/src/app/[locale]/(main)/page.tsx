@@ -1,3 +1,5 @@
+import { getT } from "@/i18n/server"
+import { Suspense } from "react"
 import { BannerSection } from '@/components/sections/BannerSection/BannerSection';
 import { BlogSection } from '@/components/sections/BlogSection/BlogSection';
 import { Hero } from '@/components/sections/Hero/Hero';
@@ -141,20 +143,9 @@ export default async function Home({
         }}
       />
 
-      <Hero
-        image="/images/hero/Image.jpg"
-        heading="Snag your style in a flash"
-        paragraph="Buy, sell, and discover pre-loved gems from the trendiest brands."
-        buttons={[
-          { label: "Buy now", path: "/categories" },
-          {
-            label: "Sell now",
-            path:
-              process.env.NEXT_PUBLIC_VENDOR_URL ||
-              "https://vendor.mercurjs.com",
-          },
-        ]}
-      />
+      <Suspense fallback={null}>
+        <LocalizedHero />
+      </Suspense>
       <div className="px-4 lg:px-8 w-full">
         <HomeProductSection heading="trending listings" locale={locale} home />
       </div>
@@ -165,5 +156,25 @@ export default async function Home({
       <ShopByStyleSection />
       <BlogSection />
     </main>
+  )
+}
+
+async function LocalizedHero() {
+  const { t } = await getT()
+  return (
+    <Hero
+      image="/images/hero/Image.jpg"
+      heading={t("home.heroTitle")}
+      paragraph={t("home.heroText")}
+      buttons={[
+        { label: t("home.buy"), path: "/categories" },
+        {
+          label: t("home.sell"),
+          path:
+            process.env.NEXT_PUBLIC_VENDOR_URL ||
+            "http://localhost:7001/register",
+        },
+      ]}
+    />
   )
 }

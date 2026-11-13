@@ -10,6 +10,7 @@ import { ProfileIcon } from "@/icons"
 import { HttpTypes } from "@medusajs/types"
 import { useUnreads } from "@talkjs/react"
 import { useState } from "react"
+import { useT } from "@/i18n/I18nProvider"
 
 export const UserDropdown = ({
   isLoggedIn,
@@ -17,6 +18,7 @@ export const UserDropdown = ({
   isLoggedIn: boolean
 }) => {
   const [open, setOpen] = useState(false)
+  const t = useT()
 
   const unreads = useUnreads()
 
@@ -39,10 +41,11 @@ export const UserDropdown = ({
           <div className="p-1">
             <div className="lg:w-[200px]">
               <h3 className="uppercase heading-xs border-b p-4">
-                Your account
+                {t("account.yourAccount")}
               </h3>
             </div>
-            <NavigationItem href="/user/orders">Orders</NavigationItem>
+            <NavigationItem href="/user/orders">{t("account.orders")}</NavigationItem>
+            <NavigationItem href="/user/wallet">{t("account.wallet")}</NavigationItem>
             {/* <NavigationItem href="/user/messages" className="relative">
               Messages
               {Boolean(unreads?.length) && (
@@ -52,15 +55,15 @@ export const UserDropdown = ({
               )}
             </NavigationItem>
             <NavigationItem href="/user/returns">Returns</NavigationItem> */}
-            <NavigationItem href="/user/addresses">Addresses</NavigationItem>
+            <NavigationItem href="/user/addresses">{t("account.addresses")}</NavigationItem>
             <Divider />
-            <NavigationItem href="/user/settings">Settings</NavigationItem>
+            <NavigationItem href="/user/settings">{t("account.settings")}</NavigationItem>
             <LogoutButton />
           </div>
         ) : (
           <div className="p-1">
-            <NavigationItem href="/login">Login</NavigationItem>
-            <NavigationItem href="/register">Register</NavigationItem>
+            <NavigationItem href="/login">{t("account.login")}</NavigationItem>
+            <NavigationItem href="/register">{t("account.register")}</NavigationItem>
           </div>
         )}
       </Dropdown>

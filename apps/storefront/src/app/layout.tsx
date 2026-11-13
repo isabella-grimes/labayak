@@ -27,15 +27,21 @@ export default function RootLayout({
 }>) {
   const cartPromise = retrieveCart();
 
-  // LocaleProvider sets the visitor's language once the [locale] segment renders.
-  const htmlLang = 'en';
-
   return (
     <html
-      lang={htmlLang}
+      lang="en"
+      dir="ltr"
       className=""
+      suppressHydrationWarning
     >
       <head>
+        {/* Set language + direction from the cookie before first paint, so an
+            Arabic page never flashes left-to-right (no layout shift). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var m=document.cookie.match(/(?:^|; )labayak_lang=(ar|en)/);var l=m?m[1]:${JSON.stringify(process.env.NEXT_PUBLIC_DEFAULT_LANG === 'ar' ? 'ar' : 'en')};var d=document.documentElement;d.lang=l==='ar'?'ar-SA':'en-SA';d.dir=l==='ar'?'rtl':'ltr';}catch(e){}})();`
+          }}
+        />
         <link
           rel="preconnect"
           href="https://i.imgur.com"
@@ -85,7 +91,7 @@ export default function RootLayout({
       </head>
       <body className="relative bg-primary text-secondary antialiased">
         <Providers cartPromise={cartPromise}>{children}</Providers>
-        <Toaster position="top-right" />
+        <Toaster position="top-center" />
       </body>
     </html>
   );

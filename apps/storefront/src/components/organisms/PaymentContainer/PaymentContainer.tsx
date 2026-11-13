@@ -8,6 +8,7 @@ import { CardElement } from "@stripe/react-stripe-js"
 import { StripeCardElementOptions } from "@stripe/stripe-js"
 import PaymentTest from "./PaymentTest"
 import { StripeContext } from "./StripeWrapper"
+import { useT } from "@/i18n/I18nProvider"
 
 type PaymentContainerProps = {
   paymentProviderId: string
@@ -25,6 +26,7 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
   children,
 }) => {
   const isDevelopment = process.env.NODE_ENV === "development"
+  const t = useT()
 
   return (
     <RadioGroupOption
@@ -42,7 +44,7 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
         <div className="flex items-center gap-x-4">
           <Radio value={selectedPaymentOptionId === paymentProviderId} />
           <Text className="text-base-regular">
-            {paymentInfoMap[paymentProviderId]?.title || paymentProviderId}
+            {t(paymentInfoMap[paymentProviderId]?.title || paymentProviderId)}
           </Text>
           {isManual(paymentProviderId) && isDevelopment && (
             <PaymentTest className="hidden small:block" />

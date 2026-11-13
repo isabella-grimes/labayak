@@ -1,10 +1,23 @@
 import React from "react"
-import { Cash, CreditCard } from "@medusajs/icons"
+import { Cash, CreditCard, CurrencyDollar } from "@medusajs/icons"
 
 export const paymentInfoMap: Record<
   string,
   { title: string; icon: React.JSX.Element }
 > = {
+  // Labayak payment methods. Titles are dictionary keys (src/i18n).
+  pp_wallet_wallet: {
+    title: "checkout.payFromWallet",
+    icon: <CurrencyDollar />,
+  },
+  pp_tabby_tabby: {
+    title: "checkout.tabby",
+    icon: <CreditCard />,
+  },
+  pp_tamara_tamara: {
+    title: "checkout.tamara",
+    icon: <CreditCard />,
+  },
   pp_stripe_stripe: {
     title: "Credit card",
     icon: <CreditCard />,
@@ -34,6 +47,10 @@ export const isStripe = (providerId?: string) => {
 export const isPaypal = (providerId?: string) => {
   return providerId?.startsWith("pp_paypal")
 }
+export const isWallet = (providerId?: string) => providerId === "pp_wallet_wallet"
+export const isBnpl = (providerId?: string) =>
+  providerId === "pp_tabby_tabby" || providerId === "pp_tamara_tamara"
+
 export const isManual = (providerId?: string) => {
   return providerId?.startsWith("pp_system_default")
 }

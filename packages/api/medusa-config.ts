@@ -16,6 +16,37 @@ const dashboardAppDir = (name: string) => {
   return fs.existsSync(bundled) ? bundled : path.join(__dirname, `../../apps/${name}`)
 }
 
+// Payment methods offered to agencies.
+// - Wallet (prepaid balance topped up by bank transfer) is always on.
+// - Tabby and Tamara switch on only when their keys are set, so local dev and
+//   CI run without merchant accounts.
+const paymentProviders: { resolve: string; id: string; options: Record<string, unknown> }[] = [
+  { resolve: './src/modules/wallet-payment', id: 'wallet', options: {} },
+]
+
+if (process.env.TABBY_SECRET_KEY && process.env.TABBY_MERCHANT_CODE) {
+  paymentProviders.push({
+    resolve: './src/modules/tabby',
+    id: 'tabby',
+    options: {
+      secret_key: process.env.TABBY_SECRET_KEY,
+      merchant_code: process.env.TABBY_MERCHANT_CODE,
+      api_url: process.env.TABBY_API_URL || 'https://api.tabby.sa',
+    },
+  })
+}
+
+if (process.env.TAMARA_API_TOKEN) {
+  paymentProviders.push({
+    resolve: './src/modules/tamara',
+    id: 'tamara',
+    options: {
+      api_token: process.env.TAMARA_API_TOKEN,
+      api_url: process.env.TAMARA_API_URL || 'https://api-sandbox.tamara.co',
+    },
+  })
+}
+
 module.exports = withMercur({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
@@ -32,6 +63,15 @@ module.exports = withMercur({
     seller_registration: true
   },
   modules: [
+    {
+      resolve: './src/modules/wallet',
+    },
+    {
+      resolve: '@medusajs/medusa/payment',
+      options: {
+        providers: paymentProviders,
+      },
+    },
     {
       resolve: '@mercurjs/core/modules/admin-ui',
       options: {

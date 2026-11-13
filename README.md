@@ -28,7 +28,8 @@ Labayak connects Umrah service providers with the agencies that sell group Umrah
 - **Storefront:** Next.js (App Router), TypeScript, Tailwind
 - **Animations:** Motion and Lenis, held to a Lighthouse performance budget
 - **Data:** PostgreSQL and Redis
-- **Market:** SAR currency, Arabic (RTL) and English, a Saudi payment gateway (Moyasar, HyperPay or Tap)
+- **Market:** SAR currency, Arabic (RTL) and English
+- **Payments:** agency wallet (bank-transfer top-ups), Tabby, Tamara
 
 ## Roadmap
 
@@ -49,6 +50,16 @@ docker-compose.yml Local Postgres + Redis
 ```
 
 Built from the official Mercur **v2.4.1** `basic` template and storefront.
+
+## Payments
+
+| Method | How it works | Setup |
+|--------|--------------|-------|
+| **Wallet** | Agencies transfer money to Labayak's bank account and report it on **Account → Wallet**. An admin checks the statement and approves it in **Admin → Agency Wallets**, which credits the balance. At checkout the order total is debited; refunds go back to the wallet automatically. | Set `LABAYAK_BANK_*` in `packages/api/.env` |
+| **Tabby** | Pay in 4. The agency is redirected to Tabby; the order is only created once Tabby reports the payment as authorised. | `TABBY_SECRET_KEY`, `TABBY_MERCHANT_CODE` |
+| **Tamara** | Pay later in instalments, same redirect flow; the order is authorised with Tamara before it's created. | `TAMARA_API_TOKEN`, `TAMARA_API_URL` |
+
+After changing payment keys, run `bunx medusa exec ./src/scripts/enable-payment-providers.ts` in `packages/api` to turn the methods on for the Saudi region.
 
 ## Getting started
 
@@ -71,6 +82,7 @@ bun run build
 bunx medusa db:migrate
 bun run seed
 bunx medusa user -e admin@labayak.local --invite   # prints an admin invite token
+#    (the seed also enables the wallet payment method for the Saudi region)
 cd ../..
 
 # 5. Configure the storefront
@@ -84,8 +96,8 @@ bun run dev
 | App | URL |
 |-----|-----|
 | API | http://localhost:9000 |
-| Admin panel | http://localhost:7000 |
-| Vendor panel | http://localhost:7001 (register at `/register`) |
+| Admin panel | http://localhost:7000/dashboard |
+| Vendor panel | http://localhost:7001/seller (register at `/seller/register`) |
 | Storefront | http://localhost:3000 |
 
 The seed currently loads Mercur's demo sellers (`seller@mercur.dev` / `supersecret`) and demo products, priced in SAR. These will be replaced with Umrah service data in M2.
