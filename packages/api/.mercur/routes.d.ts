@@ -517,6 +517,22 @@ export type Routes = {
         orderTransfers: typeof import("../src/api/admin/order-transfers/route") & {
             $id: typeof import("../src/api/admin/order-transfers/[id]/route");
         };
+        providers: typeof import("../src/api/admin/providers/route") & {
+            $sellerId: {
+                serviceTypes: {
+                    $id: typeof import("../src/api/admin/providers/[seller_id]/service-types/[id]/route");
+                };
+            };
+        };
+        quoteRequests: typeof import("../src/api/admin/quote-requests/route") & {
+            $id: typeof import("../src/api/admin/quote-requests/[id]/route");
+        };
+        serviceListings: typeof import("../src/api/admin/service-listings/route") & {
+            $id: typeof import("../src/api/admin/service-listings/[id]/route");
+        };
+        serviceTypes: typeof import("../src/api/admin/service-types/route") & {
+            $id: typeof import("../src/api/admin/service-types/[id]/route");
+        };
         wallet: {
             topups: typeof import("../src/api/admin/wallet/topups/route") & {
                 $id: {
@@ -668,6 +684,12 @@ export type Routes = {
             };
             quotes: typeof import("../src/api/store/hotels/quotes/route");
         };
+        marketplace: {
+            stats: typeof import("../src/api/store/marketplace/stats/route");
+        };
+        quoteRequests: typeof import("../src/api/store/quote-requests/route");
+        serviceTypes: typeof import("../src/api/store/service-types/route");
+        services: typeof import("../src/api/store/services/route");
         wallet: typeof import("../src/api/store/wallet/route") & {
             topups: typeof import("../src/api/store/wallet/topups/route");
             transactions: typeof import("../src/api/store/wallet/transactions/route");
@@ -958,5 +980,14 @@ export type Routes = {
         };
         stores: typeof import("@mercurjs/core/api/vendor/stores/route");
         uploads: typeof import("@mercurjs/core/api/vendor/uploads/route");
+        providerSignup: {
+            serviceTypes: typeof import("../src/api/vendor/provider-signup/service-types/route");
+        };
+        provider: {
+            serviceTypes: typeof import("../src/api/vendor/provider/service-types/route");
+        };
+        serviceListings: typeof import("../src/api/vendor/service-listings/route") & {
+            $id: typeof import("../src/api/vendor/service-listings/[id]/route");
+        };
     };
 };

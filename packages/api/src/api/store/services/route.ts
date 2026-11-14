@@ -4,13 +4,14 @@ import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../../
 
 /**
  * GET /store/services?type=visa&visa_kind=umrah
- * Services agencies can buy: approved, active, priced, from open providers
- * (or Labayak-managed). Extra query keys filter on listing details.
+ * The public marketplace: approved, active, priced services from open
+ * providers (or Labayak-managed). ?limit caps the list; other query keys
+ * filter on listing details.
  */
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const svc: ProviderCatalogModuleService = req.scope.resolve(PROVIDER_CATALOG_MODULE)
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-  const { type, ...detailFilters } = req.query as Record<string, string>
+  const { type, limit, q, ...detailFilters } = req.query as Record<string, string>
 
   const types = await svc.listServiceTypes({ is_active: true, ...(type ? { handle: type } : {}) })
   if (!types.length) {
@@ -48,7 +49,12 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
         ? { name: l.provider_name, managed: true, logo: null }
         : { name: (openSellers.get(l.seller_id!) as any)?.name, managed: false, logo: (openSellers.get(l.seller_id!) as any)?.logo ?? null },
     }))
+    .filter((s) => {
+      const needle = (q ?? "").trim().toLowerCase()
+      return !needle || [s.title, s.title_ar, s.provider.name].some((v) => (v ?? "").toLowerCase().includes(needle))
+    })
     .sort((a, b) => a.fee - b.fee)
 
-  res.json({ services })
+  const max = Math.min(Math.max(Number(limit) || 200, 1), 500)
+  res.json({ services: services.slice(0, max), count: services.length })
 }

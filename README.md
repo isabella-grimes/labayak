@@ -79,6 +79,15 @@ The two sites are the same storefront code (`apps/storefront`) run in two modes 
 - **Hotel prices** use a trade markup on the agents site (`HOTEL_MARKUP_PERCENT`) and a retail markup on the customer site (`HOTEL_MARKUP_PERCENT_B2C`).
 - **Vendors** see orders from both sites in their panel; **admins** see everything, with the site shown on orders and hotel bookings.
 
+## Marketplace, quotations and providers
+
+Both sites share the same public pages, all fed live from the backend the admin panel manages:
+
+- **Home**: service categories, live counts (providers, services, agencies) and recently approved services. No hard-coded numbers.
+- **Marketplace** (`/marketplace`): approved services with fees, filtered by category and search. Categories come from **Admin → Service Types**; listings from **Admin → Service Listings** and the provider panel's **My Services**.
+- **Request quotation** (`/request-quotation`): open to guests and signed-in buyers. Requests land in **Admin → Quotation Requests**, tagged with the site they came from; the admin replies with a price, which signed-in buyers see on the same page.
+- **Become a provider** (`/become-vendor`): explains the steps and links to provider signup (`NEXT_PUBLIC_VENDOR_URL`). Providers choose their service types at signup, wait for approval in **Admin → Service Providers**, then list services with fees for approval.
+
 ## Payments
 
 | Method | Site | How it works | Setup |

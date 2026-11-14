@@ -13,6 +13,9 @@ export function LabayakLogo({ className }: { className?: string }) {
       role="img"
       aria-label="Labayak"
       className={className}
+      // The wordmark is Latin: keep it left-to-right on Arabic pages too.
+      direction="ltr"
+      style={{ direction: "ltr" }}
       xmlns="http://www.w3.org/2000/svg"
     >
       <path d="M10 30 L10 12 L14 8 L18 12 L18 30 Z" fill="rgb(var(--bg-action-primary))" />

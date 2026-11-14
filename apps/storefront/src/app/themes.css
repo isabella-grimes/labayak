@@ -158,3 +158,39 @@
     transition: background-color 250ms ease, color 250ms ease, border-color 250ms ease !important;
   }
 }
+
+/* ── Marketplace homepage ─────────────────────────────────────────────── */
+.labayak-hero {
+  background:
+    radial-gradient(60% 90% at 85% 0%, rgba(var(--bg-action-primary), 0.22), transparent 60%),
+    radial-gradient(50% 80% at 0% 100%, rgba(var(--bg-action-primary), 0.12), transparent 60%),
+    rgb(var(--bg-secondary));
+}
+
+/* Fade-up on scroll: transform and opacity only, no JavaScript. Browsers
+ * without scroll timelines simply show the content. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: labayak-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+  .lift {
+    transition: transform 0.2s ease;
+  }
+  .lift:hover {
+    transform: translateY(-3px);
+  }
+}
+@keyframes labayak-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -17,6 +17,7 @@ import {
 } from "./validators/hotels"
 import { AdminReviewOrderTransfer, StoreSubmitOrderTransfer } from "./validators/order-transfer"
 import { AdminReviewAgency } from "./validators/agencies"
+import { AdminUpdateQuoteRequest, StoreCreateQuoteRequest } from "./validators/quote-request"
 import { protectAccountType, tagNewCustomer } from "../lib/accounts/middleware"
 import {
   AdminCreateManagedListing,
@@ -30,6 +31,13 @@ import {
 
 export default defineMiddlewares({
   routes: [
+    // Quotation requests: open to guests; signed-in buyers get theirs linked.
+    {
+      matcher: "/store/quote-requests",
+      middlewares: [authenticate("customer", ["session", "bearer"], { allowUnauthenticated: true })],
+    },
+    { matcher: "/store/quote-requests", method: ["POST"], middlewares: [validateAndTransformBody(StoreCreateQuoteRequest)] },
+    { matcher: "/admin/quote-requests/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpdateQuoteRequest)] },
     // The site (publishable key) decides whether a new account is an agency.
     { matcher: "/store/customers", method: ["POST"], middlewares: [tagNewCustomer] },
     { matcher: "/store/customers/me", method: ["POST"], middlewares: [protectAccountType] },

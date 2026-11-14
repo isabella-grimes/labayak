@@ -1,11 +1,12 @@
-import { getT } from "@/i18n/server"
 import { Suspense } from "react"
-import { BannerSection } from '@/components/sections/BannerSection/BannerSection';
-import { BlogSection } from '@/components/sections/BlogSection/BlogSection';
-import { Hero } from '@/components/sections/Hero/Hero';
-import { HomeCategories } from '@/components/sections/HomeCategories/HomeCategories';
-import { HomeProductSection } from '@/components/sections/HomeProductSection/HomeProductSection';
-import { ShopByStyleSection } from '@/components/sections/ShopByStyle/ShopByStyleSection';
+import {
+  ClosingCta,
+  HowItWorks,
+  MarketplaceHero,
+  MarketplacePreview,
+  ServicesGrid,
+  StatsBar,
+} from "@/components/sections/Marketplace/HomeSections"
 
 import type { Metadata } from "next"
 import { getBaseUrl } from "@/lib/helpers/base-url"
@@ -108,14 +109,7 @@ export default async function Home({
     "Labayak — Group Umrah Marketplace"
 
   return (
-    <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start text-primary">
-      <link
-        rel="preload"
-        as="image"
-        href="/images/hero/Image.jpg"
-        imageSrcSet="/images/hero/Image.jpg 700w"
-        imageSizes="(min-width: 1024px) 50vw, 100vw"
-      />
+    <main className="flex w-full flex-col gap-12 text-primary">
       <Script
         id="ld-org"
         type="application/ld+json"
@@ -143,38 +137,24 @@ export default async function Home({
         }}
       />
 
-      <Suspense fallback={null}>
-        <LocalizedHero />
+      <Suspense fallback={<div className="labayak-hero w-full h-[420px]" />}>
+        <MarketplaceHero />
       </Suspense>
-      <div className="px-4 lg:px-8 w-full">
-        <HomeProductSection heading="trending listings" locale={locale} home />
-      </div>
-      <div className="px-4 lg:px-8 w-full">
-        <HomeCategories heading="SHOP BY CATEGORY" />
-      </div>
-      <BannerSection />
-      <ShopByStyleSection />
-      <BlogSection />
+      <Suspense fallback={null}>
+        <StatsBar />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ServicesGrid />
+      </Suspense>
+      <Suspense fallback={null}>
+        <MarketplacePreview />
+      </Suspense>
+      <Suspense fallback={null}>
+        <HowItWorks />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ClosingCta />
+      </Suspense>
     </main>
-  )
-}
-
-async function LocalizedHero() {
-  const { t } = await getT()
-  return (
-    <Hero
-      image="/images/hero/Image.jpg"
-      heading={t("home.heroTitle")}
-      paragraph={t("home.heroText")}
-      buttons={[
-        { label: t("home.buy"), path: "/hotels" },
-        {
-          label: t("home.sell"),
-          path:
-            process.env.NEXT_PUBLIC_VENDOR_URL ||
-            "http://localhost:7001/register",
-        },
-      ]}
-    />
   )
 }

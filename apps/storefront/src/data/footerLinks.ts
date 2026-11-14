@@ -1,9 +1,11 @@
 // Labels are dictionary keys (see src/i18n/dictionaries).
 const links = {
   customerServices: [
-    { label: 'footer.faqs', path: '#' },
+    { label: 'mp.nav.marketplace', path: '/marketplace' },
+    { label: 'mp.nav.hotels', path: '/hotels' },
+    { label: 'mp.nav.quote', path: '/request-quotation' },
+    { label: 'mp.nav.vendor', path: '/become-vendor' },
     { label: 'footer.trackOrder', path: '/user/orders' },
-    { label: 'footer.payment', path: '/user/wallet' },
   ],
   about: [
     { label: 'footer.aboutUs', path: '#' },
