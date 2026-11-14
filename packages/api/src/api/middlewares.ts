@@ -15,9 +15,31 @@ import {
   StoreHotelDetail,
   StoreHotelSearch,
 } from "./validators/hotels"
+import { AdminReviewOrderTransfer, StoreSubmitOrderTransfer } from "./validators/order-transfer"
+import { AdminReviewAgency } from "./validators/agencies"
+import { protectAccountType, tagNewCustomer } from "../lib/accounts/middleware"
 
 export default defineMiddlewares({
   routes: [
+    // The site (publishable key) decides whether a new account is an agency.
+    { matcher: "/store/customers", method: ["POST"], middlewares: [tagNewCustomer] },
+    { matcher: "/store/customers/me", method: ["POST"], middlewares: [protectAccountType] },
+    { matcher: "/admin/agencies/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminReviewAgency)] },
+    // Customer-site orders paid by bank transfer.
+    {
+      matcher: "/store/order-groups/:id/bank-transfer",
+      middlewares: [authenticate("customer", ["session", "bearer"])],
+    },
+    {
+      matcher: "/store/order-groups/:id/bank-transfer",
+      method: ["POST"],
+      middlewares: [validateAndTransformBody(StoreSubmitOrderTransfer)],
+    },
+    {
+      matcher: "/admin/order-transfers/:id",
+      method: ["POST"],
+      middlewares: [validateAndTransformBody(AdminReviewOrderTransfer)],
+    },
     // Hotels (LiteAPI): B2B prices are only shown to signed-in agencies.
     {
       matcher: "/store/hotels*",

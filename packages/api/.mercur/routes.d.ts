@@ -509,8 +509,14 @@ export type Routes = {
                 subscribe: typeof import("@medusajs/medusa/api/admin/workflows-executions/[workflow_id]/subscribe/route");
             };
         };
+        agencies: typeof import("../src/api/admin/agencies/route") & {
+            $id: typeof import("../src/api/admin/agencies/[id]/route");
+        };
         custom: typeof import("../src/api/admin/custom/route");
         hotelBookings: typeof import("../src/api/admin/hotel-bookings/route");
+        orderTransfers: typeof import("../src/api/admin/order-transfers/route") & {
+            $id: typeof import("../src/api/admin/order-transfers/[id]/route");
+        };
         wallet: {
             topups: typeof import("../src/api/admin/wallet/topups/route") & {
                 $id: {
@@ -596,7 +602,9 @@ export type Routes = {
             $id: typeof import("@mercurjs/core/api/store/offers/[id]/route");
         };
         orderGroups: typeof import("@mercurjs/core/api/store/order-groups/route") & {
-            $id: typeof import("@mercurjs/core/api/store/order-groups/[id]/route");
+            $id: typeof import("@mercurjs/core/api/store/order-groups/[id]/route") & {
+                bankTransfer: typeof import("../src/api/store/order-groups/[id]/bank-transfer/route");
+            };
         };
         orders: typeof import("@medusajs/medusa/api/store/orders/route") & {
             $id: typeof import("@medusajs/medusa/api/store/orders/[id]/route") & {

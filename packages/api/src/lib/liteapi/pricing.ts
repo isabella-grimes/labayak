@@ -5,12 +5,20 @@ export const CITIES = {
 } as const
 export type CityKey = keyof typeof CITIES
 
-export const markupPercent = () => {
-  const v = Number(process.env.HOTEL_MARKUP_PERCENT ?? 8)
-  return Number.isFinite(v) && v >= 0 && v <= 100 ? v : 8
+/**
+ * Labayak's margin on hotels, per site: agencies (b2b) get trade prices,
+ * the public site (b2c) a retail markup.
+ */
+export const markupPercent = (mode: "b2b" | "b2c" = "b2b") => {
+  const [raw, fallback] =
+    mode === "b2c"
+      ? [process.env.HOTEL_MARKUP_PERCENT_B2C, 15]
+      : [process.env.HOTEL_MARKUP_PERCENT, 8]
+  const v = Number(raw ?? fallback)
+  return Number.isFinite(v) && v >= 0 && v <= 100 ? v : fallback
 }
 
-/** Agency price = LiteAPI net price + Labayak markup, rounded to halalas. */
+/** Buyer price = LiteAPI net price + Labayak markup, rounded to halalas. */
 export const sellPrice = (net: number, pct = markupPercent()) =>
   Math.round(net * (1 + pct / 100) * 100) / 100
 

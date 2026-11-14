@@ -7,6 +7,7 @@ import {
 } from "@medusajs/framework/utils"
 import { applyWalletTransaction } from "../wallet/utils/apply-transaction"
 import { WALLET_PROVIDER_ID } from "../../modules/wallet-payment/constants"
+import { assertApprovedAgency, getChannelMode, PAYMENT_PROVIDERS_BY_MODE } from "../../lib/channels"
 
 type CompensationData = {
   customer_id: string
@@ -16,7 +17,11 @@ type CompensationData = {
 } | null
 
 /**
- * "Pay from wallet" debit.
+ * Checkout rules for both sites, then the "Pay from wallet" debit.
+ *
+ * Site rules (src/lib/channels): the agents site (B2B) sells only to approved
+ * agencies and only takes the wallet; the customer site (B2C) takes the
+ * wallet, cards, Tabby, Tamara and bank transfer.
  *
  * Runs inside Mercur's cart-completion workflow, before any order exists. If
  * the balance is too low the checkout fails with a clear error. If anything
@@ -26,16 +31,8 @@ type CompensationData = {
  */
 completeCartWithSplitOrdersWorkflow.hooks.validate(
   async ({ cart }, { container }) => {
-    const session = (cart as any)?.payment_collection?.payment_sessions?.find(
-      (s: any) => s?.provider_id === WALLET_PROVIDER_ID
-    )
-
-    if (!session) {
-      return new StepResponse<undefined, CompensationData>(undefined, null)
-    }
-
     // The workflow also runs for carts that are already completed (it returns
-    // the existing order). Never debit twice.
+    // the existing order). Never check or debit twice.
     const query = container.resolve(ContainerRegistrationKeys.QUERY)
     const { data: existing } = await query.graph({
       entity: "order_cart",
@@ -46,15 +43,51 @@ completeCartWithSplitOrdersWorkflow.hooks.validate(
       return new StepResponse<undefined, CompensationData>(undefined, null)
     }
 
-    // The completion query only loads customer.id/email, so check the account
-    // flag ourselves: guest carts can't spend a wallet.
+    // The completion query only loads customer.id/email, so load what the
+    // site rules need ourselves.
     const customerId = (cart as any).customer_id ?? (cart as any).customer?.id
     const customer = customerId
       ? await container
           .resolve(Modules.CUSTOMER)
-          .retrieveCustomer(customerId, { select: ["id", "has_account"] })
+          .retrieveCustomer(customerId, { select: ["id", "has_account", "metadata"] })
           .catch(() => null)
       : null
+
+    // Site rules: the agents site sells only to approved agencies, paying
+    // from their wallet; the customer site takes every method.
+    let salesChannelId = (cart as any).sales_channel_id as string | undefined
+    if (salesChannelId === undefined) {
+      const { data: carts } = await query.graph({
+        entity: "cart",
+        fields: ["sales_channel_id"],
+        filters: { id: cart.id },
+      })
+      salesChannelId = (carts[0] as any)?.sales_channel_id
+    }
+    const mode = await getChannelMode(container, salesChannelId)
+    const sessions = ((cart as any)?.payment_collection?.payment_sessions ?? []) as any[]
+    const notAllowed = sessions.find((s) => s?.provider_id && !PAYMENT_PROVIDERS_BY_MODE[mode].includes(s.provider_id))
+    if (notAllowed) {
+      throw new MedusaError(
+        MedusaError.Types.NOT_ALLOWED,
+        mode === "b2b"
+          ? "On the agents site orders are paid from your agency wallet."
+          : "This payment method isn't available on this site."
+      )
+    }
+    if (mode === "b2b") {
+      if (!customer?.has_account) {
+        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Sign in to your agency account to place an order")
+      }
+      assertApprovedAgency(customer)
+    }
+
+    const session = sessions.find((s: any) => s?.provider_id === WALLET_PROVIDER_ID)
+    if (!session) {
+      return new StepResponse<undefined, CompensationData>(undefined, null)
+    }
+
+    // Guest carts can't spend a wallet.
     if (!customerId || !customer?.has_account) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,

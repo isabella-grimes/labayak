@@ -16,13 +16,29 @@ const dashboardAppDir = (name: string) => {
   return fs.existsSync(bundled) ? bundled : path.join(__dirname, `../../apps/${name}`)
 }
 
-// Payment methods offered to agencies.
-// - Wallet (prepaid balance topped up by bank transfer) is always on.
-// - Tabby and Tamara switch on only when their keys are set, so local dev and
-//   CI run without merchant accounts.
+// Payment methods. Which site may use which is decided per sales channel in
+// src/lib/channels (agents site: wallet only; customer site: everything).
+// - Wallet (prepaid balance topped up by bank transfer) and per-order bank
+//   transfer are always on.
+// - Stripe cards, Tabby and Tamara switch on only when their keys are set, so
+//   local dev and CI run without merchant accounts.
 const paymentProviders: { resolve: string; id: string; options: Record<string, unknown> }[] = [
   { resolve: './src/modules/wallet-payment', id: 'wallet', options: {} },
+  { resolve: './src/modules/bank-transfer-payment', id: 'bank_transfer', options: {} },
 ]
+
+if (process.env.STRIPE_API_KEY) {
+  paymentProviders.push({
+    resolve: '@medusajs/medusa/payment-stripe',
+    id: 'stripe',
+    options: {
+      apiKey: process.env.STRIPE_API_KEY,
+      webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+      // Take the money when the card is authorised, like the wallet.
+      capture: true,
+    },
+  })
+}
 
 if (process.env.TABBY_SECRET_KEY && process.env.TABBY_MERCHANT_CODE) {
   paymentProviders.push({
@@ -65,6 +81,9 @@ module.exports = withMercur({
   modules: [
     {
       resolve: './src/modules/wallet',
+    },
+    {
+      resolve: './src/modules/order-transfer',
     },
     {
       resolve: './src/modules/hotel-booking',

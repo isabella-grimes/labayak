@@ -1,14 +1,18 @@
 import type { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { updateRegionsWorkflow } from "@medusajs/medusa/core-flows"
+import { PAYMENT_PROVIDERS_BY_MODE } from "../lib/channels"
+
+const ALL_LABAYAK_PROVIDERS = [...new Set(Object.values(PAYMENT_PROVIDERS_BY_MODE).flat())]
 
 /**
- * Turns on every configured Labayak payment method (wallet, and Tabby/Tamara
- * when their keys are set) for every region.
+ * Turns on every configured Labayak payment method (wallet, bank transfer, and
+ * Stripe/Tabby/Tamara when their keys are set) for every region. Which site
+ * may use which method is enforced per sales channel at checkout.
  *
  *   bunx medusa exec ./src/scripts/enable-payment-providers.ts
  *
- * Run it again after adding Tabby or Tamara keys.
+ * Run it again after adding Stripe, Tabby or Tamara keys.
  */
 export default async function enablePaymentProviders({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
@@ -19,7 +23,7 @@ export default async function enablePaymentProviders({ container }: ExecArgs) {
   const providers = await paymentService.listPaymentProviders({ is_enabled: true })
   const wanted = providers
     .map((p) => p.id)
-    .filter((id) => ["pp_wallet_wallet", "pp_tabby_tabby", "pp_tamara_tamara"].includes(id))
+    .filter((id) => ALL_LABAYAK_PROVIDERS.includes(id))
 
   const regions = await regionService.listRegions({})
   for (const region of regions) {

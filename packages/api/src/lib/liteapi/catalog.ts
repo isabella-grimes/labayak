@@ -27,6 +27,8 @@ export type SearchParams = {
   occupancies: Occupancy[]
   language?: "ar" | "en"
   limit?: number
+  /** Markup to apply (depends on the site). */
+  markup?: number
 }
 
 async function cityHotels(city: CityKey, language: string) {
@@ -42,7 +44,7 @@ async function cityHotels(city: CityKey, language: string) {
 
 export async function searchHotels(p: SearchParams) {
   const language = p.language ?? "en"
-  const pct = markupPercent()
+  const pct = p.markup ?? markupPercent()
   // Closest hotels first: for Umrah groups, walking distance to the Haram matters most.
   const candidates = (await cityHotels(p.city, language)).slice(0, p.limit ?? 60)
   if (!candidates.length) {
@@ -133,9 +135,9 @@ export async function hotelDetails(hotelId: string, language: "ar" | "en" = "en"
 /** Offers for one hotel, priced for agencies and sorted cheapest first. */
 export async function hotelOffers(
   hotelId: string,
-  p: { checkin: string; checkout: string; occupancies: Occupancy[] }
+  p: { checkin: string; checkout: string; occupancies: Occupancy[]; markup?: number }
 ) {
-  const pct = markupPercent()
+  const pct = p.markup ?? markupPercent()
   const res = await liteApi
     .rates({
       hotelIds: [hotelId],
