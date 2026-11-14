@@ -1,0 +1,54 @@
+import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../../modules/provider-catalog"
+
+/**
+ * GET /store/services?type=visa&visa_kind=umrah
+ * Services agencies can buy: approved, active, priced, from open providers
+ * (or Labayak-managed). Extra query keys filter on listing details.
+ */
+export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
+  const svc: ProviderCatalogModuleService = req.scope.resolve(PROVIDER_CATALOG_MODULE)
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { type, ...detailFilters } = req.query as Record<string, string>
+
+  const types = await svc.listServiceTypes({ is_active: true, ...(type ? { handle: type } : {}) })
+  if (!types.length) {
+    return res.json({ services: [] })
+  }
+  const listings = await svc.listServiceListings(
+    { service_type_id: types.map((t) => t.id), status: "approved", is_active: true },
+    { take: 1000 }
+  )
+
+  const sellerIds = [...new Set(listings.map((l) => l.seller_id).filter(Boolean))] as string[]
+  const { data: sellers } = sellerIds.length
+    ? await query.graph({ entity: "seller", fields: ["id", "name", "status", "logo"], filters: { id: sellerIds } })
+    : { data: [] as any[] }
+  const openSellers = new Map<string, any>(sellers.filter((s: any) => s.status === "open").map((s: any) => [s.id, s] as [string, any]))
+  const typeById = new Map(types.map((t) => [t.id, t]))
+
+  const services = listings
+    .filter((l) => l.fee != null && (l.managed || openSellers.has(l.seller_id!)))
+    .filter((l) =>
+      Object.entries(detailFilters).every(([k, v]) => String((l.details as any)?.[k] ?? "") === String(v))
+    )
+    .map((l) => ({
+      id: l.id,
+      type: typeById.get(l.service_type_id)?.handle,
+      title: l.title,
+      title_ar: l.title_ar,
+      description: l.description,
+      description_ar: l.description_ar,
+      details: l.details,
+      fee: Number(l.fee),
+      currency_code: l.currency_code,
+      pricing_unit: l.pricing_unit,
+      provider: l.managed
+        ? { name: l.provider_name, managed: true, logo: null }
+        : { name: (openSellers.get(l.seller_id!) as any)?.name, managed: false, logo: (openSellers.get(l.seller_id!) as any)?.logo ?? null },
+    }))
+    .sort((a, b) => a.fee - b.fee)
+
+  res.json({ services })
+}
