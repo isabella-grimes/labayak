@@ -1,4 +1,5 @@
 import { LabayakLogo } from "@/components/atoms/LabayakLogo/LabayakLogo"
+import { OtherSiteLink, SiteBadge } from "@/components/molecules/SiteBadge/SiteBadge"
 import { Suspense } from "react"
 import { HttpTypes } from "@medusajs/types"
 
@@ -39,13 +40,15 @@ export const Header = async () => {
           />
         </div>
         <div className="flex lg:justify-center lg:w-1/3 items-center ps-4 lg:ps-0">
-          <LocalizedClientLink href="/" className="text-2xl font-bold" data-testid="header-logo-link">
+          <LocalizedClientLink href="/" className="flex items-center text-2xl font-bold" data-testid="header-logo-link">
             <LabayakLogo />
+            <SiteBadge />
           </LocalizedClientLink>
         </div>
         <div className="flex items-center justify-end gap-2 lg:gap-4 w-full lg:w-1/3 py-2" data-testid="header-actions">
           {/* Labayak sells in one region; the picker only appears if more are added. */}
           {regions.length > 1 && <CountrySelector regions={regions} />}
+          <OtherSiteLink />
           <HeaderHotelsLink />
           <LanguageSwitcher />
           <ThemeSwitcher />

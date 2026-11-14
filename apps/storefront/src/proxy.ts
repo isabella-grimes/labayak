@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { PROTECTED_ROUTES } from './lib/constants';
 import { isTokenExpired } from './lib/helpers/token';
+import { cookieName } from '@/lib/site';
 
 const BACKEND_URL = process.env.MEDUSA_BACKEND_URL;
 const PUBLISHABLE_API_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY;
@@ -20,7 +21,7 @@ const makeAuthRedirect = (
   const response = NextResponse.redirect(redirectUrl);
 
   if (reason === 'sessionExpired') {
-    response.cookies.delete('_medusa_jwt');
+    response.cookies.delete(cookieName('_medusa_jwt'));
   }
 
   return response;
@@ -114,7 +115,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const { pathname } = request.nextUrl;
-  const cacheIdCookie = request.cookies.get('_medusa_cache_id');
+  const cacheIdCookie = request.cookies.get(cookieName('_medusa_cache_id'));
   const cacheId = cacheIdCookie?.value || crypto.randomUUID();
 
   const urlSegment = pathname.split('/')[1];
@@ -125,7 +126,7 @@ export async function proxy(request: NextRequest) {
   const isProtectedRoute = PROTECTED_ROUTES.some(route => pathnameWithoutLocale.startsWith(route));
 
   if (isProtectedRoute) {
-    const jwtCookie = request.cookies.get('_medusa_jwt');
+    const jwtCookie = request.cookies.get(cookieName('_medusa_jwt'));
     const token = jwtCookie?.value;
 
     const locale = looksLikeLocale ? urlSegment : DEFAULT_REGION;
@@ -146,7 +147,7 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next();
 
   if (!cacheIdCookie) {
-    response.cookies.set('_medusa_cache_id', cacheId, {
+    response.cookies.set(cookieName('_medusa_cache_id'), cacheId, {
       maxAge: 60 * 60 * 24
     });
   }

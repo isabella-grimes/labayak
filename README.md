@@ -63,13 +63,31 @@ Agencies search live hotel availability in **Makkah and Madinah** (sorted by dis
 
 Setup: create an account at liteapi.travel and set `LITEAPI_KEY` in `packages/api/.env`. Sandbox keys (`sand_…`) make test bookings only; switch to a production key (`prod_…`) and fund your LiteAPI account to go live.
 
+## Four interfaces, one backend
+
+| Interface | Who | URL (local) | Pays with |
+|-----------|-----|-------------|-----------|
+| **Admin panel** | Labayak / GraceLink team | http://localhost:7000/dashboard | — |
+| **Service provider panel** | Vendors (visa, hotels, transport, catering) | http://localhost:7001/seller | — |
+| **Agents site (B2B)** | Umrah agencies | http://localhost:3001 | Prepaid wallet only (topped up by bank deposit) |
+| **Customer site (B2C)** | Pilgrims and families | http://localhost:3000 | Card, Tabby, Tamara, bank transfer, wallet |
+
+The two sites are the same storefront code (`apps/storefront`) run in two modes (`NEXT_PUBLIC_LABAYAK_MODE=b2b|b2c`). Each has its own sales channel and publishable key, so the backend always knows which site an order came from:
+
+- **Payment rules per site** are enforced at checkout (`packages/api/src/lib/channels`), not just hidden in the UI.
+- **Agencies** register on the agents site. They are tagged as agencies by the server, wait for approval in **Admin → Agencies**, and can't check out or quote hotels until approved. Approval adds them to the **Agencies** customer group for agency pricing.
+- **Hotel prices** use a trade markup on the agents site (`HOTEL_MARKUP_PERCENT`) and a retail markup on the customer site (`HOTEL_MARKUP_PERCENT_B2C`).
+- **Vendors** see orders from both sites in their panel; **admins** see everything, with the site shown on orders and hotel bookings.
+
 ## Payments
 
-| Method | How it works | Setup |
-|--------|--------------|-------|
-| **Wallet** | Agencies transfer money to Labayak's bank account and report it on **Account → Wallet**. An admin checks the statement and approves it in **Admin → Agency Wallets**, which credits the balance. At checkout the order total is debited; refunds go back to the wallet automatically. | Set `LABAYAK_BANK_*` in `packages/api/.env` |
-| **Tabby** | Pay in 4. The agency is redirected to Tabby; the order is only created once Tabby reports the payment as authorised. | `TABBY_SECRET_KEY`, `TABBY_MERCHANT_CODE` |
-| **Tamara** | Pay later in instalments, same redirect flow; the order is authorised with Tamara before it's created. | `TAMARA_API_TOKEN`, `TAMARA_API_URL` |
+| Method | Site | How it works | Setup |
+|--------|------|--------------|-------|
+| **Wallet** | Both | Buyers transfer money to Labayak's bank account and report it on **Account → Wallet**. An admin approves it in **Admin → Wallets**, which credits the balance. Checkout debits it; refunds go back to it automatically. | `LABAYAK_BANK_*` in `packages/api/.env` |
+| **Bank transfer (per order)** | Customers | The order is placed straight away; the customer transfers the total and enters the reference on the order page. An admin confirms it in **Admin → Order Transfers** (which marks the order paid) or sends it back with a note. | `LABAYAK_BANK_*` |
+| **Card (Stripe)** | Customers | Card form at checkout; the payment is taken when authorised. Test mode for now. | `STRIPE_API_KEY` (api), `NEXT_PUBLIC_STRIPE_KEY` (storefront) |
+| **Tabby** | Customers | Pay in 4. Redirect to Tabby; the order is created only once Tabby authorises it. | `TABBY_SECRET_KEY`, `TABBY_MERCHANT_CODE` |
+| **Tamara** | Customers | Pay later in instalments, same redirect flow. | `TAMARA_API_TOKEN`, `TAMARA_API_URL` |
 
 After changing payment keys, run `bunx medusa exec ./src/scripts/enable-payment-providers.ts` in `packages/api` to turn the methods on for the Saudi region.
 
@@ -94,15 +112,18 @@ bun run build
 bunx medusa db:migrate
 bun run seed
 bunx medusa user -e admin@labayak.local --invite   # prints an admin invite token
-#    (the seed also enables the wallet payment method for the Saudi region)
+#    (the seed also enables payment methods and creates both sales channels;
+#     it prints the B2C and B2B publishable keys)
 cd ../..
 
-# 5. Configure the storefront
-cp apps/storefront/.env.template apps/storefront/.env
-#    set NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY (Admin → Settings → Publishable API keys)
+# 5. Configure both sites
+cp apps/storefront/.env.template apps/storefront/.env                 # customer site: B2C key
+cp apps/storefront/.env.agents.template apps/storefront/.env.agents   # agents site: B2B key
 
-# 6. Run everything
+# 6. Run everything (customer site on :3000)
 bun run dev
+# …and the agents site on :3001
+cd apps/storefront && bun run dev:agents
 ```
 
 | App | URL |
@@ -110,7 +131,8 @@ bun run dev
 | API | http://localhost:9000 |
 | Admin panel | http://localhost:7000/dashboard |
 | Vendor panel | http://localhost:7001/seller (register at `/seller/register`) |
-| Storefront | http://localhost:3000 |
+| Customer site (B2C) | http://localhost:3000 |
+| Agents site (B2B) | http://localhost:3001 |
 
 The seed currently loads Mercur's demo sellers (`seller@mercur.dev` / `supersecret`) and demo products, priced in SAR. These will be replaced with Umrah service data in M2.
 

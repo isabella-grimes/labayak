@@ -26,6 +26,7 @@ type Booking = {
   supplier_booking_id: string | null
   hotel_confirmation_code: string | null
   sandbox: boolean
+  channel?: "b2b" | "b2c"
   created_at: string
   customer: { email: string; company_name: string | null } | null
 }
@@ -33,7 +34,7 @@ type Booking = {
 type Response = {
   bookings: Booking[]
   count: number
-  supplier: { name: string; configured: boolean; sandbox: boolean; markup_percent: number }
+  supplier: { name: string; configured: boolean; sandbox: boolean; markup_percent: number; markup_percent_b2c?: number }
 }
 
 const color = { quoted: "grey", confirmed: "green", failed: "red", cancelled: "orange" } as const
@@ -66,8 +67,11 @@ export default function HotelBookingsPage() {
               {data.supplier.configured ? (data.supplier.sandbox ? "Sandbox" : "Live") : "Not configured"}
             </Badge>
             <Badge color="blue" size="small">
-              Markup {data.supplier.markup_percent}%
+              Agents markup {data.supplier.markup_percent}%
             </Badge>
+            {data.supplier.markup_percent_b2c != null ? (
+              <Badge color="purple" size="small">Customers markup {data.supplier.markup_percent_b2c}%</Badge>
+            ) : null}
           </div>
         )}
       </div>
@@ -106,11 +110,11 @@ export default function HotelBookingsPage() {
       <Table>
         <Table.Header>
           <Table.Row>
-            <Table.HeaderCell>Agency</Table.HeaderCell>
+            <Table.HeaderCell>Buyer</Table.HeaderCell>
             <Table.HeaderCell>Hotel</Table.HeaderCell>
             <Table.HeaderCell>Stay</Table.HeaderCell>
             <Table.HeaderCell>Cost</Table.HeaderCell>
-            <Table.HeaderCell>Agency paid</Table.HeaderCell>
+            <Table.HeaderCell>Buyer paid</Table.HeaderCell>
             <Table.HeaderCell>Margin</Table.HeaderCell>
             <Table.HeaderCell>Status</Table.HeaderCell>
           </Table.Row>
@@ -133,7 +137,14 @@ export default function HotelBookingsPage() {
           )}
           {data?.bookings.map((b) => (
             <Table.Row key={b.id}>
-              <Table.Cell>{b.customer?.company_name || b.customer?.email || "—"}</Table.Cell>
+              <Table.Cell>
+                <div className="flex flex-col items-start gap-1">
+                  <span>{b.customer?.company_name || b.customer?.email || "—"}</span>
+                  <Badge color={b.channel === "b2c" ? "purple" : "blue"} size="2xsmall">
+                    {b.channel === "b2c" ? "Customer site" : "Agents site"}
+                  </Badge>
+                </div>
+              </Table.Cell>
               <Table.Cell>
                 <div className="flex flex-col">
                   <Text size="small" weight="plus">{b.hotel_name}</Text>

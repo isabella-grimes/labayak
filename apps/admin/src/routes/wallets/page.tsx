@@ -18,7 +18,7 @@ import type { RouteConfig } from "@mercurjs/dashboard-sdk"
 import { adminApi, formatSar } from "../../lib/api"
 
 export const config: RouteConfig = {
-  label: "Agency Wallets",
+  label: "Wallets",
   icon: CurrencyDollar,
   rank: 3,
 }

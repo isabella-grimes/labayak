@@ -1,3 +1,4 @@
+import { IS_AGENTS_SITE } from "@/lib/site"
 /**
  * Placeholder wordmark until the final Labayak logo is supplied.
  * Inline SVG so it follows the theme: text uses the content colour, the mark
@@ -34,7 +35,7 @@ export function LabayakLogo({ className }: { className?: string }) {
         fill="rgb(var(--content-secondary))"
         style={{ fontFamily: '"IBM Plex Sans Arabic", "Funnel Display", Arial, sans-serif' }}
       >
-        لبيك · Umrah B2B
+        {IS_AGENTS_SITE ? "لبيك · Umrah B2B" : "لبيك · Umrah"}
       </text>
     </svg>
   )

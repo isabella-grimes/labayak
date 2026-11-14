@@ -11,12 +11,12 @@ import { Providers } from './providers';
 export const metadata: Metadata = {
   title: {
     template: `%s | ${
-      process.env.NEXT_PUBLIC_SITE_NAME || 'Labayak — Group Umrah Marketplace'
+      process.env.NEXT_PUBLIC_SITE_NAME || (process.env.NEXT_PUBLIC_LABAYAK_MODE === 'b2b' ? 'Labayak Agents' : 'Labayak — Umrah Packages')
     }`,
-    default: process.env.NEXT_PUBLIC_SITE_NAME || 'Labayak — Group Umrah Marketplace'
+    default: process.env.NEXT_PUBLIC_SITE_NAME || (process.env.NEXT_PUBLIC_LABAYAK_MODE === 'b2b' ? 'Labayak Agents' : 'Labayak — Umrah Packages')
   },
   description:
-    process.env.NEXT_PUBLIC_SITE_DESCRIPTION || 'Labayak — Group Umrah Marketplace',
+    process.env.NEXT_PUBLIC_SITE_DESCRIPTION || (process.env.NEXT_PUBLIC_LABAYAK_MODE === 'b2b' ? 'Trade portal for Umrah agencies — Powered by GraceLink' : 'Umrah packages for pilgrims and families — Powered by GraceLink'),
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000')
 };
 

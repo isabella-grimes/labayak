@@ -4,8 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
+    "dev:agents": "set -a && . ./.env.agents && set +a && NEXT_DIST_DIR=.next-agents next dev --turbopack -p 3001",
     "build": "next build",
+    "build:agents": "set -a && . ./.env.agents && set +a && NEXT_DIST_DIR=.next-agents next build",
     "start": "next start",
+    "start:agents": "set -a && . ./.env.agents && set +a && NEXT_DIST_DIR=.next-agents next start -p 3001",
     "lint": "eslint ."
   },
   "dependencies": {

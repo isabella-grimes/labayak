@@ -19,8 +19,12 @@ export const paymentInfoMap: Record<
     icon: <CreditCard />,
   },
   pp_stripe_stripe: {
-    title: "Credit card",
+    title: "checkout.card",
     icon: <CreditCard />,
+  },
+  pp_bank_transfer_bank_transfer: {
+    title: "checkout.bankTransfer",
+    icon: <Cash />,
   },
   "pp_stripe-ideal_stripe": {
     title: "iDeal",
@@ -48,6 +52,7 @@ export const isPaypal = (providerId?: string) => {
   return providerId?.startsWith("pp_paypal")
 }
 export const isWallet = (providerId?: string) => providerId === "pp_wallet_wallet"
+export const isBankTransfer = (providerId?: string) => providerId === "pp_bank_transfer_bank_transfer"
 export const isBnpl = (providerId?: string) =>
   providerId === "pp_tabby_tabby" || providerId === "pp_tamara_tamara"
 

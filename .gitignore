@@ -30,3 +30,7 @@ npm-debug.log*
 .idea/
 uploads/
 static/
+
+# Agents site build (same storefront, B2B mode)
+!.env.agents.template
+.next-agents/
