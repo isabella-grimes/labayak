@@ -8,6 +8,8 @@ const ar: Dictionary = {
     save: "حفظ",
     cancel: "إلغاء",
     submit: "إرسال",
+    darkMode: "الوضع الداكن (ليلة العاصفة)",
+    lightMode: "الوضع الفاتح (يوم غائم)",
     sar: "ر.س",
   },
   header: {

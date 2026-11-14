@@ -39,7 +39,7 @@ export default function RootLayout({
             Arabic page never flashes left-to-right (no layout shift). */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var m=document.cookie.match(/(?:^|; )labayak_lang=(ar|en)/);var l=m?m[1]:${JSON.stringify(process.env.NEXT_PUBLIC_DEFAULT_LANG === 'ar' ? 'ar' : 'en')};var d=document.documentElement;d.lang=l==='ar'?'ar-SA':'en-SA';d.dir=l==='ar'?'rtl':'ltr';}catch(e){}})();`
+            __html: `(function(){try{var m=document.cookie.match(/(?:^|; )labayak_lang=(ar|en)/);var l=m?m[1]:${JSON.stringify(process.env.NEXT_PUBLIC_DEFAULT_LANG === 'ar' ? 'ar' : 'en')};var d=document.documentElement;d.lang=l==='ar'?'ar-SA':'en-SA';d.dir=l==='ar'?'rtl':'ltr';var t=document.cookie.match(/(?:^|; )labayak_theme=(light|dark)/);d.dataset.theme=t?t[1]:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch(e){}})();`
           }}
         />
         <link

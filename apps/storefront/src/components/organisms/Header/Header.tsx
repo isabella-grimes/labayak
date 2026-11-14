@@ -1,4 +1,4 @@
-import Image from "next/image"
+import { LabayakLogo } from "@/components/atoms/LabayakLogo/LabayakLogo"
 import { Suspense } from "react"
 import { HttpTypes } from "@medusajs/types"
 
@@ -14,6 +14,7 @@ import { ParentCategoryLinks } from "@/components/molecules/ParentCategoryLinks/
 import { HeaderAccount, HeaderAccountFallback } from "./HeaderAccount"
 import { WalletBalance } from "@/components/molecules/WalletBalance/WalletBalance"
 import { LanguageSwitcher } from "@/i18n/LanguageSwitcher"
+import { ThemeSwitcher } from "@/components/molecules/ThemeSwitcher/ThemeSwitcher"
 import { HeaderHotelsLink } from "@/components/molecules/HeaderHotelsLink/HeaderHotelsLink"
 
 export const Header = async () => {
@@ -39,13 +40,7 @@ export const Header = async () => {
         </div>
         <div className="flex lg:justify-center lg:w-1/3 items-center ps-4 lg:ps-0">
           <LocalizedClientLink href="/" className="text-2xl font-bold" data-testid="header-logo-link">
-            <Image
-              src="/Logo.svg"
-              width={126}
-              height={40}
-              alt="Logo"
-              priority
-            />
+            <LabayakLogo />
           </LocalizedClientLink>
         </div>
         <div className="flex items-center justify-end gap-2 lg:gap-4 w-full lg:w-1/3 py-2" data-testid="header-actions">
@@ -53,6 +48,7 @@ export const Header = async () => {
           {regions.length > 1 && <CountrySelector regions={regions} />}
           <HeaderHotelsLink />
           <LanguageSwitcher />
+          <ThemeSwitcher />
           <Suspense fallback={null}>
             <WalletBalance />
           </Suspense>

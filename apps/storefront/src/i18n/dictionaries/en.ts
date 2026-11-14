@@ -6,6 +6,8 @@ const en = {
     save: "Save",
     cancel: "Cancel",
     submit: "Submit",
+    darkMode: "Dark mode (Storm Night)",
+    lightMode: "Light mode (Cloudy Day)",
     sar: "SAR",
   },
   header: {
