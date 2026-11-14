@@ -233,6 +233,7 @@ const updateStoreCurrencies = createWorkflow(
 
 import enablePaymentProviders from "./enable-payment-providers"
 import setupChannels from "./setup-channels"
+import seedProviderCatalog from "./seed-provider-catalog"
 
 export default async function seedDemoData({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
@@ -1037,6 +1038,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
 
   await enablePaymentProviders({ container } as ExecArgs);
   await setupChannels({ container } as ExecArgs);
+  await seedProviderCatalog({ container } as ExecArgs);
 
   logger.info("Finished seeding.");
 }

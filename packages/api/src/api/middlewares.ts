@@ -18,6 +18,15 @@ import {
 import { AdminReviewOrderTransfer, StoreSubmitOrderTransfer } from "./validators/order-transfer"
 import { AdminReviewAgency } from "./validators/agencies"
 import { protectAccountType, tagNewCustomer } from "../lib/accounts/middleware"
+import {
+  AdminCreateManagedListing,
+  AdminReviewProviderType,
+  AdminUpdateListing,
+  AdminUpsertServiceType,
+  VendorCreateListing,
+  VendorRequestServiceTypes,
+  VendorUpdateListing,
+} from "./validators/provider-catalog"
 
 export default defineMiddlewares({
   routes: [
@@ -40,6 +49,32 @@ export default defineMiddlewares({
       method: ["POST"],
       middlewares: [validateAndTransformBody(AdminReviewOrderTransfer)],
     },
+    // Mercur 2.4.1 answers GET /vendor/sellers with 401 for a member who has
+    // signed up but not created a store yet; the vendor panel reads that as an
+    // expired session and logs them out before onboarding. Answer with an empty
+    // list instead so new providers can reach the signup wizard.
+    {
+      matcher: "/vendor/sellers",
+      method: ["GET"],
+      middlewares: [
+        authenticate("member", ["session", "bearer"], { allowUnregistered: true }),
+        (req: any, res: any, next: any) => {
+          if (req.auth_context?.auth_identity_id && !req.auth_context?.actor_id) {
+            return res.json({ seller_members: [], count: 0, offset: 0, limit: 0 })
+          }
+          next()
+        },
+      ],
+    },
+    // Provider catalog: service types, provider applications, service listings.
+    { matcher: "/admin/service-types", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpsertServiceType)] },
+    { matcher: "/admin/service-types/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpsertServiceType)] },
+    { matcher: "/admin/providers/:seller_id/service-types/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminReviewProviderType)] },
+    { matcher: "/admin/service-listings", method: ["POST"], middlewares: [validateAndTransformBody(AdminCreateManagedListing)] },
+    { matcher: "/admin/service-listings/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpdateListing)] },
+    { matcher: "/vendor/provider/service-types", method: ["POST"], middlewares: [validateAndTransformBody(VendorRequestServiceTypes)] },
+    { matcher: "/vendor/service-listings", method: ["POST"], middlewares: [validateAndTransformBody(VendorCreateListing)] },
+    { matcher: "/vendor/service-listings/:id", method: ["POST"], middlewares: [validateAndTransformBody(VendorUpdateListing)] },
     // Hotels (LiteAPI): B2B prices are only shown to signed-in agencies.
     {
       matcher: "/store/hotels*",

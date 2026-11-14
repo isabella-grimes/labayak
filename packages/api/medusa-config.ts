@@ -89,6 +89,9 @@ module.exports = withMercur({
       resolve: './src/modules/hotel-booking',
     },
     {
+      resolve: './src/modules/provider-catalog',
+    },
+    {
       resolve: '@medusajs/medusa/payment',
       options: {
         providers: paymentProviders,
