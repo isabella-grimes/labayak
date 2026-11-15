@@ -29,7 +29,7 @@ export type AdminUpsertServiceTypeType = z.infer<typeof AdminUpsertServiceType>
 
 export const AdminReviewProviderType = z.object({
   status: z.enum(["approved", "rejected"]),
-  admin_note: z.string().max(500).optional(),
+  admin_note: z.string().trim().max(500).nullish(),
 })
 export type AdminReviewProviderTypeType = z.infer<typeof AdminReviewProviderType>
 

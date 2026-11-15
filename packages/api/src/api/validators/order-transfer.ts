@@ -10,6 +10,6 @@ export type StoreSubmitOrderTransferType = z.infer<typeof StoreSubmitOrderTransf
 
 export const AdminReviewOrderTransfer = z.object({
   action: z.enum(["confirm", "reject"]),
-  admin_note: z.string().trim().max(500).optional(),
+  admin_note: z.string().trim().max(500).nullish(),
 })
 export type AdminReviewOrderTransferType = z.infer<typeof AdminReviewOrderTransfer>
