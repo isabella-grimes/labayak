@@ -1,3 +1,4 @@
+import { settings } from "../settings"
 /** Holy sites used as the centre of Umrah hotel searches. */
 export const CITIES = {
   makkah: { latitude: 21.4225, longitude: 39.8262, radius: 3000 },
@@ -10,6 +11,9 @@ export type CityKey = keyof typeof CITIES
  * the public site (b2c) a retail markup.
  */
 export const markupPercent = (mode: "b2b" | "b2c" = "b2b") => {
+  // Set in Admin → Integrations; otherwise the server's .env, then the default.
+  const saved = mode === "b2c" ? settings().hotels.markup_b2c : settings().hotels.markup_b2b
+  if (saved !== null) return saved
   const [raw, fallback] =
     mode === "b2c"
       ? [process.env.HOTEL_MARKUP_PERCENT_B2C, 15]

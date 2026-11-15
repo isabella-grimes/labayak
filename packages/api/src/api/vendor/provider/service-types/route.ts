@@ -1,5 +1,6 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { approvalState, daysLeft } from "../../../../lib/provider-catalog/status"
 import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../../../modules/provider-catalog"
 import type { VendorRequestServiceTypesType } from "../../../validators/provider-catalog"
 
@@ -20,6 +21,11 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
       ...t,
       provider_status: status.get(t.id)?.status ?? null,
       admin_note: status.get(t.id)?.admin_note ?? null,
+      // approved | expired | frozen | requested | rejected | null
+      state: approvalState(status.get(t.id)),
+      valid_until: status.get(t.id)?.valid_until ?? null,
+      days_left: daysLeft(status.get(t.id)),
+      frozen_reason: status.get(t.id)?.frozen ? status.get(t.id)?.frozen_reason ?? null : null,
     })),
   })
 }

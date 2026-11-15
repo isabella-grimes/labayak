@@ -14,7 +14,7 @@ const LINKS = [
 ]
 
 /** Main site navigation. Scrolls sideways on small screens. */
-export function MainNav() {
+export function MainNav({ hotelsEnabled = true }: { hotelsEnabled?: boolean }) {
   const t = useT()
   const pathname = usePathname() ?? ""
   // Path without the locale prefix, e.g. /sa/marketplace -> /marketplace
@@ -25,7 +25,7 @@ export function MainNav() {
       aria-label="Main"
       data-testid="main-nav"
     >
-      {LINKS.map(({ key, href }) => {
+      {LINKS.filter((l) => hotelsEnabled || l.href !== "/hotels").map(({ key, href }) => {
         const active = href === "/" ? path === "/" : !href.includes("#") && path.startsWith(href)
         return (
           <LocalizedClientLink

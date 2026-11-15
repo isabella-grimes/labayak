@@ -83,6 +83,9 @@ module.exports = withMercur({
       resolve: './src/modules/wallet',
     },
     {
+      resolve: './src/modules/platform-setting',
+    },
+    {
       resolve: './src/modules/quote-request',
     },
     {

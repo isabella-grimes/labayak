@@ -1,3 +1,4 @@
+import { liteApiKey } from "../settings"
 import { MedusaError } from "@medusajs/framework/utils"
 
 /**
@@ -9,9 +10,9 @@ import { MedusaError } from "@medusajs/framework/utils"
 const API = "https://api.liteapi.travel/v3.0"
 const BOOK = "https://book.liteapi.travel/v3.0"
 
-export const isLiteApiConfigured = () => Boolean(process.env.LITEAPI_KEY)
+export const isLiteApiConfigured = () => Boolean(liteApiKey())
 export const isLiteApiSandbox = () =>
-  (process.env.LITEAPI_KEY ?? "").startsWith("sand_")
+  liteApiKey().startsWith("sand_")
 
 export class LiteApiError extends MedusaError {
   /** LiteAPI error code, e.g. 2001 = no availability, 4016 = prebook timeout. */
@@ -32,11 +33,12 @@ async function call<T>(
   path: string,
   init: { method?: string; body?: unknown; timeoutMs?: number } = {}
 ): Promise<T> {
-  const key = process.env.LITEAPI_KEY
+  // The key saved in Admin → Integrations, else the server's LITEAPI_KEY.
+  const key = liteApiKey()
   if (!key) {
     throw new MedusaError(
       MedusaError.Types.NOT_ALLOWED,
-      "Hotel supplier is not configured (LITEAPI_KEY)"
+      "Hotel search is not set up yet. Add the LiteAPI key in Admin → Integrations."
     )
   }
 

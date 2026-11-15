@@ -26,6 +26,8 @@ type Listing = {
   status: "pending" | "approved" | "rejected"
   is_active: boolean
   managed: boolean
+  frozen: boolean
+  frozen_reason: string | null
   admin_note: string | null
   service_type: { id: string; name: string; handle: string } | null
   provider: { name: string | null; managed: boolean; status?: string }
@@ -87,13 +89,34 @@ function ReviewCell({ l }: { l: Listing }) {
         {l.status !== "rejected" ? (
           <Button size="small" variant="secondary" onClick={() => update.mutate({ status: "rejected", admin_note: note || null })}>Reject</Button>
         ) : null}
-        <Button size="small" variant="transparent" onClick={() => update.mutate({ is_active: !l.is_active })}>
-          {l.is_active ? "Hide" : "Show"}
+        <Button
+          size="small"
+          variant="transparent"
+          onClick={() => update.mutate(l.frozen ? { frozen: false } : { frozen: true, frozen_reason: note || null })}
+        >
+          {l.frozen ? "Unfreeze" : "Freeze"}
         </Button>
       </div>
-      {l.status === "pending" ? (
-        <Input size="small" className="w-56" placeholder="Note if you reject" value={note} onChange={(e) => setNote(e.target.value)} />
+      {l.status === "pending" || !l.frozen ? (
+        <Input size="small" className="w-56" placeholder="Reason if you reject or freeze" value={note} onChange={(e) => setNote(e.target.value)} />
       ) : null}
+    </div>
+  )
+}
+
+/** Labayak-handled services: take one off both sites, or put it back. */
+function ManagedFreeze({ l }: { l: Listing }) {
+  const qc = useQueryClient()
+  const update = useMutation({
+    mutationFn: () => adminApi(`/admin/service-listings/${l.id}`, { method: "POST", body: { frozen: !l.frozen } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-service-listings"] }),
+    onError: (e: Error) => toast.error(e.message),
+  })
+  return (
+    <div className="flex justify-end py-2">
+      <Button size="small" variant="transparent" isLoading={update.isPending} onClick={() => update.mutate()}>
+        {l.frozen ? "Unfreeze" : "Freeze"}
+      </Button>
     </div>
   )
 }
@@ -191,11 +214,13 @@ export default function ServiceListingsPage() {
                 <Table.Cell>
                   <div className="flex flex-col items-start gap-1 py-2">
                     <Badge color={statusColor[l.status]} size="2xsmall">{l.status === "pending" ? "In review" : l.status}</Badge>
-                    {!l.is_active ? <Badge color="grey" size="2xsmall">Hidden</Badge> : null}
+                    {!l.is_active ? <Badge color="grey" size="2xsmall">Paused by provider</Badge> : null}
+                    {l.frozen ? <Badge color="blue" size="2xsmall">Frozen</Badge> : null}
+                    {l.frozen && l.frozen_reason ? <Text size="xsmall" className="text-ui-fg-subtle">“{l.frozen_reason}”</Text> : null}
                     {l.managed && l.fee == null ? <Badge color="orange" size="2xsmall">No fee yet</Badge> : null}
                   </div>
                 </Table.Cell>
-                <Table.Cell>{l.managed ? null : <ReviewCell l={l} />}</Table.Cell>
+                <Table.Cell>{l.managed ? <ManagedFreeze l={l} /> : <ReviewCell l={l} />}</Table.Cell>
               </Table.Row>
             ))}
           </Table.Body>

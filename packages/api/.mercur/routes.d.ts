@@ -514,11 +514,18 @@ export type Routes = {
         };
         custom: typeof import("../src/api/admin/custom/route");
         hotelBookings: typeof import("../src/api/admin/hotel-bookings/route");
+        integrations: typeof import("../src/api/admin/integrations/route") & {
+            testHotels: typeof import("../src/api/admin/integrations/test-hotels/route");
+        };
         orderTransfers: typeof import("../src/api/admin/order-transfers/route") & {
             $id: typeof import("../src/api/admin/order-transfers/[id]/route");
         };
+        providerDocuments: {
+            $id: typeof import("../src/api/admin/provider-documents/[id]/route");
+        };
         providers: typeof import("../src/api/admin/providers/route") & {
             $sellerId: {
+                freeze: typeof import("../src/api/admin/providers/[seller_id]/freeze/route");
                 serviceTypes: {
                     $id: typeof import("../src/api/admin/providers/[seller_id]/service-types/[id]/route");
                 };
@@ -690,6 +697,7 @@ export type Routes = {
         quoteRequests: typeof import("../src/api/store/quote-requests/route");
         serviceTypes: typeof import("../src/api/store/service-types/route");
         services: typeof import("../src/api/store/services/route");
+        siteConfig: typeof import("../src/api/store/site-config/route");
         wallet: typeof import("../src/api/store/wallet/route") & {
             topups: typeof import("../src/api/store/wallet/topups/route");
             transactions: typeof import("../src/api/store/wallet/transactions/route");
@@ -984,6 +992,9 @@ export type Routes = {
             serviceTypes: typeof import("../src/api/vendor/provider-signup/service-types/route");
         };
         provider: {
+            documents: typeof import("../src/api/vendor/provider/documents/route") & {
+                upload: typeof import("../src/api/vendor/provider/documents/upload/route");
+            };
             serviceTypes: typeof import("../src/api/vendor/provider/service-types/route");
         };
         serviceListings: typeof import("../src/api/vendor/service-listings/route") & {

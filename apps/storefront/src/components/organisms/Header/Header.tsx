@@ -1,4 +1,5 @@
 import { LabayakLogo } from "@/components/atoms/LabayakLogo/LabayakLogo"
+import { getSiteConfig } from "@/lib/data/marketplace"
 import { MainNav } from "@/components/molecules/MainNav/MainNav"
 import { OtherSiteLink, SiteBadge } from "@/components/molecules/SiteBadge/SiteBadge"
 import { Suspense } from "react"
@@ -14,7 +15,7 @@ import { LanguageSwitcher } from "@/i18n/LanguageSwitcher"
 import { ThemeSwitcher } from "@/components/molecules/ThemeSwitcher/ThemeSwitcher"
 
 export const Header = async () => {
-  const regions = await listRegions()
+  const [regions, siteConfig] = await Promise.all([listRegions(), getSiteConfig()])
   return (
     <header data-testid="header">
       <div className="flex py-2 lg:px-8 px-4 md:px-5" data-testid="header-top">
@@ -47,7 +48,7 @@ export const Header = async () => {
           </Suspense>
         </div>
       </div>
-      <MainNav />
+      <MainNav hotelsEnabled={siteConfig.hotels_enabled} />
     </header>
   )
 }

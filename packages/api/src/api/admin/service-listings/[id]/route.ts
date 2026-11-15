@@ -27,6 +27,7 @@ export async function POST(
   }
 
   const update: Record<string, unknown> = { id: listing.id, ...body }
+  if (body.frozen === false) update.frozen_reason = null
   if (body.details !== undefined || body.pricing_unit) {
     const type = await svc.retrieveServiceType(listing.service_type_id)
     if (body.pricing_unit) assertPricingUnit(type.pricing_units, body.pricing_unit)

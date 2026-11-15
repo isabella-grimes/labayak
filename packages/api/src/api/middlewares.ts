@@ -17,10 +17,17 @@ import {
 } from "./validators/hotels"
 import { AdminReviewOrderTransfer, StoreSubmitOrderTransfer } from "./validators/order-transfer"
 import { AdminReviewAgency } from "./validators/agencies"
+import { AdminUpdateIntegrations } from "./validators/integrations"
+import { loadSettings, settings } from "../lib/settings"
+import { MedusaError } from "@medusajs/framework/utils"
 import { AdminUpdateQuoteRequest, StoreCreateQuoteRequest } from "./validators/quote-request"
 import { protectAccountType, tagNewCustomer } from "../lib/accounts/middleware"
 import {
   AdminCreateManagedListing,
+  AdminFreezeProvider,
+  AdminReviewDocument,
+  VendorSubmitDocument,
+  VendorUploadDocument,
   AdminReviewProviderType,
   AdminUpdateListing,
   AdminUpsertServiceType,
@@ -31,6 +38,39 @@ import {
 
 export default defineMiddlewares({
   routes: [
+    // Keep the integration settings (Admin → Integrations) fresh for every request.
+    ...["/store*", "/admin*", "/vendor*"].map((matcher) => ({
+      matcher,
+      middlewares: [
+        async (req: any, _res: any, next: any) => {
+          await loadSettings(req.scope)
+          next()
+        },
+      ],
+    })),
+    { matcher: "/admin/integrations", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpdateIntegrations)] },
+    // Hotel search can be switched off in Admin → Integrations.
+    {
+      matcher: "/store/hotels*",
+      middlewares: [
+        (_req: any, _res: any, next: any) => {
+          if (!settings().hotels.enabled) {
+            return next(new MedusaError(MedusaError.Types.NOT_ALLOWED, "Hotel search is switched off at the moment."))
+          }
+          next()
+        },
+      ],
+    },
+    // Provider freeze, documents and licences.
+    { matcher: "/admin/providers/:seller_id/freeze", method: ["POST"], middlewares: [validateAndTransformBody(AdminFreezeProvider)] },
+    { matcher: "/admin/provider-documents/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminReviewDocument)] },
+    { matcher: "/vendor/provider/documents", method: ["POST"], middlewares: [validateAndTransformBody(VendorSubmitDocument)] },
+    {
+      matcher: "/vendor/provider/documents/upload",
+      method: ["POST"],
+      bodyParser: { sizeLimit: "8mb" },
+      middlewares: [validateAndTransformBody(VendorUploadDocument)],
+    },
     // Quotation requests: open to guests; signed-in buyers get theirs linked.
     {
       matcher: "/store/quote-requests",

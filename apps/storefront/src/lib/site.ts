@@ -14,13 +14,25 @@ export const IS_AGENTS_SITE = SITE_MODE === "b2b"
 /** Link to the other site (agents ↔ customers), if configured. */
 export const OTHER_SITE_URL = process.env.NEXT_PUBLIC_OTHER_SITE_URL || ""
 
-/** Must match PAYMENT_PROVIDERS_BY_MODE in packages/api/src/lib/channels. */
+/**
+ * Fallback only: the live list comes from the backend (Admin → Integrations,
+ * GET /store/site-config). Matches the backend defaults.
+ */
 export const PAYMENT_PROVIDERS_BY_MODE: Record<SiteMode, string[]> = {
   b2b: ["pp_wallet_wallet"],
   b2c: ["pp_stripe_stripe", "pp_tabby_tabby", "pp_tamara_tamara", "pp_bank_transfer_bank_transfer", "pp_wallet_wallet"],
 }
 
 export const sitePaymentProviders = () => PAYMENT_PROVIDERS_BY_MODE[SITE_MODE]
+
+/** Order in which payment methods are listed at checkout. */
+export const PAYMENT_DISPLAY_ORDER = [
+  "pp_stripe_stripe",
+  "pp_tabby_tabby",
+  "pp_tamara_tamara",
+  "pp_bank_transfer_bank_transfer",
+  "pp_wallet_wallet",
+]
 
 /**
  * Cookie names per site, so the two sites never share a session or cart

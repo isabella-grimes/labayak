@@ -60,3 +60,10 @@ export async function listMarketplaceServices(params: { type?: string; q?: strin
 }
 
 export const vendorSignupUrl = () => process.env.NEXT_PUBLIC_VENDOR_URL || 'http://localhost:7001/seller/register';
+
+export type SiteConfig = { payment_providers: string[] | null; hotels_enabled: boolean; flights_enabled: boolean };
+
+/** What this site offers right now, as set in Admin → Integrations. */
+export async function getSiteConfig(): Promise<SiteConfig> {
+  return get<SiteConfig>('/store/site-config', { payment_providers: null, hotels_enabled: true, flights_enabled: false });
+}

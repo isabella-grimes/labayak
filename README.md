@@ -88,6 +88,12 @@ Both sites share the same public pages, all fed live from the backend the admin 
 - **Request quotation** (`/request-quotation`): open to guests and signed-in buyers. Requests land in **Admin → Quotation Requests**, tagged with the site they came from; the admin replies with a price, which signed-in buyers see on the same page.
 - **Become a provider** (`/become-vendor`): explains the steps and links to provider signup (`NEXT_PUBLIC_VENDOR_URL`). Providers choose their service types at signup, wait for approval in **Admin → Service Providers**, then list services with fees for approval.
 
+## Provider controls and integrations (admin)
+
+- **Approval time limit.** In **Admin → Service Providers**, approve each service type with an optional "valid until" date. After that day the provider's services of that type leave the marketplace and they can't add new ones until they send updated documents or licences (provider panel → My Services → Documents and licences) and the admin approves again with a new date.
+- **Freeze.** Freeze one service type, all of a provider's services, or a single listing (**Admin → Service Listings**). Frozen services leave both sites at once; the provider sees the reason and can't undo it.
+- **Integrations.** **Admin → Integrations** switches hotel search on or off, stores the LiteAPI key (masked), sets the hotel markup per site, and chooses which payment methods each site offers. Gateway secret keys (Stripe, Tabby, Tamara) stay in the server's key file; the page shows which are ready.
+
 ## Payments
 
 | Method | Site | How it works | Setup |
