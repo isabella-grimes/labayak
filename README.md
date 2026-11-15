@@ -145,6 +145,20 @@ cd apps/storefront && bun run dev:agents
 
 The seed currently loads Mercur's demo sellers (`seller@mercur.dev` / `supersecret`) and demo products, priced in SAR. These will be replaced with Umrah service data in M2.
 
+## Running on a server
+
+For a single Ubuntu server with a domain (4 GB memory or more):
+
+1. Point DNS A records for `yourdomain.com`, `www`, `agents` and `api` at the server.
+2. Clone the repository on the server and run, as root:
+   ```bash
+   bash deploy/server-setup.sh yourdomain.com
+   ```
+
+The script installs Docker, Bun and Caddy; keeps Postgres and Redis private to the server; builds everything in production mode; generates passwords; and sets up HTTPS. It prints the addresses and logins at the end and saves them in `/root/labayak-credentials.txt`. Run it again to update after pulling new code. Put LiteAPI, Stripe and bank details in `/root/labayak-keys.env`.
+
+The backend serves the admin panel at `https://api.yourdomain.com/dashboard` and the provider panel at `/seller`. This is a test-server setup: services run as root, and events and sessions are kept in memory.
+
 ---
 
 © Labayak. Powered by GraceLink.
