@@ -120,6 +120,7 @@ function ServiceTypesSection({ types }: { types: ProviderType[] }) {
           You can list services only in the types Labayak has approved for you.
         </Text>
       </div>
+      <NewServiceType />
       <div className="grid gap-3 px-6 py-4 sm:grid-cols-2 lg:grid-cols-3">
         {types.map((t) => {
           const s = t.state ? typeStatus[t.state] : null
@@ -168,6 +169,50 @@ function ServiceTypesSection({ types }: { types: ProviderType[] }) {
         })}
       </div>
     </Container>
+  )
+}
+
+/** Providers can add a new kind of service to the catalogue. */
+function NewServiceType() {
+  const qc = useQueryClient()
+  const [open, setOpen] = useState(false)
+  const [name, setName] = useState("")
+  const [nameAr, setNameAr] = useState("")
+  const [unit, setUnit] = useState("per_person")
+  const create = useMutation({
+    mutationFn: () => vendorApi("/vendor/service-types", { method: "POST", body: { name, name_ar: nameAr || null, pricing_units: [unit] } }),
+    onSuccess: () => {
+      toast.success("Service type added. You can list services in it now.")
+      setName("")
+      setNameAr("")
+      setOpen(false)
+      qc.invalidateQueries({ queryKey: ["provider-service-types"] })
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  if (!open) {
+    return (
+      <div className="px-6 py-3">
+        <Button size="small" variant="secondary" onClick={() => setOpen(true)}>Add a new service type</Button>
+      </div>
+    )
+  }
+  return (
+    <div className="flex flex-wrap items-end gap-3 px-6 py-4">
+      <div className="flex flex-col gap-1"><Label>Name (English)</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Wheelchair assistance" /></div>
+      <div className="flex flex-col gap-1"><Label>Name (Arabic)</Label><Input dir="rtl" value={nameAr} onChange={(e) => setNameAr(e.target.value)} /></div>
+      <div className="flex flex-col gap-1">
+        <Label>Charged</Label>
+        <Select value={unit} onValueChange={setUnit}>
+          <Select.Trigger className="w-40"><Select.Value /></Select.Trigger>
+          <Select.Content>
+            {Object.entries(PRICING_UNIT_LABELS).map(([u, l]) => <Select.Item key={u} value={u}>{l}</Select.Item>)}
+          </Select.Content>
+        </Select>
+      </div>
+      <Button size="small" disabled={name.trim().length < 2} isLoading={create.isPending} onClick={() => create.mutate()}>Add</Button>
+      <Button size="small" variant="transparent" onClick={() => setOpen(false)}>Cancel</Button>
+    </div>
   )
 }
 

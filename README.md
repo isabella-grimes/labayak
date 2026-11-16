@@ -63,6 +63,15 @@ Agencies search live hotel availability in **Makkah and Madinah** (sorted by dis
 
 Setup: create an account at liteapi.travel and set `LITEAPI_KEY` in `packages/api/.env`. Sandbox keys (`sand_…`) make test bookings only; switch to a production key (`prod_…`) and fund your LiteAPI account to go live.
 
+## Packages: how the four roles work together
+
+1. **Agency (agents site)** searches flights (`/flights`), hotels and provider services, adds them to **My package**, sets one price per person, the country and city it sells in, dates and seats, picks a **lead provider** and sends it.
+2. **Lead provider (vendor panel → Package requests)** checks the package, then accepts and publishes it to the customer site, and can feature it. Providers can also create new service types under **My services**.
+3. **Customer (customer site → Packages)** searches by country and city of residence, compares prices and books. Payment is by card (Stripe) or bank transfer to Labayak.
+4. **Admin (Package bookings)** confirms the payment. The agency then sees the customer's contact details, completes the documents and hands the booking to the provider, who marks it completed.
+
+The package price is fixed by the agency. Flight and hotel prices inside a package are reference prices from LiteAPI at the time of building; the tickets and rooms are booked after the customer pays. Labayak holds the money and the admin settles with the agency and provider outside the system. Tabby and Tamara are not yet available for package bookings. Flight search can be switched on or off in **Admin → Integrations**.
+
 ## Four interfaces, one backend
 
 | Interface | Who | URL (local) | Pays with |
@@ -149,7 +158,11 @@ cd apps/storefront && bun run dev:agents
 | Customer site (B2C) | http://localhost:3000 |
 | Agents site (B2B) | http://localhost:3001 |
 
-The seed currently loads Mercur's demo sellers (`seller@mercur.dev` / `supersecret`) and demo products, priced in SAR. These will be replaced with Umrah service data in M2.
+The seed no longer loads Mercur's demo products. Set `SEED_DEMO_CATALOG=true` if you want them for testing. To clear demo products, offers and categories from an existing database (this cannot be undone):
+
+```bash
+cd packages/api && bunx medusa exec ./src/scripts/remove-demo-catalog.ts
+```
 
 ## Running on a server
 

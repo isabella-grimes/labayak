@@ -153,8 +153,7 @@ function FlightsSection({ data }: { data: Integrations }) {
       </div>
       <div className="px-6 py-4">
         <Text size="small" className="text-ui-fg-subtle">
-          The flight search screens are not built yet; they come with the package builder. This switch is saved now so flights can be
-          turned on from here as soon as they are.
+          Live fares on the agents site, used by agencies to plan packages. Fares are a guide: flights are booked after the customer pays.
         </Text>
       </div>
     </Container>

@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react"
 
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
+import { AddToPackageButton } from "@/components/sections/Packages/AddToPackageButton"
+import { IS_AGENTS_SITE } from "@/lib/site"
 import { useI18n } from "@/i18n/I18nProvider"
 import type { HotelSearchResult } from "@/lib/data/hotels"
 import { formatDistance, nightsBetween } from "./utils"
@@ -120,6 +122,18 @@ export function HotelResults({
                 </span>
               </div>
             </LocalizedClientLink>
+            {IS_AGENTS_SITE ? (
+              <AddToPackageButton
+                className="mt-2 justify-end"
+                item={{
+                  kind: "hotel",
+                  title: `${h.name} · ${t("hotels.nights", { n: nights })}`,
+                  provider_name: h.name,
+                  unit_cost: h.from_price,
+                  details: { hotel_id: h.id, checkin: query.checkin, checkout: query.checkout, nights },
+                }}
+              />
+            ) : null}
           </li>
         ))}
       </ul>

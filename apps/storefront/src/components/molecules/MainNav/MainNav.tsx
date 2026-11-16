@@ -3,15 +3,27 @@
 import { usePathname } from "next/navigation"
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
 import { useT } from "@/i18n/I18nProvider"
+import { IS_AGENTS_SITE } from "@/lib/site"
 
-const LINKS = [
-  { key: "mp.nav.home", href: "/" },
-  { key: "mp.nav.services", href: "/#services" },
-  { key: "mp.nav.marketplace", href: "/marketplace" },
-  { key: "mp.nav.hotels", href: "/hotels" },
-  { key: "mp.nav.quote", href: "/request-quotation" },
-  { key: "mp.nav.vendor", href: "/become-vendor" },
-]
+// Agents site: an OTA-style workspace. Customer site: packages first.
+const LINKS = IS_AGENTS_SITE
+  ? [
+      { key: "mp.nav.home", href: "/" },
+      { key: "pk.nav.flights", href: "/flights" },
+      { key: "mp.nav.hotels", href: "/hotels" },
+      { key: "mp.nav.services", href: "/marketplace" },
+      { key: "pk.nav.builder", href: "/agent/package" },
+      { key: "pk.nav.myPackages", href: "/agent/packages" },
+      { key: "pk.nav.bookings", href: "/agent/bookings" },
+    ]
+  : [
+      { key: "mp.nav.home", href: "/" },
+      { key: "pk.nav.packages", href: "/packages" },
+      { key: "mp.nav.hotels", href: "/hotels" },
+      { key: "mp.nav.quote", href: "/request-quotation" },
+      { key: "pk.nav.myBookings", href: "/packages/bookings" },
+      { key: "mp.nav.vendor", href: "/become-vendor" },
+    ]
 
 /** Main site navigation. Scrolls sideways on small screens. */
 export function MainNav({ hotelsEnabled = true }: { hotelsEnabled?: boolean }) {
@@ -26,7 +38,7 @@ export function MainNav({ hotelsEnabled = true }: { hotelsEnabled?: boolean }) {
       data-testid="main-nav"
     >
       {LINKS.filter((l) => hotelsEnabled || l.href !== "/hotels").map(({ key, href }) => {
-        const active = href === "/" ? path === "/" : !href.includes("#") && path.startsWith(href)
+        const active = href === "/" ? path === "/" : href === "/packages" ? path.startsWith("/packages") && !path.startsWith("/packages/bookings") : (path + "/").startsWith(href + "/") || path === href
         return (
           <LocalizedClientLink
             key={key}

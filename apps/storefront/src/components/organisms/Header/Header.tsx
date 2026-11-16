@@ -19,8 +19,8 @@ export const Header = async () => {
   return (
     <header data-testid="header">
       <div className="flex py-2 lg:px-8 px-4 md:px-5" data-testid="header-top">
-        <div className="flex items-center">
-          <LocalizedClientLink href="/" className="flex items-center text-2xl font-bold" data-testid="header-logo-link">
+        <div className="flex shrink-0 items-center">
+          <LocalizedClientLink href="/" className="flex shrink-0 items-center gap-2 text-2xl font-bold" data-testid="header-logo-link">
             <LabayakLogo />
             <SiteBadge />
           </LocalizedClientLink>

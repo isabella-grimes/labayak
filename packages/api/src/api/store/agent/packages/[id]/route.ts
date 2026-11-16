@@ -1,6 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
-import { fullPackage, pkgService, requireAgency, type PackageItem } from "../../../../../lib/packages"
+import { activeProviderIds, fullPackage, pkgService, requireAgency, type PackageItem } from "../../../../../lib/packages"
 import type { AgentUpdatePackageType } from "../../../../validators/packages"
 
 async function own(req: MedusaRequest) {
@@ -35,7 +35,7 @@ export async function POST(req: MedusaRequest<AgentUpdatePackageType>, res: Medu
   if (fields.lead_seller_id) {
     const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
     const { data } = await query.graph({ entity: "seller", fields: ["id", "status"], filters: { id: fields.lead_seller_id } })
-    if ((data[0] as any)?.status !== "open") {
+    if ((data[0] as any)?.status !== "open" || !(await activeProviderIds(req)).has(fields.lead_seller_id)) {
       throw new MedusaError(MedusaError.Types.INVALID_DATA, "Choose an approved provider")
     }
   }

@@ -124,3 +124,10 @@ export async function sellerNames(req: MedusaRequest, ids: (string | null | unde
   const { data } = await query.graph({ entity: "seller", fields: ["id", "name"], filters: { id: list } })
   return new Map<string, string>(data.map((s: any) => [s.id, s.name] as [string, string]))
 }
+
+/** Providers that can lead a package: at least one service type approved, not frozen, not expired. */
+export async function activeProviderIds(req: MedusaRequest) {
+  const catalog: ProviderCatalogModuleService = req.scope.resolve(PROVIDER_CATALOG_MODULE)
+  const approvals = await catalog.listProviderServiceTypes({ status: "approved" }, { take: 10000 })
+  return new Set(approvals.filter((a) => approvalState(a) === "approved").map((a) => a.seller_id))
+}
