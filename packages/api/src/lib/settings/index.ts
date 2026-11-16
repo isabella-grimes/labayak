@@ -31,7 +31,7 @@ export type IntegrationSettings = {
 
 export const DEFAULT_SETTINGS: IntegrationSettings = {
   hotels: { enabled: true, api_key: null, markup_b2b: null, markup_b2c: null },
-  flights: { enabled: false },
+  flights: { enabled: true },
   payments: {
     b2b: ["pp_wallet_wallet"],
     b2c: ["pp_wallet_wallet", "pp_stripe_stripe", "pp_tabby_tabby", "pp_tamara_tamara", "pp_bank_transfer_bank_transfer"],

@@ -83,6 +83,9 @@ module.exports = withMercur({
       resolve: './src/modules/wallet',
     },
     {
+      resolve: './src/modules/umrah-package',
+    },
+    {
       resolve: './src/modules/platform-setting',
     },
     {

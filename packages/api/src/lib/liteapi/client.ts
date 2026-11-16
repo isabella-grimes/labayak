@@ -113,6 +113,15 @@ export type LiteOffer = {
 }
 
 export const liteApi = {
+  /** Live flight offers. legs: one for one-way, two for a return trip. */
+  searchFlights(params: { legs: { origin: string; destination: string; date: string }[]; adults: number }) {
+    return call<{ data: { journeys: unknown[] }[] }>(API, "/flights/rates", {
+      method: "POST",
+      body: { legs: params.legs, adults: params.adults, currency: "SAR" },
+      timeoutMs: 60_000,
+    })
+  },
+
   listHotels(params: {
     latitude: number
     longitude: number

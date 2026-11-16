@@ -18,6 +18,19 @@ import {
 import { AdminReviewOrderTransfer, StoreSubmitOrderTransfer } from "./validators/order-transfer"
 import { AdminReviewAgency } from "./validators/agencies"
 import { AdminUpdateIntegrations } from "./validators/integrations"
+import {
+  AdminReviewBooking,
+  AdminUpdatePackage,
+  AgentAddItem,
+  AgentUpdateBooking,
+  AgentUpdatePackage,
+  ProviderReviewPackage,
+  ProviderUpdateBooking,
+  StoreBookingPayment,
+  StoreCreateBooking,
+  StoreFlightSearch,
+  VendorCreateServiceType,
+} from "./validators/packages"
 import { loadSettings, settings } from "../lib/settings"
 import { MedusaError } from "@medusajs/framework/utils"
 import { AdminUpdateQuoteRequest, StoreCreateQuoteRequest } from "./validators/quote-request"
@@ -38,6 +51,22 @@ import {
 
 export default defineMiddlewares({
   routes: [
+    // Packages: agencies build them, a lead provider publishes them, customers book them.
+    ...["/store/agent*", "/store/flights*", "/store/package-bookings*", "/store/packages/:id/bookings"].map((matcher) => ({
+      matcher,
+      middlewares: [authenticate("customer", ["session", "bearer"])],
+    })),
+    { matcher: "/store/agent/packages/draft/items", method: ["POST"], middlewares: [validateAndTransformBody(AgentAddItem)] },
+    { matcher: "/store/agent/packages/:id", method: ["POST"], middlewares: [validateAndTransformBody(AgentUpdatePackage)] },
+    { matcher: "/store/agent/bookings/:id", method: ["POST"], middlewares: [validateAndTransformBody(AgentUpdateBooking)] },
+    { matcher: "/store/flights/search", method: ["POST"], middlewares: [validateAndTransformBody(StoreFlightSearch)] },
+    { matcher: "/store/packages/:id/bookings", method: ["POST"], middlewares: [validateAndTransformBody(StoreCreateBooking)] },
+    { matcher: "/store/package-bookings/:id", method: ["POST"], middlewares: [validateAndTransformBody(StoreBookingPayment)] },
+    { matcher: "/vendor/packages/:id", method: ["POST"], middlewares: [validateAndTransformBody(ProviderReviewPackage)] },
+    { matcher: "/vendor/package-bookings/:id", method: ["POST"], middlewares: [validateAndTransformBody(ProviderUpdateBooking)] },
+    { matcher: "/vendor/service-types", method: ["POST"], middlewares: [validateAndTransformBody(VendorCreateServiceType)] },
+    { matcher: "/admin/packages/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpdatePackage)] },
+    { matcher: "/admin/package-bookings/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminReviewBooking)] },
     // Keep the integration settings (Admin → Integrations) fresh for every request.
     ...["/store*", "/admin*", "/vendor*"].map((matcher) => ({
       matcher,

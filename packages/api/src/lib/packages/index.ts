@@ -1,0 +1,126 @@
+import type { MedusaRequest } from "@medusajs/framework/http"
+import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
+import { assertApprovedAgency } from "../channels"
+import { approvalState } from "../provider-catalog/status"
+import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../modules/provider-catalog"
+import { UMRAH_PACKAGE_MODULE, UmrahPackageModuleService } from "../../modules/umrah-package"
+
+export type PackageItem = {
+  id: string
+  kind: "flight" | "hotel" | "service" | "custom"
+  title: string
+  title_ar?: string | null
+  provider_name?: string | null
+  // service items only
+  listing_id?: string
+  service_type?: string
+  seller_id?: string | null
+  pricing_unit?: string
+  // The agency's cost reference: listing fee, or the price seen in search.
+  unit_cost: number
+  details?: Record<string, unknown>
+}
+
+export const pkgService = (req: { scope: { resolve: (k: string) => any } }): UmrahPackageModuleService =>
+  req.scope.resolve(UMRAH_PACKAGE_MODULE)
+
+/** The signed-in, approved agency behind an agents-site request. */
+export async function requireAgency(req: MedusaRequest) {
+  const id = (req as any).auth_context?.actor_id as string | undefined
+  if (!id) {
+    throw new MedusaError(MedusaError.Types.UNAUTHORIZED, "Sign in to your agency account")
+  }
+  const customer = await req.scope
+    .resolve(Modules.CUSTOMER)
+    .retrieveCustomer(id, { select: ["id", "email", "first_name", "last_name", "company_name", "phone", "metadata"] })
+  assertApprovedAgency(customer)
+  return customer
+}
+
+/** Builds a package item from a provider's listing; never trusts client prices. */
+export async function itemFromListing(req: MedusaRequest, listingId: string): Promise<PackageItem> {
+  const catalog: ProviderCatalogModuleService = req.scope.resolve(PROVIDER_CATALOG_MODULE)
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+  const [listing] = await catalog.listServiceListings({ id: listingId, status: "approved", is_active: true })
+  if (!listing || listing.fee == null || listing.frozen) {
+    throw new MedusaError(MedusaError.Types.NOT_FOUND, "This service is not available any more")
+  }
+  const type = await catalog.retrieveServiceType(listing.service_type_id)
+  let providerName = listing.provider_name
+  if (!listing.managed) {
+    const [approval] = await catalog.listProviderServiceTypes({ seller_id: listing.seller_id!, service_type_id: listing.service_type_id })
+    const { data } = await query.graph({ entity: "seller", fields: ["id", "name", "status"], filters: { id: listing.seller_id! } })
+    if (approvalState(approval) !== "approved" || (data[0] as any)?.status !== "open") {
+      throw new MedusaError(MedusaError.Types.NOT_FOUND, "This service is not available any more")
+    }
+    providerName = (data[0] as any).name
+  }
+  return {
+    id: `itm_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
+    kind: "service",
+    title: listing.title,
+    title_ar: listing.title_ar,
+    provider_name: providerName,
+    listing_id: listing.id,
+    service_type: type.handle,
+    seller_id: listing.seller_id,
+    pricing_unit: listing.pricing_unit,
+    unit_cost: Number(listing.fee),
+    details: (listing.details as Record<string, unknown>) ?? {},
+  }
+}
+
+const num = (v: unknown) => (v == null ? null : Number(v))
+
+/** Full view for the agency, lead provider and admin (includes costs). */
+export const fullPackage = (p: any) => ({
+  ...p,
+  price_per_person: num(p.price_per_person),
+  items: (p.items ?? []) as PackageItem[],
+  cost_reference: ((p.items ?? []) as PackageItem[]).reduce((s, i) => s + (Number(i.unit_cost) || 0), 0),
+  seats_left: Math.max(0, (p.seats_total ?? 0) - (p.seats_sold ?? 0)),
+})
+
+/** What customers see: no supplier costs, no internal notes. */
+export const publicPackage = (p: any) => ({
+  id: p.id,
+  title: p.title,
+  title_ar: p.title_ar,
+  description: p.description,
+  description_ar: p.description_ar,
+  agency_name: p.agency_name,
+  origin_country: p.origin_country,
+  origin_city: p.origin_city,
+  departure_date: p.departure_date,
+  return_date: p.return_date,
+  nights_makkah: p.nights_makkah,
+  nights_madinah: p.nights_madinah,
+  price_per_person: num(p.price_per_person),
+  currency_code: p.currency_code,
+  seats_left: Math.max(0, (p.seats_total ?? 0) - (p.seats_sold ?? 0)),
+  featured: p.featured,
+  includes: ((p.items ?? []) as PackageItem[]).map((i) => ({
+    kind: i.kind,
+    service_type: i.service_type ?? null,
+    title: i.title,
+    title_ar: i.title_ar ?? null,
+    provider_name: i.provider_name ?? null,
+    details: i.kind === "service" ? {} : i.details ?? {},
+  })),
+})
+
+export const bookingView = (b: any) => ({ ...b, price_per_person: num(b.price_per_person), total: num(b.total) })
+
+/** A package customers can book right now. */
+export const isBookable = (p: any, now = new Date()) =>
+  p.status === "published" &&
+  (p.seats_total ?? 0) - (p.seats_sold ?? 0) > 0 &&
+  (!p.departure_date || new Date(p.departure_date).getTime() > now.getTime())
+
+export async function sellerNames(req: MedusaRequest, ids: (string | null | undefined)[]) {
+  const list = [...new Set(ids.filter(Boolean))] as string[]
+  if (!list.length) return new Map<string, string>()
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({ entity: "seller", fields: ["id", "name"], filters: { id: list } })
+  return new Map<string, string>(data.map((s: any) => [s.id, s.name] as [string, string]))
+}

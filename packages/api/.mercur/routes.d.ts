@@ -520,6 +520,12 @@ export type Routes = {
         orderTransfers: typeof import("../src/api/admin/order-transfers/route") & {
             $id: typeof import("../src/api/admin/order-transfers/[id]/route");
         };
+        packageBookings: typeof import("../src/api/admin/package-bookings/route") & {
+            $id: typeof import("../src/api/admin/package-bookings/[id]/route");
+        };
+        packages: typeof import("../src/api/admin/packages/route") & {
+            $id: typeof import("../src/api/admin/packages/[id]/route");
+        };
         providerDocuments: {
             $id: typeof import("../src/api/admin/provider-documents/[id]/route");
         };
@@ -681,7 +687,22 @@ export type Routes = {
                 calculate: typeof import("@medusajs/medusa/api/store/shipping-options/[id]/calculate/route");
             };
         };
+        agent: {
+            bookings: typeof import("../src/api/store/agent/bookings/route") & {
+                $id: typeof import("../src/api/store/agent/bookings/[id]/route");
+            };
+            packages: typeof import("../src/api/store/agent/packages/route") & {
+                $id: typeof import("../src/api/store/agent/packages/[id]/route");
+                draft: typeof import("../src/api/store/agent/packages/draft/route") & {
+                    items: typeof import("../src/api/store/agent/packages/draft/items/route");
+                };
+            };
+            providers: typeof import("../src/api/store/agent/providers/route");
+        };
         custom: typeof import("../src/api/store/custom/route");
+        flights: {
+            search: typeof import("../src/api/store/flights/search/route");
+        };
         hotels: typeof import("../src/api/store/hotels/route") & {
             $id: typeof import("../src/api/store/hotels/[id]/route");
             bookings: typeof import("../src/api/store/hotels/bookings/route") & {
@@ -693,6 +714,14 @@ export type Routes = {
         };
         marketplace: {
             stats: typeof import("../src/api/store/marketplace/stats/route");
+        };
+        packageBookings: typeof import("../src/api/store/package-bookings/route") & {
+            $id: typeof import("../src/api/store/package-bookings/[id]/route");
+        };
+        packages: typeof import("../src/api/store/packages/route") & {
+            $id: typeof import("../src/api/store/packages/[id]/route") & {
+                bookings: typeof import("../src/api/store/packages/[id]/bookings/route");
+            };
         };
         quoteRequests: typeof import("../src/api/store/quote-requests/route");
         serviceTypes: typeof import("../src/api/store/service-types/route");
@@ -988,6 +1017,12 @@ export type Routes = {
         };
         stores: typeof import("@mercurjs/core/api/vendor/stores/route");
         uploads: typeof import("@mercurjs/core/api/vendor/uploads/route");
+        packageBookings: typeof import("../src/api/vendor/package-bookings/route") & {
+            $id: typeof import("../src/api/vendor/package-bookings/[id]/route");
+        };
+        packages: typeof import("../src/api/vendor/packages/route") & {
+            $id: typeof import("../src/api/vendor/packages/[id]/route");
+        };
         providerSignup: {
             serviceTypes: typeof import("../src/api/vendor/provider-signup/service-types/route");
         };
@@ -1000,5 +1035,6 @@ export type Routes = {
         serviceListings: typeof import("../src/api/vendor/service-listings/route") & {
             $id: typeof import("../src/api/vendor/service-listings/[id]/route");
         };
+        serviceTypes: typeof import("../src/api/vendor/service-types/route");
     };
 };
