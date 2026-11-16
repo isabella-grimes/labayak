@@ -84,7 +84,7 @@ The package price is fixed by the agency. Flight and hotel prices inside a packa
 The two sites are the same storefront code (`apps/storefront`) run in two modes (`NEXT_PUBLIC_LABAYAK_MODE=b2b|b2c`). Each has its own sales channel and publishable key, so the backend always knows which site an order came from:
 
 - **Payment rules per site** are enforced at checkout (`packages/api/src/lib/channels`), not just hidden in the UI.
-- **Agencies** register on the agents site. They are tagged as agencies by the server, wait for approval in **Admin → Agencies**, and can't check out or quote hotels until approved. Approval adds them to the **Agencies** customer group for agency pricing.
+- **Agencies** can't sign up. The agents site is closed to the public: every page needs a login, and only an admin creates agency logins (email and password) in **Admin → Agencies → Create agency login**. The admin can also set a new password or suspend an agency there. Active agencies are in the **Agencies** customer group for agency pricing.
 - **Hotel prices** use a trade markup on the agents site (`HOTEL_MARKUP_PERCENT`) and a retail markup on the customer site (`HOTEL_MARKUP_PERCENT_B2C`).
 - **Vendors** see orders from both sites in their panel; **admins** see everything, with the site shown on orders and hotel bookings.
 
@@ -158,7 +158,7 @@ cd apps/storefront && bun run dev:agents
 | Customer site (B2C) | http://localhost:3000 |
 | Agents site (B2B) | http://localhost:3001 |
 
-The seed no longer loads Mercur's demo products. Set `SEED_DEMO_CATALOG=true` if you want them for testing. To clear demo products, offers and categories from an existing database (this cannot be undone):
+The seed no longer loads Mercur's demo products, the product catalogue pages are hidden in both panels (`apps/*/src/_navigation.ts`), and `deploy/server-setup.sh` clears the demo products from a server once. Set `SEED_DEMO_CATALOG=true` if you want them for testing. To clear demo products, offers and categories from an existing database (this cannot be undone):
 
 ```bash
 cd packages/api && bunx medusa exec ./src/scripts/remove-demo-catalog.ts

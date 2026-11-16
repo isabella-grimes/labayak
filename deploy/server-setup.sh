@@ -161,6 +161,14 @@ if [ ! -f /root/.labayak-seeded ]; then
   med bunx medusa user -e "$ADMIN_EMAIL" -p "$ADMIN_PASSWORD"
   touch /root/.labayak-seeded
 fi
+# Labayak sells services and packages, not shop products: clear Mercur's demo
+# catalogue (shoes etc.) once. Provider services and packages are not products
+# and are not touched. The marker stops it running again on later updates.
+if [ ! -f /root/.labayak-demo-removed ]; then
+  say "Removing the demo shop products"
+  med bunx medusa exec ./src/scripts/remove-demo-catalog.ts 2>&1 | grep -E "Removed|removed" || true
+  touch /root/.labayak-demo-removed
+fi
 CH_LOG="$(med bunx medusa exec ./src/scripts/setup-channels.ts 2>&1)"
 B2C_KEY="$(printf '%s\n' "$CH_LOG" | grep 'B2C channel' | grep -o 'pk_[a-f0-9]*' | tail -1)"
 B2B_KEY="$(printf '%s\n' "$CH_LOG" | grep 'B2B channel' | grep -o 'pk_[a-f0-9]*' | tail -1)"

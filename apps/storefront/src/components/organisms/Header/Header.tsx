@@ -17,7 +17,7 @@ import { ThemeSwitcher } from "@/components/molecules/ThemeSwitcher/ThemeSwitche
 export const Header = async () => {
   const [regions, siteConfig] = await Promise.all([listRegions(), getSiteConfig()])
   return (
-    <header data-testid="header">
+    <header className="sticky top-0 z-40 bg-primary" data-testid="header">
       <div className="flex py-2 lg:px-8 px-4 md:px-5" data-testid="header-top">
         <div className="flex shrink-0 items-center">
           <LocalizedClientLink href="/" className="flex shrink-0 items-center gap-2 text-2xl font-bold" data-testid="header-logo-link">

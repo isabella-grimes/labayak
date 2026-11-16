@@ -510,7 +510,9 @@ export type Routes = {
             };
         };
         agencies: typeof import("../src/api/admin/agencies/route") & {
-            $id: typeof import("../src/api/admin/agencies/[id]/route");
+            $id: typeof import("../src/api/admin/agencies/[id]/route") & {
+                password: typeof import("../src/api/admin/agencies/[id]/password/route");
+            };
         };
         custom: typeof import("../src/api/admin/custom/route");
         hotelBookings: typeof import("../src/api/admin/hotel-bookings/route");

@@ -181,9 +181,11 @@ export async function ClosingCta() {
         <h2 className="heading-lg text-primary">{t("mp.cta.title")}</h2>
         <p className="label-md mx-auto mt-2 max-w-xl text-secondary">{t("mp.cta.text")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <LocalizedClientLink href="/register" className={primaryBtn}>
-            {t("mp.cta.create")}
-          </LocalizedClientLink>
+          {!IS_AGENTS_SITE && (
+            <LocalizedClientLink href="/register" className={primaryBtn}>
+              {t("mp.cta.create")}
+            </LocalizedClientLink>
+          )}
           <LocalizedClientLink href={IS_AGENTS_SITE ? "/marketplace" : "/packages"} className={secondaryBtn}>
             {IS_AGENTS_SITE ? t("mp.hero.explore") : t("pk.list.viewAll")}
           </LocalizedClientLink>

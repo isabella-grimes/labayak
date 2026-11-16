@@ -1,4 +1,5 @@
 import { IS_AGENTS_SITE } from "@/lib/site"
+import { LogoMark } from "./LogoMark"
 
 /**
  * Labayak logo: the gold mark (public/labayak-mark.png) with the wordmark in
@@ -8,8 +9,7 @@ export function LabayakLogo({ className }: { className?: string }) {
   return (
     // The wordmark is Latin: keep it left-to-right on Arabic pages too.
     <span className={`inline-flex items-center gap-2 ${className ?? ""}`} dir="ltr" role="img" aria-label="Labayak">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/labayak-mark.png" alt="" width={35} height={40} className="h-10 w-auto" decoding="async" />
+      <LogoMark />
       <span className="flex flex-col whitespace-nowrap leading-none">
         <span className="text-[17px] font-bold tracking-[0.18em] text-primary">LABAYAK</span>
         <span

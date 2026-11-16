@@ -1,4 +1,5 @@
 import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { MedusaError } from "@medusajs/framework/utils"
 import { getRequestMode } from "../channels"
 
 /** Metadata keys only Labayak (the server or an admin) may set. */
@@ -25,18 +26,17 @@ function setMetadata(req: MedusaRequest, metadata: Record<string, unknown>) {
 
 /**
  * POST /store/customers: the site decides the account type, never the
- * browser. Signing up on the agents site creates an agency account waiting
- * for admin approval; on the customer site, an individual account.
+ * browser. Only the customer site allows sign-up, and it always creates an
+ * individual account. The agents site refuses it.
  */
 export async function tagNewCustomer(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
   const mode = await getRequestMode(req as any)
+  // Agency logins are created by a Labayak admin (POST /admin/agencies).
+  if (mode === "b2b") {
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Agency accounts are created by Labayak. Please contact us for a login.")
+  }
   const meta = scrub(((req.body ?? {}) as Record<string, unknown>).metadata)
-  setMetadata(
-    req,
-    mode === "b2b"
-      ? { ...meta, account_type: "agency", agency_status: "pending" }
-      : { ...meta, account_type: "individual" }
-  )
+  setMetadata(req, { ...meta, account_type: "individual" })
   next()
 }
 

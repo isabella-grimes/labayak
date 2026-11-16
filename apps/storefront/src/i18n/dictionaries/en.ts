@@ -147,6 +147,10 @@ const en = {
     agencyRejectedText: "Please contact Labayak support.",
     notAgencyTitle: "This site is for registered agencies",
     notAgencyText: "Your account is a customer account. Please book on the Labayak customer site.",
+    agentsOnlyTitle: "Agency sign-in",
+    agentsOnlyText: "The agents portal is for registered agencies only. Labayak creates your login; contact us if you need an account.",
+    contactUs: "Contact Labayak",
+    lockedTitle: "Portal access is not active",
   },
   register: {
     title: "Create account",

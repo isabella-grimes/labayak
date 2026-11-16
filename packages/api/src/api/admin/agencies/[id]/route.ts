@@ -1,7 +1,6 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError, Modules } from "@medusajs/framework/utils"
-import { linkCustomersToCustomerGroupWorkflow } from "@medusajs/medusa/core-flows"
-import { AGENCY_GROUP_NAME } from "../../../../lib/channels"
+import { syncAgencyGroup } from "../../../../lib/accounts/agency-group"
 import type { AdminReviewAgencyType } from "../../../validators/agencies"
 
 /**
@@ -26,14 +25,6 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminReviewAgencyType
     },
   })
 
-  const [group] = await customers.listCustomerGroups({ name: AGENCY_GROUP_NAME })
-  if (group) {
-    const inGroup = (await customers.listCustomerGroupCustomers({ customer_id: customer.id, customer_group_id: group.id })).length > 0
-    if (status === "approved" && !inGroup) {
-      await linkCustomersToCustomerGroupWorkflow(req.scope).run({ input: { id: group.id, add: [customer.id] } })
-    } else if (status !== "approved" && inGroup) {
-      await linkCustomersToCustomerGroupWorkflow(req.scope).run({ input: { id: group.id, remove: [customer.id] } })
-    }
-  }
+  await syncAgencyGroup(req.scope, customer.id, status === "approved")
   res.json({ id: customer.id, agency_status: status })
 }

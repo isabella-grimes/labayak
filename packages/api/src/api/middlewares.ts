@@ -16,7 +16,7 @@ import {
   StoreHotelSearch,
 } from "./validators/hotels"
 import { AdminReviewOrderTransfer, StoreSubmitOrderTransfer } from "./validators/order-transfer"
-import { AdminReviewAgency } from "./validators/agencies"
+import { AdminCreateAgency, AdminReviewAgency, AdminSetAgencyPassword } from "./validators/agencies"
 import { AdminUpdateIntegrations } from "./validators/integrations"
 import {
   AdminReviewBooking,
@@ -111,6 +111,8 @@ export default defineMiddlewares({
     { matcher: "/store/customers", method: ["POST"], middlewares: [tagNewCustomer] },
     { matcher: "/store/customers/me", method: ["POST"], middlewares: [protectAccountType] },
     { matcher: "/admin/agencies/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminReviewAgency)] },
+    { matcher: "/admin/agencies", method: ["POST"], middlewares: [validateAndTransformBody(AdminCreateAgency)] },
+    { matcher: "/admin/agencies/:id/password", method: ["POST"], middlewares: [validateAndTransformBody(AdminSetAgencyPassword)] },
     // Customer-site orders paid by bank transfer.
     {
       matcher: "/store/order-groups/:id/bank-transfer",
