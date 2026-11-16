@@ -4,11 +4,27 @@ import { model } from "@medusajs/framework/utils"
  * An Umrah package built by an agency from flights, hotels and provider
  * services. The agency sends it to one lead provider, who accepts it and
  * publishes it to the customer site at the agency's fixed price per person.
+ *
+ * A provider can also publish its own package (source "provider"), for
+ * example one it already sells on Nusuk Umrah: then there is no agency, the
+ * package has a travel period instead of fixed dates, and each customer
+ * picks a travel date within it.
  */
 const UmrahPackage = model
   .define("umrah_package", {
     id: model.id({ prefix: "pkg" }).primaryKey(),
-    agency_customer_id: model.text(),
+    // Empty for a provider's own package.
+    agency_customer_id: model.text().nullable(),
+    source: model.enum(["agency", "provider"]).default("agency"),
+    // The provider's own Nusuk Umrah listing this package was imported from.
+    source_url: model.text().nullable(),
+    // Category as on Nusuk, e.g. "Luxury Makkah and Madinah".
+    package_type: model.text().nullable(),
+    // Travel period of a provider package: customers pick a date inside it.
+    travel_from: model.dateTime().nullable(),
+    travel_until: model.dateTime().nullable(),
+    cancellation_policy: model.text().nullable(),
+    cancellation_policy_ar: model.text().nullable(),
     agency_name: model.text().nullable(),
     lead_seller_id: model.text().nullable(),
     title: model.text().nullable(),

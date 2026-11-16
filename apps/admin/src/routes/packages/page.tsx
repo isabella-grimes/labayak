@@ -15,6 +15,8 @@ type Pkg = {
   id: string
   title: string | null
   agency_name: string | null
+  source?: "agency" | "provider"
+  source_url?: string | null
   lead_provider_name: string | null
   origin_country: string | null
   origin_city: string | null
@@ -45,7 +47,15 @@ function Row({ p }: { p: Pkg }) {
       <Table.Cell>
         <div className="flex flex-col py-2">
           <Text size="small" weight="plus">{p.title}</Text>
-          <Text size="xsmall" className="text-ui-fg-subtle">Agency {p.agency_name ?? "—"} · Provider {p.lead_provider_name ?? "—"}</Text>
+          <Text size="xsmall" className="text-ui-fg-subtle">
+            {p.source === "provider" ? "Provider's own package" : `Agency ${p.agency_name ?? "—"}`} · Provider {p.lead_provider_name ?? "—"}
+            {p.source_url ? (
+              <>
+                {" · "}
+                <a href={p.source_url} target="_blank" rel="noreferrer noopener" className="text-ui-fg-interactive hover:underline">Nusuk listing</a>
+              </>
+            ) : null}
+          </Text>
           <Text size="xsmall" className="text-ui-fg-muted">
             From {[p.origin_city, (p.origin_country ?? "").toUpperCase()].filter(Boolean).join(", ")} · {day(p.departure_date)} → {day(p.return_date)} · {p.items.length} items
           </Text>

@@ -47,8 +47,57 @@ export const AdminUpdatePackage = z.object({
 })
 export type AdminUpdatePackageType = z.infer<typeof AdminUpdatePackage>
 
+/** Services a Nusuk Umrah package can include (same names as on Nusuk). */
+export const PACKAGE_SERVICES = [
+  "visa", "insurance", "umrah_services", "air_travel", "catering", "intercity_transport",
+  "airport_transfer", "meet_greet", "sightseeing", "guide",
+] as const
+
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-31")
+
+/**
+ * A provider's own package, e.g. one it already sells on Nusuk Umrah. The
+ * Nusuk link must point to a package page on umrah.nusuk.sa.
+ */
+export const ProviderPackage = z
+  .object({
+    source_url: z
+      .string()
+      .trim()
+      .regex(/^https:\/\/umrah\.nusuk\.sa\/(available-packages|gift-package)\/[0-9a-f-]{36}\/?$/i, "Paste the link of your package page on umrah.nusuk.sa")
+      .nullish(),
+    title: text(200).min(3),
+    title_ar: text(200).nullish(),
+    description: text(4000).nullish(),
+    description_ar: text(4000).nullish(),
+    package_type: text(120).nullish(),
+    price_per_person: z.coerce.number().positive().max(1_000_000),
+    seats_total: z.coerce.number().int().min(1).max(10000),
+    travel_from: day,
+    travel_until: day,
+    nights_makkah: z.coerce.number().int().min(0).max(60),
+    nights_madinah: z.coerce.number().int().min(0).max(60),
+    // Empty: open to customers from any country.
+    origin_country: z.string().trim().toLowerCase().length(2).nullish(),
+    origin_city: text(120).nullish(),
+    hotels: z
+      .array(z.object({ city: z.enum(["makkah", "madinah"]), name: text(200).min(2), stars: z.coerce.number().int().min(1).max(5).nullish() }))
+      .max(4)
+      .default([]),
+    transport: text(200).nullish(),
+    services: z.array(z.enum(PACKAGE_SERVICES)).max(PACKAGE_SERVICES.length).default([]),
+    extras: text(1000).nullish(),
+    cancellation_policy: text(3000).nullish(),
+    cancellation_policy_ar: text(3000).nullish(),
+  })
+  .refine((p) => p.travel_until >= p.travel_from, { message: "The travel period ends before it starts", path: ["travel_until"] })
+  .refine((p) => p.nights_makkah + p.nights_madinah > 0, { message: "Add the nights in Makkah or Madinah", path: ["nights_makkah"] })
+export type ProviderPackageType = z.infer<typeof ProviderPackage>
+
 export const StoreCreateBooking = z.object({
   travellers: z.coerce.number().int().min(1).max(500),
+  // Required for packages with a travel period.
+  travel_date: day.nullish(),
   lead_name: text(120).min(2),
   phone: text(30).min(5),
   nationality: text(80).nullish(),
@@ -78,7 +127,8 @@ export const AgentUpdateBooking = z.object({
 export type AgentUpdateBookingType = z.infer<typeof AgentUpdateBooking>
 
 export const ProviderUpdateBooking = z.object({
-  status: z.enum(["completed"]),
+  // "documents" only for the provider's own packages (no agency in between).
+  status: z.enum(["documents", "completed"]),
   provider_note: text(1000).nullish(),
 })
 export type ProviderUpdateBookingType = z.infer<typeof ProviderUpdateBooking>

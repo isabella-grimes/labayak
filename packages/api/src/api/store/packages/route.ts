@@ -12,13 +12,13 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const cityNeedle = (city ?? "").trim().toLowerCase()
   const bookable = rows.filter((p) => isBookable(p))
   const list = bookable
-    .filter((p) => !country || p.origin_country === country.toLowerCase())
-    .filter((p) => !cityNeedle || (p.origin_city ?? "").toLowerCase().includes(cityNeedle))
+    .filter((p) => !country || !p.origin_country || p.origin_country === country.toLowerCase())
+    .filter((p) => !cityNeedle || !p.origin_city || p.origin_city.toLowerCase().includes(cityNeedle))
     .filter((p) => !needle || [p.title, p.title_ar, p.description, p.agency_name].some((v) => (v ?? "").toLowerCase().includes(needle)))
     .map(publicPackage)
   const by: Record<string, (a: any, b: any) => number> = {
     price: (a, b) => a.price_per_person - b.price_per_person,
-    date: (a, b) => new Date(a.departure_date).getTime() - new Date(b.departure_date).getTime(),
+    date: (a, b) => new Date(a.departure_date ?? a.travel_from).getTime() - new Date(b.departure_date ?? b.travel_from).getTime(),
     featured: (a, b) => Number(b.featured) - Number(a.featured) || a.price_per_person - b.price_per_person,
   }
   list.sort(by[sort ?? "featured"] ?? by.featured)

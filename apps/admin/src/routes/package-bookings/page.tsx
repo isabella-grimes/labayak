@@ -29,19 +29,25 @@ type Booking = {
   status: "pending" | "confirmed" | "documents" | "with_provider" | "completed" | "cancelled"
   admin_note: string | null
   created_at: string
+  travel_date?: string | null
+  agency_customer_id?: string | null
 }
 
 const payColor = { unpaid: "grey", submitted: "orange", confirmed: "green", rejected: "red" } as const
 const payLabel = { unpaid: "Not paid yet", submitted: "To confirm", confirmed: "Confirmed", rejected: "Sent back" } as const
 const stLabel = { pending: "Pending", confirmed: "With the agency", documents: "Agency: documents", with_provider: "With the provider", completed: "Completed", cancelled: "Cancelled" } as const
+// A provider's own package has no agency: the provider handles the documents.
+const ownStLabel = { ...stLabel, confirmed: "With the provider", documents: "Provider: documents" } as const
 
 function Row({ b }: { b: Booking }) {
   const qc = useQueryClient()
   const [note, setNote] = useState("")
+  const own = !b.agency_customer_id
+  const handler = own ? "the provider" : "the agency"
   const act = useMutation({
     mutationFn: (action: string) => adminApi(`/admin/package-bookings/${b.id}`, { method: "POST", body: { action, note: note || null } }),
     onSuccess: (_d, action) => {
-      toast.success(action === "confirm_payment" ? "Payment confirmed — the agency can start" : "Saved")
+      toast.success(action === "confirm_payment" ? `Payment confirmed — ${handler} can start` : "Saved")
       setNote("")
       qc.invalidateQueries({ queryKey: ["admin-package-bookings"] })
     },
@@ -53,7 +59,10 @@ function Row({ b }: { b: Booking }) {
         <div className="flex flex-col py-2">
           <Text size="small" weight="plus">{b.package_title}</Text>
           <Text size="xsmall" className="text-ui-fg-subtle">{b.lead_name} · {b.email}{b.phone ? ` · ${b.phone}` : ""} · {b.travellers} travellers</Text>
-          <Text size="xsmall" className="text-ui-fg-muted">Agency {b.agency_name ?? "—"} · Provider {b.lead_provider_name ?? "—"} · {new Date(b.created_at).toLocaleString("en-GB")}</Text>
+          <Text size="xsmall" className="text-ui-fg-muted">
+            {own ? "Provider's own package" : `Agency ${b.agency_name ?? "—"}`} · Provider {b.lead_provider_name ?? "—"}
+            {b.travel_date ? ` · travel ${new Date(b.travel_date).toLocaleDateString("en-GB")}` : ""} · {new Date(b.created_at).toLocaleString("en-GB")}
+          </Text>
         </div>
       </Table.Cell>
       <Table.Cell><Text size="small" weight="plus" className="py-2">{formatSar(b.total)}</Text></Table.Cell>
@@ -67,7 +76,7 @@ function Row({ b }: { b: Booking }) {
       <Table.Cell>
         <div className="flex flex-col items-start gap-1 py-2">
           <Badge color={payColor[b.payment_status]} size="2xsmall">{payLabel[b.payment_status]}</Badge>
-          <Badge color={b.status === "cancelled" ? "grey" : b.status === "completed" ? "green" : "blue"} size="2xsmall">{stLabel[b.status]}</Badge>
+          <Badge color={b.status === "cancelled" ? "grey" : b.status === "completed" ? "green" : "blue"} size="2xsmall">{(own ? ownStLabel : stLabel)[b.status]}</Badge>
         </div>
       </Table.Cell>
       <Table.Cell>
@@ -80,7 +89,7 @@ function Row({ b }: { b: Booking }) {
                   isLoading={act.isPending && act.variables === "confirm_payment"}
                   onClick={() => {
                     const where = b.payment_method === "card" ? "in Stripe" : "in the bank account"
-                    if (window.confirm(`Confirm that ${formatSar(b.total)} arrived ${where}? The agency will then contact the customer.`)) act.mutate("confirm_payment")
+                    if (window.confirm(`Confirm that ${formatSar(b.total)} arrived ${where}? ${own ? "The provider" : "The agency"} will then contact the customer.`)) act.mutate("confirm_payment")
                   }}
                 >
                   Confirm payment

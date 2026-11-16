@@ -1,6 +1,6 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
-import { fullPackage, pkgService } from "../../../../lib/packages"
+import { activeProviderIds, fullPackage, isBookable, pkgService } from "../../../../lib/packages"
 import type { ProviderReviewPackageType } from "../../../validators/packages"
 
 /**
@@ -19,6 +19,7 @@ export async function POST(req: AuthenticatedMedusaRequest<ProviderReviewPackage
 
   switch (action) {
     case "accept":
+      if (p.source === "provider") throw not("This is your own package: publish it directly")
       if (p.status !== "submitted") throw not("Only a newly sent package can be accepted")
       Object.assign(update, { status: "accepted", provider_note: note ?? null, reviewed_at: new Date() })
       break
@@ -30,6 +31,12 @@ export async function POST(req: AuthenticatedMedusaRequest<ProviderReviewPackage
     case "publish":
       if (!["submitted", "accepted", "unpublished"].includes(p.status)) throw not("This package can't be published")
       if (p.departure_date && new Date(p.departure_date) < new Date()) throw not("The departure date has passed")
+      if (p.source === "provider") {
+        if (!isBookable({ ...p, status: "published", seats_total: Math.max(p.seats_total, p.seats_sold + 1) })) throw not("The travel period has ended")
+        if (!(await activeProviderIds(req)).has(sellerId)) {
+          throw not("Your services need an approved, up-to-date service type before you can publish")
+        }
+      }
       Object.assign(update, { status: "published", published_at: new Date(), reviewed_at: p.reviewed_at ?? new Date() })
       break
     case "unpublish":

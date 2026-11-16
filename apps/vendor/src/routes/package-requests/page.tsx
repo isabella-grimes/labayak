@@ -31,6 +31,7 @@ type Pkg = {
   featured: boolean
   provider_note: string | null
   description: string | null
+  source?: "agency" | "provider"
 }
 
 const color = { submitted: "orange", accepted: "blue", rejected: "red", published: "green", unpublished: "grey", closed: "grey" } as const
@@ -127,7 +128,8 @@ export default function PackageRequestsPage() {
     queryKey: ["vendor-packages"],
     queryFn: () => vendorApi<{ packages: Pkg[] }>("/vendor/packages"),
   })
-  const all = data?.packages ?? []
+  // Your own packages are on the My Packages page.
+  const all = (data?.packages ?? []).filter((p) => p.source !== "provider")
   const groups: Record<string, Pkg["status"][]> = { submitted: ["submitted"], accepted: ["accepted", "unpublished"], published: ["published"], other: ["rejected", "closed"] }
   const list = all.filter((p) => groups[tab].includes(p.status))
 

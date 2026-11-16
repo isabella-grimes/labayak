@@ -286,7 +286,7 @@ const en = {
     list: {
       title: "Umrah packages", intro: "Compare packages from approved agencies for where you live, and book online.",
       country: "I live in", anyCountry: "Any country", city: "City", sort: "Sort by", sortFeatured: "Featured", sortPrice: "Lowest price", sortDate: "Soonest departure", search: "Search",
-      count: "{count} packages", none: "No packages for this search yet. Try another city, or request a quotation and we'll arrange one.", from: "From {place}", nights: "{m} nights Makkah · {d} nights Madinah",
+      count: "{count} packages", none: "No packages for this search yet. Try another city, or request a quotation and we'll arrange one.", from: "From {place}", anywhere: "For customers in any country", travelBetween: "Travel {from} – {until}", nights: "{m} nights Makkah · {d} nights Madinah",
       perPerson: "per person", seatsLeft: "{n} seats left", featured: "Featured", view: "View package", by: "by {agency}", featuredTitle: "Featured Umrah packages", viewAll: "View all packages",
     },
     detail: {
@@ -294,6 +294,10 @@ const en = {
       book: "Book this package", travellers: "Number of travellers", name: "Lead traveller's full name", phone: "Phone / WhatsApp", nationality: "Nationality", notes: "Notes (optional)",
       pay: "How would you like to pay?", card: "Credit or debit card", bank: "Bank transfer", total: "Total", continue: "Continue to payment", signIn: "Sign in or create an account to book", login: "Sign in",
       agencyHelp: "After your payment is confirmed, the agency contacts you to complete your documents and guide you through the trip.",
+      providerHelp: "After your payment is confirmed, the Umrah company contacts you to complete your documents and guide you through the trip.",
+      travelPeriod: "Travel period", travelDate: "Your travel date", travelDateHint: "Any date from {from} to {until}", category: "Category",
+      stars: "{n}-star", nightsMakkah: "{n} nights in Makkah", nightsMadinah: "{n} nights in Madinah",
+      policy: "Cancellation policy", anyResidence: "Open to customers in every country",
     },
     booking: {
       title: "Your booking", ref: "Booking", travellers: "Travellers", total: "Total", payTitle: "Payment", payCard: "Pay {amount} by card", processing: "Processing…",

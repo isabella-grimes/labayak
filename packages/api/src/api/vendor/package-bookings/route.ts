@@ -13,8 +13,8 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
   )
   res.json({
     bookings: rows.map((b) => {
-      const mine = ["with_provider", "completed"].includes(b.status)
-      return { ...bookingView(b), email: mine ? b.email : null, phone: mine ? b.phone : null, admin_note: undefined, payment_reference: undefined }
+      const mine = !b.agency_customer_id || ["with_provider", "completed"].includes(b.status)
+      return { ...bookingView(b), own_package: !b.agency_customer_id, email: mine ? b.email : null, phone: mine ? b.phone : null, admin_note: undefined, payment_reference: undefined }
     }),
   })
 }

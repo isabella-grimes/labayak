@@ -1,6 +1,6 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError, Modules } from "@medusajs/framework/utils"
-import { bookingView, isBookable, pkgService } from "../../../../../lib/packages"
+import { bookingView, isBookable, pkgService, travelWindow } from "../../../../../lib/packages"
 import { labayakBankAccounts } from "../../../../../lib/bank"
 import { gatewayStatus } from "../../../../../lib/settings"
 import type { StoreCreateBookingType } from "../../../../validators/packages"
@@ -27,6 +27,13 @@ export async function POST(req: AuthenticatedMedusaRequest<StoreCreateBookingTyp
   if (body.payment_method === "bank_transfer" && !labayakBankAccounts().length) {
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Bank transfer isn't available at the moment")
   }
+  const window = travelWindow(p)
+  if (window) {
+    if (!body.travel_date) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Choose your travel date")
+    if (body.travel_date < window.from || body.travel_date > window.until) {
+      throw new MedusaError(MedusaError.Types.INVALID_DATA, `Choose a travel date between ${window.from} and ${window.until}`)
+    }
+  }
   const customer = await req.scope.resolve(Modules.CUSTOMER).retrieveCustomer(req.auth_context.actor_id, { select: ["id", "email"] })
   const price = Number(p.price_per_person)
   const booking = await svc.createPackageBookings({
@@ -36,6 +43,7 @@ export async function POST(req: AuthenticatedMedusaRequest<StoreCreateBookingTyp
     customer_id: customer.id,
     package_title: p.title,
     travellers: body.travellers,
+    travel_date: window && body.travel_date ? new Date(`${body.travel_date}T00:00:00Z`) : null,
     lead_name: body.lead_name,
     email: customer.email,
     phone: body.phone,

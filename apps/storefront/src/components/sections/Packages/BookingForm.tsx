@@ -11,6 +11,8 @@ export function BookingForm({
   price,
   currency,
   seatsLeft,
+  travelWindow,
+  ownPackage,
   payment,
   defaults,
 }: {
@@ -18,6 +20,8 @@ export function BookingForm({
   price: number
   currency: string
   seatsLeft: number
+  travelWindow: { from: string; until: string } | null
+  ownPackage: boolean
   payment: { card: boolean; bank_transfer: boolean }
   defaults: { name: string; phone: string }
 }) {
@@ -36,6 +40,7 @@ export function BookingForm({
     start(async () => {
       const r = await createBooking(packageId, {
         travellers,
+        travel_date: travelWindow ? String(fd.get("travel_date") ?? "") || undefined : undefined,
         lead_name: String(fd.get("lead_name") ?? ""),
         phone: String(fd.get("phone") ?? ""),
         nationality: String(fd.get("nationality") ?? "") || undefined,
@@ -53,6 +58,13 @@ export function BookingForm({
         <span>{t("pk.detail.travellers")}</span>
         <input type="number" min={1} max={seatsLeft} value={travellers} onChange={(e) => setTravellers(Math.max(1, Math.min(seatsLeft, Number(e.target.value) || 1)))} className={input} />
       </label>
+      {travelWindow ? (
+        <label className="label-md block space-y-1">
+          <span>{t("pk.detail.travelDate")}</span>
+          <input name="travel_date" type="date" required min={travelWindow.from} max={travelWindow.until} className={input} data-testid="travel-date" />
+          <span className="label-sm block text-secondary">{t("pk.detail.travelDateHint", { from: travelWindow.from, until: travelWindow.until })}</span>
+        </label>
+      ) : null}
       <label className="label-md block space-y-1"><span>{t("pk.detail.name")}</span><input name="lead_name" required minLength={2} maxLength={120} defaultValue={defaults.name} className={input} /></label>
       <label className="label-md block space-y-1"><span>{t("pk.detail.phone")}</span><input name="phone" type="tel" required minLength={5} maxLength={30} defaultValue={defaults.phone} className={input} dir="ltr" /></label>
       <label className="label-md block space-y-1"><span>{t("pk.detail.nationality")}</span><input name="nationality" maxLength={80} className={input} /></label>
@@ -74,7 +86,7 @@ export function BookingForm({
       </p>
       <Button type="submit" className="w-full" loading={pending} disabled={pending} data-testid="booking-submit">{t("pk.detail.continue")}</Button>
       {error ? <p className="label-md text-negative" role="alert">{error === "auth" ? t("pk.detail.signIn") : error}</p> : null}
-      <p className="label-sm text-secondary">{t("pk.detail.agencyHelp")}</p>
+      <p className="label-sm text-secondary">{t(ownPackage ? "pk.detail.providerHelp" : "pk.detail.agencyHelp")}</p>
     </form>
   )
 }
