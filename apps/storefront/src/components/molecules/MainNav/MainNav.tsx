@@ -8,7 +8,6 @@ import { IS_AGENTS_SITE } from "@/lib/site"
 // Agents site: an OTA-style workspace. Customer site: packages first.
 const LINKS = IS_AGENTS_SITE
   ? [
-      { key: "mp.nav.home", href: "/" },
       { key: "pk.nav.flights", href: "/flights" },
       { key: "mp.nav.hotels", href: "/hotels" },
       { key: "mp.nav.services", href: "/marketplace" },

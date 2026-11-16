@@ -18,7 +18,7 @@ export async function POST(req: MedusaRequest<StoreFlightSearchType>, res: Medus
   const q = req.validatedBody
   const legs = [{ origin: q.origin, destination: q.destination, date: q.depart }]
   if (q.return) legs.push({ origin: q.destination, destination: q.origin, date: q.return })
-  const r = await liteApi.searchFlights({ legs, adults: q.adults })
+  const r = await liteApi.searchFlights({ legs, adults: q.adults, children: q.children, infants: q.infants })
   const journeys = (r.data?.[0]?.journeys ?? []) as any[]
 
   const flights = journeys
@@ -28,6 +28,8 @@ export async function POST(req: MedusaRequest<StoreFlightSearchType>, res: Medus
         id: j.journeyKey as string,
         total: Number(price?.total ?? 0),
         per_adult: Number(price?.perPassenger?.adult?.total ?? 0),
+        per_child: price?.perPassenger?.child?.total != null ? Number(price.perPassenger.child.total) : null,
+        per_infant: price?.perPassenger?.infant?.total != null ? Number(price.perPassenger.infant.total) : null,
         currency: (price?.currency ?? "SAR") as string,
         duration_minutes: j.totalDuration?.minutes ?? null,
         refundable: Boolean(j.cheapestOffer?.terms?.refundable),
@@ -54,5 +56,5 @@ export async function POST(req: MedusaRequest<StoreFlightSearchType>, res: Medus
     .sort((a, b) => a.total - b.total)
     .slice(0, 40)
 
-  res.json({ flights, count: journeys.length, adults: q.adults })
+  res.json({ flights, count: journeys.length, adults: q.adults, children: q.children, infants: q.infants })
 }

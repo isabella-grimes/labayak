@@ -145,6 +145,11 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // The agents site has no home page: it opens on flight search.
+  if (IS_AGENTS_SITE && looksLikeLocale && (pathnameWithoutLocale === '' || pathnameWithoutLocale === '/')) {
+    return NextResponse.redirect(new URL(`/${urlSegment}/flights${request.nextUrl.search}`, request.url), 307);
+  }
+
   if (looksLikeLocale && cacheIdCookie) {
     return NextResponse.next();
   }

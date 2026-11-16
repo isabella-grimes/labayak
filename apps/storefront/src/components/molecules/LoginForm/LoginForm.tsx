@@ -53,14 +53,14 @@ const Form = () => {
     const res = await login(formData);
 
     if (res.success) {
-      router.push('/user');
+      router.push(IS_AGENTS_SITE ? '/flights' : '/user');
       await transferCart();
     } else {
       toast.error({ title: res.message || 'An error occurred. Please try again.' });
     }
 
     setIsAuthError(false);
-    router.push('/user');
+    router.push(IS_AGENTS_SITE ? '/flights' : '/user');
   };
 
   const clearApiError = () => {

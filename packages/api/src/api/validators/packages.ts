@@ -89,7 +89,12 @@ export const StoreFlightSearch = z.object({
   depart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   return: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   adults: z.coerce.number().int().min(1).max(9).default(1),
-})
+  /** Ages 2–11. */
+  children: z.coerce.number().int().min(0).max(8).default(0),
+  /** Under 2, on an adult's lap: at most one per adult. */
+  infants: z.coerce.number().int().min(0).max(9).default(0),
+}).refine((q) => q.adults + q.children + q.infants <= 9, "Up to 9 travellers per search")
+  .refine((q) => q.infants <= q.adults, "Each infant needs an adult")
 export type StoreFlightSearchType = z.infer<typeof StoreFlightSearch>
 
 export const VendorCreateServiceType = z.object({

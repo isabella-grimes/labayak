@@ -2,17 +2,31 @@ import { z } from "@medusajs/framework/zod"
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
 
-/** "2,2,3" → three rooms with 2, 2 and 3 adults. */
+/**
+ * One entry per room, comma-separated: adults, then optional child ages after
+ * a colon. "2:5-8,2" → room 1 with 2 adults and children aged 5 and 8,
+ * room 2 with 2 adults. Plain "2,2,3" still works.
+ */
 const roomsParam = z
   .string()
   .default("2")
-  .transform((v) => v.split(",").map((n) => Number(n.trim())))
+  .transform((v) =>
+    v.split(",").map((room) => {
+      const [adults, ages = ""] = room.trim().split(":")
+      return { adults: Number(adults), children: ages ? ages.split("-").map(Number) : [] }
+    })
+  )
   .refine(
     (rooms) =>
       rooms.length >= 1 &&
       rooms.length <= 9 &&
-      rooms.every((n) => Number.isInteger(n) && n >= 1 && n <= 4),
-    "rooms must be 1–9 comma-separated adult counts between 1 and 4"
+      rooms.every(
+        (r) =>
+          Number.isInteger(r.adults) && r.adults >= 1 && r.adults <= 4 &&
+          r.children.length <= 3 &&
+          r.children.every((a) => Number.isInteger(a) && a >= 0 && a <= 17)
+      ),
+    "rooms must be 1–9 rooms, each with 1–4 adults and up to 3 children aged 0–17"
   )
 
 const stay = z

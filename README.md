@@ -65,7 +65,7 @@ Setup: create an account at liteapi.travel and set `LITEAPI_KEY` in `packages/ap
 
 ## Packages: how the four roles work together
 
-1. **Agency (agents site)** searches flights (`/flights`), hotels and provider services, adds them to **My package**, sets one price per person, the country and city it sells in, dates and seats, picks a **lead provider** and sends it.
+1. **Agency (agents site)** opens on flight search (the agents site has no home page). It searches flights for adults, children (2–11) and infants, hotels by room with adults and each child's age, and provider services, adds them to **My package**, sets one price per person, the country and city it sells in, dates and seats, picks a **lead provider** and sends it.
 2. **Lead provider (vendor panel → Package requests)** checks the package, then accepts and publishes it to the customer site, and can feature it. Providers can also create new service types under **My services**.
 3. **Customer (customer site → Packages)** searches by country and city of residence, compares prices and books. Payment is by card (Stripe) or bank transfer to Labayak.
 4. **Admin (Package bookings)** confirms the payment. The agency then sees the customer's contact details, completes the documents and hands the booking to the provider, who marks it completed.

@@ -90,6 +90,8 @@ export type Flight = {
   id: string;
   total: number;
   per_adult: number;
+  per_child: number | null;
+  per_infant: number | null;
   currency: string;
   duration_minutes: number | null;
   refundable: boolean;
@@ -125,8 +127,8 @@ async function api<T>(path: string, init: { method?: string; body?: unknown; aut
 
 /* ── Agencies ─────────────────────────────────────────────────────────── */
 
-export async function searchFlights(q: { origin: string; destination: string; depart: string; return?: string; adults: number }) {
-  return api<{ flights: Flight[]; count: number; adults: number }>('/store/flights/search', { method: 'POST', body: q, auth: true });
+export async function searchFlights(q: { origin: string; destination: string; depart: string; return?: string; adults: number; children: number; infants: number }) {
+  return api<{ flights: Flight[]; count: number; adults: number; children: number; infants: number }>('/store/flights/search', { method: 'POST', body: q, auth: true });
 }
 
 export async function addToPackage(item: { kind: 'service'; listing_id: string } | { kind: 'flight' | 'hotel' | 'custom'; title: string; provider_name?: string | null; unit_cost: number; details?: Record<string, string | number | boolean | null> }) {
