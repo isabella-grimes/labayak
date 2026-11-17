@@ -1,3 +1,4 @@
+import { GraceLinkTravel } from "@/components/atoms/GraceLinkTravel/GraceLinkTravel"
 import { Suspense } from "react"
 
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
@@ -64,6 +65,7 @@ async function HotelContent({ params, searchParams }: { params: Params; searchPa
 
       <header className="grid gap-1">
         <h1 className="heading-lg">{hotel.name}</h1>
+        <GraceLinkTravel />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 label-md text-secondary">
           {!!hotel.stars && <span>{"★".repeat(hotel.stars)}</span>}
           {!!hotel.rating && (

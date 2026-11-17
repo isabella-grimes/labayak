@@ -90,6 +90,25 @@ async function pkgOf(container: Container, id: string): Promise<Pkg> {
 }
 
 type Pkg = { id: string; title: string | null; title_ar?: string | null; lead_seller_id?: string | null; agency_customer_id?: string | null; agency_name?: string | null; provider_note?: string | null }
+type Purchase = {
+  id: string
+  package_title?: string | null
+  agency_customer_id: string
+  agency_name?: string | null
+  travellers: number
+  cost_total: number | string
+  payment_method: string
+  payment_status: string
+  admin_note?: string | null
+}
+type DeptOrder = {
+  id: string
+  seller_id: string
+  package_title?: string | null
+  travellers: number
+  departure_date?: string | Date | null
+  items?: { title: string }[]
+}
 type Booking = {
   id: string
   package_id: string
@@ -204,8 +223,8 @@ export const notify = {
     })
   },
 
-  /** The admin confirmed the payment: the agency takes over. */
-  paymentConfirmed(container: Container, b: Booking) {
+  /** The admin confirmed a customer's payment: profit to the agency, work to the departments. */
+  paymentConfirmed(container: Container, b: Booking & { agency_profit?: number | string | null }) {
     quietly(container, "payment confirmed", async () => {
       const p = await pkgOf(container, b.package_id)
       const mine = { url: `${urls().store}/packages/bookings/${b.id}` }
@@ -215,45 +234,39 @@ export const notify = {
         subject_ar: `تم تأكيد الدفع للحجز ${ref(b.id)}`,
         en: {
           heading: "Your payment is confirmed",
-          lines: [`Labayak received ${sar(b.total)} for “${title(p)}”.`, `${p.agency_name ?? "Your agency"} will contact you to complete your documents and guide you through the trip.`],
+          lines: [`Labayak received ${sar(b.total)} for “${title(p)}”.`, "Our teams are now preparing your visa, travel and stay. We'll email you as your booking moves on."],
           button: { ...mine, label: "Open my booking" },
         },
         ar: {
           heading: "تم تأكيد دفعتك",
-          lines: [`استلمت لبيك مبلغ ${sar(b.total)} لباقة «${titleAr(p)}».`, `ستتواصل معك ${p.agency_name ?? "وكالتك"} لإكمال مستنداتك وإرشادك خلال الرحلة.`],
+          lines: [`استلمت لبيك مبلغ ${sar(b.total)} لباقة «${titleAr(p)}».`, "تعمل فرقنا الآن على تجهيز تأشيرتك وسفرك وإقامتك، وسنراسلك مع كل خطوة."],
           button: { ...mine, label: "افتح حجزي" },
         },
       })
       const agency = await customerEmail(container, b.agency_customer_id)
-      const bookings = { url: `${urls().agents}/agent/bookings` }
+      const profit = Number(b.agency_profit ?? 0)
+      const dash = { url: `${urls().agents}/agent/dashboard` }
       await send(container, {
         to: agency,
-        subject: `New paid booking: ${title(p)} (${ref(b.id)})`,
-        subject_ar: "حجز جديد مدفوع",
+        subject: `New sale: ${title(p)} (${ref(b.id)})`,
+        subject_ar: "عملية بيع جديدة",
         en: {
-          heading: "A customer booked and paid",
-          lines: [`${b.lead_name} booked “${title(p)}” for ${b.travellers} traveller(s), and Labayak confirmed the payment of ${sar(b.total)}.`, "Please contact the customer, complete their documents and hand the booking over to the provider."],
-          button: { ...bookings, label: "Open bookings" },
+          heading: "You made a sale",
+          lines: [
+            `${b.lead_name} booked “${title(p)}” for ${b.travellers} traveller(s) and Labayak confirmed the payment of ${sar(b.total)}.`,
+            profit > 0 ? `Your profit of ${sar(profit)} has been added to your wallet.` : "",
+          ].filter(Boolean),
+          button: { ...dash, label: "Open my dashboard" },
         },
         ar: {
-          heading: "عميل حجز ودفع",
-          lines: [`حجز ${b.lead_name} باقة «${titleAr(p)}» لعدد ${b.travellers} مسافر، وأكدت لبيك دفع ${sar(b.total)}.`, "يرجى التواصل مع العميل وإكمال مستنداته ثم تسليم الحجز إلى مقدم الخدمة."],
-          button: { ...bookings, label: "افتح الحجوزات" },
+          heading: "لديك عملية بيع",
+          lines: [
+            `حجز ${b.lead_name} باقة «${titleAr(p)}» لعدد ${b.travellers} مسافر، وأكدت لبيك دفع ${sar(b.total)}.`,
+            profit > 0 ? `أُضيف ربحك ${sar(profit)} إلى محفظتك.` : "",
+          ].filter(Boolean),
+          button: { ...dash, label: "افتح لوحتي" },
         },
       })
-      await notifyProvider(
-        container,
-        b.lead_seller_id,
-        {
-          kind: "booking_paid",
-          title: `Paid booking: ${title(p)}`,
-          title_ar: `حجز مدفوع: ${titleAr(p)}`,
-          body: `${b.travellers} traveller(s) booked your package. The agency is completing their documents and will hand the booking over to you.`,
-          body_ar: `حجز ${b.travellers} مسافر باقتك. تكمل الوكالة مستنداتهم ثم تسلّم الحجز إليك.`,
-          link: "/package-bookings",
-        },
-        false
-      )
     })
   },
 
@@ -390,6 +403,124 @@ export const notify = {
       body_ar: `تنتهي موافقتك على ${typeName} في ${until}. أرسل الترخيص أو المستندات المحدثة لتجديدها، وبعد هذا التاريخ تخرج هذه الخدمات من السوق.`,
       link: "/my-services",
       dedupe_key: `expiring:${linkId}:${until}`,
+    })
+  },
+
+  /** An agency's direct purchase is paid (wallet at once, or transfer confirmed). */
+  purchasePaid(container: Container, p: Purchase) {
+    quietly(container, "purchase paid", async () => {
+      const link = { url: `${urls().agents}/agent/dashboard` }
+      await send(container, {
+        to: await customerEmail(container, p.agency_customer_id),
+        subject: `Purchase paid: ${p.package_title ?? "package"} (${ref(p.id)})`,
+        subject_ar: "تم دفع قيمة الشراء",
+        en: { heading: "Your purchase is paid", lines: [`Labayak received ${sar(p.cost_total)} for “${p.package_title ?? "your package"}” (${p.travellers} travellers). Our departments will start on it once it is assigned.`], button: { ...link, label: "Open my dashboard" } },
+        ar: { heading: "تم دفع قيمة الشراء", lines: [`استلمت لبيك ${sar(p.cost_total)} لباقة «${p.package_title ?? "باقتك"}» (${p.travellers} مسافر). ستبدأ أقسامنا العمل عليها بعد توزيعها.`], button: { ...link, label: "افتح لوحتي" } },
+      })
+      const s = await loadSettings(container)
+      await send(container, {
+        to: s.email.admin_email,
+        subject: `Paid purchase to assign: ${p.package_title ?? ""} (${ref(p.id)})`,
+        subject_ar: "شراء مدفوع بانتظار التوزيع",
+        en: { heading: "A paid purchase is waiting to be assigned", lines: [`${p.agency_name ?? "An agency"} paid ${sar(p.cost_total)} for ${p.travellers} travellers. Assign the work to the departments.`], button: { url: `${urls().admin}/assign-orders`, label: "Assign orders" } },
+        ar: { heading: "شراء مدفوع بانتظار التوزيع", lines: [`دفعت ${p.agency_name ?? "وكالة"} ${sar(p.cost_total)} لعدد ${p.travellers} مسافر. وزّع العمل على الأقسام.`], button: { url: `${urls().admin}/assign-orders`, label: "توزيع الطلبات" } },
+      })
+    })
+  },
+
+  /** An agency reported a bank transfer for a purchase: the admin checks it. */
+  purchaseTransferSent(container: Container, p: Purchase) {
+    quietly(container, "purchase transfer", async () => {
+      const s = await loadSettings(container)
+      await send(container, {
+        to: s.email.admin_email,
+        subject: `Transfer to confirm: ${sar(p.cost_total)} (${ref(p.id)})`,
+        subject_ar: "حوالة بانتظار التأكيد",
+        en: { heading: "An agency transfer is waiting to be confirmed", lines: [`${p.agency_name ?? "An agency"} sent ${sar(p.cost_total)} for “${p.package_title ?? "a package"}”. Check that the money arrived, then confirm it.`], button: { url: `${urls().admin}/package-purchases`, label: "Open package purchases" } },
+        ar: { heading: "حوالة وكالة بانتظار التأكيد", lines: [`أرسلت ${p.agency_name ?? "وكالة"} ${sar(p.cost_total)} لباقة «${p.package_title ?? ""}». تأكد من وصول المبلغ ثم أكّده.`], button: { url: `${urls().admin}/package-purchases`, label: "افتح مشتريات الباقات" } },
+      })
+    })
+  },
+
+  purchaseRejected(container: Container, p: Purchase) {
+    quietly(container, "purchase rejected", async () => {
+      const link = { url: `${urls().agents}/agent/dashboard` }
+      await send(container, {
+        to: await customerEmail(container, p.agency_customer_id),
+        subject: `We couldn't confirm your transfer (${ref(p.id)})`,
+        subject_ar: "لم نتمكن من تأكيد حوالتك",
+        en: { heading: "We couldn't confirm your transfer", lines: [`Your transfer for “${p.package_title ?? "your package"}” could not be confirmed.${p.admin_note ? ` Note from Labayak: ${sentence(p.admin_note)}` : ""} Please check it and send the details again.`], button: { ...link, label: "Open my dashboard" } },
+        ar: { heading: "لم نتمكن من تأكيد حوالتك", lines: [`تعذر تأكيد حوالتك لباقة «${p.package_title ?? "باقتك"}».${p.admin_note ? ` ملاحظة لبيك: ${sentence(p.admin_note)}` : ""} يرجى المراجعة وإرسال البيانات مرة أخرى.`], button: { ...link, label: "افتح لوحتي" } },
+      })
+    })
+  },
+
+  purchaseCancelled(container: Container, p: Purchase) {
+    quietly(container, "purchase cancelled", async () =>
+      send(container, {
+        to: await customerEmail(container, p.agency_customer_id),
+        subject: `Purchase ${ref(p.id)} cancelled`,
+        subject_ar: `أُلغي الشراء ${ref(p.id)}`,
+        en: { heading: "Your purchase was cancelled", lines: [`“${p.package_title ?? "Your package"}” was cancelled.${p.payment_method === "wallet" && p.payment_status === "confirmed" ? ` ${sar(p.cost_total)} was returned to your wallet.` : ""}${p.admin_note ? ` Note: ${sentence(p.admin_note)}` : ""}`] },
+        ar: { heading: "أُلغي الشراء", lines: [`أُلغيت باقة «${p.package_title ?? "باقتك"}».${p.payment_method === "wallet" && p.payment_status === "confirmed" ? ` أُعيد ${sar(p.cost_total)} إلى محفظتك.` : ""}`] },
+      })
+    )
+  },
+
+  /** The admin assigned work to a department. */
+  departmentAssigned(container: Container, o: DeptOrder) {
+    quietly(container, "department assigned", () =>
+      notifyProvider(container, o.seller_id, {
+        kind: "department_order",
+        title: `New order: ${o.package_title ?? "package"} (${o.travellers} travellers)`,
+        title_ar: `طلب جديد: ${o.package_title ?? "باقة"} (${o.travellers} مسافر)`,
+        body: `Labayak assigned you: ${(o.items ?? []).map((i) => i.title).join(", ")}.${o.departure_date ? ` Departure ${new Date(o.departure_date).toISOString().slice(0, 10)}.` : ""}`,
+        body_ar: `أسندت لبيك إليك: ${(o.items ?? []).map((i) => i.title).join("، ")}.${o.departure_date ? ` المغادرة ${new Date(o.departure_date).toISOString().slice(0, 10)}.` : ""}`,
+        link: "/department-orders",
+      })
+    )
+  },
+
+  departmentOrderCancelled(container: Container, o: DeptOrder) {
+    quietly(container, "department order cancelled", () =>
+      notifyProvider(container, o.seller_id, {
+        kind: "department_order",
+        title: `Order cancelled: ${o.package_title ?? "package"}`,
+        title_ar: `أُلغي الطلب: ${o.package_title ?? "باقة"}`,
+        body: "Labayak cancelled this order. Stop any work that has not been done yet.",
+        body_ar: "ألغت لبيك هذا الطلب. أوقف أي عمل لم يُنجز بعد.",
+        link: "/department-orders",
+      })
+    )
+  },
+
+  /** A purchase or booking moved on because a department started or finished. */
+  sourceProgress(container: Container, sourceType: "purchase" | "booking", sourceId: string, status: string) {
+    quietly(container, "progress", async () => {
+      const svc = container.resolve(UMRAH_PACKAGE_MODULE)
+      if (status !== "in_progress" && status !== "completed") return
+      if (sourceType === "booking") {
+        const b = await svc.retrievePackageBooking(sourceId)
+        if (status === "completed") return notify.bookingCompleted(container, b)
+        const link = { url: `${urls().store}/packages/bookings/${b.id}` }
+        return void (await send(container, {
+          to: b.email,
+          subject: `Your booking is being prepared (${ref(b.id)})`,
+          subject_ar: "جارٍ تجهيز حجزك",
+          en: { heading: "Your booking is being prepared", lines: [`Our teams have started on “${b.package_title ?? "your package"}”.`], button: { ...link, label: "Open my booking" } },
+          ar: { heading: "جارٍ تجهيز حجزك", lines: [`بدأت فرقنا العمل على «${b.package_title ?? "باقتك"}».`], button: { ...link, label: "افتح حجزي" } },
+        }))
+      }
+      const p = await svc.retrievePackagePurchase(sourceId)
+      const link = { url: `${urls().agents}/agent/dashboard` }
+      const done = status === "completed"
+      await send(container, {
+        to: await customerEmail(container, p.agency_customer_id),
+        subject: `${done ? "Purchase completed" : "Work started"}: ${p.package_title ?? "package"} (${ref(p.id)})`,
+        subject_ar: done ? "اكتمل الشراء" : "بدأ العمل على الشراء",
+        en: { heading: done ? "Everything is ready" : "Work has started", lines: [done ? `All departments have completed “${p.package_title ?? "your package"}”.` : `Our departments have started on “${p.package_title ?? "your package"}”.`], button: { ...link, label: "Open my dashboard" } },
+        ar: { heading: done ? "كل شيء جاهز" : "بدأ العمل", lines: [done ? `أكملت جميع الأقسام «${p.package_title ?? "باقتك"}».` : `بدأت أقسامنا العمل على «${p.package_title ?? "باقتك"}».`], button: { ...link, label: "افتح لوحتي" } },
+      })
     })
   },
 

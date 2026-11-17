@@ -189,9 +189,6 @@ export async function ClosingCta() {
           <LocalizedClientLink href={IS_AGENTS_SITE ? "/marketplace" : "/packages"} className={secondaryBtn}>
             {IS_AGENTS_SITE ? t("mp.hero.explore") : t("pk.list.viewAll")}
           </LocalizedClientLink>
-          <LocalizedClientLink href="/become-vendor" className={secondaryBtn}>
-            {t("mp.nav.vendor")}
-          </LocalizedClientLink>
         </div>
       </div>
     </section>

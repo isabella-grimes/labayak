@@ -76,7 +76,9 @@ module.exports = withMercur({
     }
   },
   featureFlags: {
-    seller_registration: true
+    // Departments are created by the Labayak admin (Admin → Departments),
+    // so the vendor panel shows no public "Create an account" link.
+    seller_registration: false
   },
   modules: [
     {

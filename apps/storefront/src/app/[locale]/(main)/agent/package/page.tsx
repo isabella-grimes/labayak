@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import type { Metadata } from "next"
 import { getT } from "@/i18n/server"
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
-import { getAgentPackage, getDraftPackage, listAgentProviders } from "@/lib/data/packages"
+import { getAgentDashboard, getAgentPackage, getDraftPackage } from "@/lib/data/packages"
 import { PackageBuilder } from "@/components/sections/Packages/PackageBuilder"
 
 export const metadata: Metadata = { title: "Build a package" }
@@ -21,8 +21,8 @@ export default function PackageBuilderPage({ searchParams }: { searchParams: Sea
 
 async function Content({ searchParams }: { searchParams: Search }) {
   const { id } = await searchParams
-  const [{ t }, pkg, providers] = await Promise.all([getT(), id ? getAgentPackage(id) : getDraftPackage(), listAgentProviders()])
-  const editable = pkg && ["draft", "rejected"].includes(pkg.status)
+  const [{ t }, pkg, dash] = await Promise.all([getT(), id ? getAgentPackage(id) : getDraftPackage(), getAgentDashboard()])
+  const editable = pkg && ["draft", "unpublished", "rejected", "submitted", "accepted"].includes(pkg.status)
   return (
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -33,7 +33,7 @@ async function Content({ searchParams }: { searchParams: Search }) {
         <LocalizedClientLink href="/agent/packages" className="label-md font-semibold text-action underline">{t("pk.nav.myPackages")}</LocalizedClientLink>
       </div>
       {editable ? (
-        <PackageBuilder key={`${pkg.id}-${pkg.items.length}`} pkg={pkg} providers={providers} />
+        <PackageBuilder key={`${pkg.id}-${pkg.items.length}`} pkg={pkg} walletBalance={dash.ok ? dash.data.wallet_balance : 0} />
       ) : (
         <div className="rounded-sm border p-8">
           <p className="label-md mb-4 text-secondary">{t("pk.builder.empty")}</p>

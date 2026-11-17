@@ -12,6 +12,8 @@ export type WalletTransactionInput = {
     | "refund"
     | "adjustment"
     | "reversal"
+    | "package_purchase"
+    | "sales_profit"
   amount: number | string
   currency_code?: string
   reference?: string | null

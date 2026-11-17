@@ -25,12 +25,13 @@ type Pkg = {
   seats_total: number
   seats_sold: number
   items: { id: string }[]
-  status: "submitted" | "accepted" | "rejected" | "published" | "unpublished" | "closed"
+  status: "draft" | "submitted" | "accepted" | "rejected" | "published" | "unpublished" | "closed"
+  cost_per_seat: number | null
   featured: boolean
 }
 
-const color = { submitted: "orange", accepted: "blue", rejected: "red", published: "green", unpublished: "grey", closed: "grey" } as const
-const label = { submitted: "With the provider", accepted: "Accepted", rejected: "Sent back to agency", published: "Live", unpublished: "Off the site", closed: "Closed" } as const
+const color = { draft: "grey", submitted: "grey", accepted: "grey", rejected: "grey", published: "green", unpublished: "orange", closed: "grey" } as const
+const label = { draft: "Being built", submitted: "Old: with provider", accepted: "Old: accepted", rejected: "Old: sent back", published: "Live", unpublished: "Off the site", closed: "Bought only / closed" } as const
 const day = (d: string | null) => (d ? new Date(d).toLocaleDateString("en-GB") : "—")
 
 function Row({ p }: { p: Pkg }) {
@@ -45,7 +46,7 @@ function Row({ p }: { p: Pkg }) {
       <Table.Cell>
         <div className="flex flex-col py-2">
           <Text size="small" weight="plus">{p.title}</Text>
-          <Text size="xsmall" className="text-ui-fg-subtle">Agency {p.agency_name ?? "—"} · Provider {p.lead_provider_name ?? "—"}</Text>
+          <Text size="xsmall" className="text-ui-fg-subtle">Agency {p.agency_name ?? "—"}{p.cost_per_seat != null ? ` · cost per seat ${formatSar(p.cost_per_seat)}` : ""}</Text>
           <Text size="xsmall" className="text-ui-fg-muted">
             From {[p.origin_city, (p.origin_country ?? "").toUpperCase()].filter(Boolean).join(", ")} · {day(p.departure_date)} → {day(p.return_date)} · {p.items.length} items
           </Text>
@@ -72,7 +73,7 @@ function Row({ p }: { p: Pkg }) {
               <Button size="small" variant="secondary" onClick={() => act.mutate("unpublish")}>Take off the site</Button>
             </>
           ) : null}
-          {["submitted", "accepted", "unpublished"].includes(p.status) ? <Button size="small" onClick={() => act.mutate("publish")}>Publish</Button> : null}
+          {p.status === "unpublished" && p.cost_per_seat != null ? <Button size="small" onClick={() => act.mutate("publish")}>Put back on the site</Button> : null}
           {p.status !== "closed" ? (
             <Button size="small" variant="transparent" className="text-ui-fg-error" onClick={() => { if (window.confirm(`Close "${p.title}"? It can't be reopened.`)) act.mutate("close") }}>
               Close
@@ -96,16 +97,16 @@ export default function AdminPackagesPage() {
       <div className="px-6 py-4">
         <Heading>Packages</Heading>
         <Text size="small" className="text-ui-fg-subtle">
-          Agencies build packages and send them to a provider, who publishes them to the customer site. As super admin you can publish,
-          feature, take down or close any package.
+          Agencies build packages from the departments' services and publish them to the customer site at their own price. As super
+          admin you can feature, take down or close any package.
         </Text>
       </div>
       <div className="px-6 py-3">
         <Tabs value={tab} onValueChange={setTab}>
           <Tabs.List>
             <Tabs.Trigger value="published">Live</Tabs.Trigger>
-            <Tabs.Trigger value="submitted">With providers</Tabs.Trigger>
-            <Tabs.Trigger value="accepted">Accepted</Tabs.Trigger>
+            <Tabs.Trigger value="unpublished">Off the site</Tabs.Trigger>
+            <Tabs.Trigger value="draft">Being built</Tabs.Trigger>
             <Tabs.Trigger value="all">All</Tabs.Trigger>
           </Tabs.List>
         </Tabs>

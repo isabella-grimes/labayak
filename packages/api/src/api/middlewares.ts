@@ -1,3 +1,4 @@
+import { AdminCreateDepartment, AdminUpdateDepartment } from "./validators/departments"
 import { storeMessagingMiddlewares } from "./store/messages/middlewares"
 import { vendorMessagingMiddlewares } from "./vendor/messages/middlewares"
 import { adminMessagingMiddlewares } from "./admin/messages/middlewares"
@@ -26,10 +27,12 @@ import {
   AdminReviewBooking,
   AdminUpdatePackage,
   AgentAddItem,
-  AgentUpdateBooking,
   AgentUpdatePackage,
-  ProviderReviewPackage,
-  ProviderUpdateBooking,
+  AdminAssign,
+  AdminReviewPurchase,
+  AgentPurchasePackage,
+  AgentPurchasePayment,
+  VendorUpdateDepartmentOrder,
   StoreBookingPayment,
   StoreCreateBooking,
   StoreFlightSearch,
@@ -65,12 +68,25 @@ export default defineMiddlewares({
     })),
     { matcher: "/store/agent/packages/draft/items", method: ["POST"], middlewares: [validateAndTransformBody(AgentAddItem)] },
     { matcher: "/store/agent/packages/:id", method: ["POST"], middlewares: [validateAndTransformBody(AgentUpdatePackage)] },
-    { matcher: "/store/agent/bookings/:id", method: ["POST"], middlewares: [validateAndTransformBody(AgentUpdateBooking)] },
     { matcher: "/store/flights/search", method: ["POST"], middlewares: [validateAndTransformBody(StoreFlightSearch)] },
     { matcher: "/store/packages/:id/bookings", method: ["POST"], middlewares: [validateAndTransformBody(StoreCreateBooking)] },
     { matcher: "/store/package-bookings/:id", method: ["POST"], middlewares: [validateAndTransformBody(StoreBookingPayment)] },
-    { matcher: "/vendor/packages/:id", method: ["POST"], middlewares: [validateAndTransformBody(ProviderReviewPackage)] },
-    { matcher: "/vendor/package-bookings/:id", method: ["POST"], middlewares: [validateAndTransformBody(ProviderUpdateBooking)] },
+    { matcher: "/vendor/department-orders/:id", method: ["POST"], middlewares: [validateAndTransformBody(VendorUpdateDepartmentOrder)] },
+    { matcher: "/store/agent/packages/:id/purchase", method: ["POST"], middlewares: [validateAndTransformBody(AgentPurchasePackage)] },
+    { matcher: "/store/agent/purchases/:id", method: ["POST"], middlewares: [validateAndTransformBody(AgentPurchasePayment)] },
+    { matcher: "/admin/package-purchases/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminReviewPurchase)] },
+    { matcher: "/admin/assignments", method: ["POST"], middlewares: [validateAndTransformBody(AdminAssign)] },
+    { matcher: "/admin/departments", method: ["POST"], middlewares: [validateAndTransformBody(AdminCreateDepartment)] },
+    { matcher: "/admin/departments/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpdateDepartment)] },
+    // Departments are created by the admin: nobody can open a new provider store.
+    {
+      matcher: "/vendor/sellers",
+      method: ["POST"],
+      middlewares: [
+        (_req: any, res: any) =>
+          res.status(403).json({ type: "not_allowed", message: "Departments are created by the Labayak admin. Ask your admin for an invitation." }),
+      ],
+    },
     { matcher: "/vendor/service-types", method: ["POST"], middlewares: [validateAndTransformBody(VendorCreateServiceType)] },
     { matcher: "/admin/packages/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpdatePackage)] },
     { matcher: "/admin/package-bookings/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminReviewBooking)] },

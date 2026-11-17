@@ -8,12 +8,12 @@ import { IS_AGENTS_SITE } from "@/lib/site"
 // Agents site: an OTA-style workspace. Customer site: packages first.
 const LINKS = IS_AGENTS_SITE
   ? [
+      { key: "ag.nav", href: "/agent/dashboard" },
       { key: "pk.nav.flights", href: "/flights" },
       { key: "mp.nav.hotels", href: "/hotels" },
       { key: "mp.nav.services", href: "/marketplace" },
       { key: "pk.nav.builder", href: "/agent/package" },
       { key: "pk.nav.myPackages", href: "/agent/packages" },
-      { key: "pk.nav.bookings", href: "/agent/bookings" },
       { key: "msg.nav", href: "/messages" },
     ]
   : [
@@ -22,7 +22,6 @@ const LINKS = IS_AGENTS_SITE
       { key: "mp.nav.hotels", href: "/hotels" },
       { key: "mp.nav.quote", href: "/request-quotation" },
       { key: "pk.nav.myBookings", href: "/packages/bookings" },
-      { key: "mp.nav.vendor", href: "/become-vendor" },
     ]
 
 /** Main site navigation. Scrolls sideways on small screens. */
