@@ -99,12 +99,6 @@ export const publicPackage = (p: any) => ({
   currency_code: p.currency_code,
   seats_left: Math.max(0, (p.seats_total ?? 0) - (p.seats_sold ?? 0)),
   featured: p.featured,
-  source: p.source ?? "agency",
-  package_type: p.package_type ?? null,
-  travel_from: p.travel_from ?? null,
-  travel_until: p.travel_until ?? null,
-  cancellation_policy: p.cancellation_policy ?? null,
-  cancellation_policy_ar: p.cancellation_policy_ar ?? null,
   includes: ((p.items ?? []) as PackageItem[]).map((i) => ({
     kind: i.kind,
     service_type: i.service_type ?? null,
@@ -121,86 +115,7 @@ export const bookingView = (b: any) => ({ ...b, price_per_person: num(b.price_pe
 export const isBookable = (p: any, now = new Date()) =>
   p.status === "published" &&
   (p.seats_total ?? 0) - (p.seats_sold ?? 0) > 0 &&
-  (!p.departure_date || new Date(p.departure_date).getTime() > now.getTime()) &&
-  (!p.travel_until || endOfDayUtc(p.travel_until) > now.getTime())
-
-const endOfDayUtc = (d: string | Date) => {
-  const x = new Date(d)
-  return Date.UTC(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate(), 23, 59, 59)
-}
-
-/** Dates a customer may choose for a package with a travel period: tomorrow at the earliest. */
-export function travelWindow(p: any, now = new Date()) {
-  if (!p.travel_from || !p.travel_until) return null
-  const tomorrow = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1))
-  const from = new Date(Math.max(new Date(p.travel_from).getTime(), tomorrow.getTime()))
-  return { from: from.toISOString().slice(0, 10), until: new Date(p.travel_until).toISOString().slice(0, 10) }
-}
-
-/** Nusuk Umrah service names, for a provider's own package. */
-export const SERVICE_TITLES: Record<string, { en: string; ar: string; icon: string }> = {
-  visa: { en: "Umrah visa", ar: "تأشيرة العمرة", icon: "visa" },
-  insurance: { en: "Umrah insurance", ar: "تأمين العمرة", icon: "default" },
-  umrah_services: { en: "Umrah services", ar: "خدمات العمرة", icon: "default" },
-  air_travel: { en: "Flights", ar: "الطيران", icon: "transport" },
-  catering: { en: "Meals", ar: "الإعاشة", icon: "catering" },
-  intercity_transport: { en: "Transport between Makkah and Madinah", ar: "النقل بين مكة والمدينة", icon: "transport" },
-  airport_transfer: { en: "Airport transfers", ar: "النقل من وإلى المطار", icon: "transport" },
-  meet_greet: { en: "Airport meet and greet", ar: "الاستقبال في المطار", icon: "default" },
-  sightseeing: { en: "Ziyarat (guided visits)", ar: "الزيارات", icon: "default" },
-  guide: { en: "Religious guide", ar: "مرشد ديني", icon: "default" },
-}
-
-/** Turns a provider's package form into package fields and items. */
-export function providerPackageData(body: any, provider: { id: string; name: string }) {
-  const id = () => `itm_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`
-  const items: PackageItem[] = []
-  for (const h of body.hotels ?? []) {
-    const nights = h.city === "makkah" ? body.nights_makkah : body.nights_madinah
-    items.push({
-      id: id(),
-      kind: "hotel",
-      title: h.name,
-      provider_name: null,
-      unit_cost: 0,
-      details: { city: h.city, stars: h.stars ?? null, nights },
-    })
-  }
-  if (body.transport) {
-    items.push({ id: id(), kind: "custom", service_type: "transport", title: body.transport, unit_cost: 0, details: {} })
-  }
-  for (const key of body.services ?? []) {
-    const s = SERVICE_TITLES[key]
-    items.push({ id: id(), kind: "custom", service_type: s.icon, title: s.en, title_ar: s.ar, unit_cost: 0, details: { service: key } })
-  }
-  const extras = body.extras ? `\n\nAvailable at extra cost: ${body.extras}` : ""
-  return {
-    source: "provider" as const,
-    source_url: body.source_url ?? null,
-    agency_customer_id: null,
-    agency_name: provider.name,
-    lead_seller_id: provider.id,
-    title: body.title,
-    title_ar: body.title_ar ?? null,
-    description: ((body.description ?? "") + extras).trim() || null,
-    description_ar: body.description_ar ?? null,
-    package_type: body.package_type ?? null,
-    origin_country: body.origin_country ?? null,
-    origin_city: body.origin_country ? body.origin_city ?? null : null,
-    departure_date: null,
-    return_date: null,
-    travel_from: new Date(`${body.travel_from}T00:00:00Z`),
-    travel_until: new Date(`${body.travel_until}T00:00:00Z`),
-    nights_makkah: body.nights_makkah,
-    nights_madinah: body.nights_madinah,
-    price_per_person: body.price_per_person,
-    currency_code: "sar",
-    seats_total: body.seats_total,
-    items,
-    cancellation_policy: body.cancellation_policy ?? null,
-    cancellation_policy_ar: body.cancellation_policy_ar ?? null,
-  }
-}
+  (!p.departure_date || new Date(p.departure_date).getTime() > now.getTime())
 
 export async function sellerNames(req: MedusaRequest, ids: (string | null | undefined)[]) {
   const list = [...new Set(ids.filter(Boolean))] as string[]

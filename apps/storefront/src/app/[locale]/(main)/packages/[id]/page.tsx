@@ -30,25 +30,12 @@ async function Content({ params }: { params: Params }) {
   return (
     <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
       <section data-testid="package-detail">
-        <p className="label-md text-secondary">
-          {p.origin_country ? `${t("pk.detail.from")} ${[p.origin_city, countryName(p.origin_country, lang)].filter(Boolean).join(", ")}` : t("pk.detail.anyResidence")}
-        </p>
+        <p className="label-md text-secondary">{t("pk.detail.from")} {[p.origin_city, countryName(p.origin_country, lang)].filter(Boolean).join(", ")}</p>
         <h1 className="heading-xl text-primary">{pick(lang, p.title, p.title_ar)}</h1>
         {p.agency_name ? <p className="label-md text-secondary">{t("pk.list.by", { agency: p.agency_name })}</p> : null}
         <dl className="mt-5 grid gap-3 sm:grid-cols-3">
-          {p.travel_from ? (
-            <>
-              <div className="rounded-sm bg-component-secondary p-4 sm:col-span-1"><dt className="label-sm text-secondary">{t("pk.detail.travelPeriod")}</dt><dd className="label-md font-semibold text-primary">{fmtDay(p.travel_from, lang)} – {fmtDay(p.travel_until ?? null, lang)}</dd></div>
-              {p.package_type ? (
-                <div className="rounded-sm bg-component-secondary p-4"><dt className="label-sm text-secondary">{t("pk.detail.category")}</dt><dd className="label-md font-semibold text-primary">{p.package_type}</dd></div>
-              ) : null}
-            </>
-          ) : (
-            <>
-              <div className="rounded-sm bg-component-secondary p-4"><dt className="label-sm text-secondary">{t("pk.detail.departs")}</dt><dd className="label-md font-semibold text-primary">{fmtDay(p.departure_date, lang)}</dd></div>
-              <div className="rounded-sm bg-component-secondary p-4"><dt className="label-sm text-secondary">{t("pk.detail.returns")}</dt><dd className="label-md font-semibold text-primary">{fmtDay(p.return_date, lang)}</dd></div>
-            </>
-          )}
+          <div className="rounded-sm bg-component-secondary p-4"><dt className="label-sm text-secondary">{t("pk.detail.departs")}</dt><dd className="label-md font-semibold text-primary">{fmtDay(p.departure_date, lang)}</dd></div>
+          <div className="rounded-sm bg-component-secondary p-4"><dt className="label-sm text-secondary">{t("pk.detail.returns")}</dt><dd className="label-md font-semibold text-primary">{fmtDay(p.return_date, lang)}</dd></div>
           <div className="rounded-sm bg-component-secondary p-4"><dt className="label-sm text-secondary">{t("pk.detail.dates")}</dt><dd className="label-md font-semibold text-primary">{t("pk.list.nights", { m: p.nights_makkah, d: p.nights_madinah })}</dd></div>
         </dl>
         {pick(lang, p.description, p.description_ar) ? <p className="label-md mt-5 whitespace-pre-line text-primary">{pick(lang, p.description, p.description_ar)}</p> : null}
@@ -60,26 +47,10 @@ async function Content({ params }: { params: Params }) {
               <div className="min-w-0">
                 <p className="label-md text-primary">{pick(lang, i.title, i.title_ar)}</p>
                 {i.provider_name ? <p className="label-sm text-secondary">{i.provider_name}</p> : null}
-                {i.kind === "hotel" && (i.details.stars || i.details.nights) ? (
-                  <p className="label-sm text-secondary">
-                    {[
-                      i.details.stars ? t("pk.detail.stars", { n: Number(i.details.stars) }) : null,
-                      i.details.nights && (i.details.city === "makkah" || i.details.city === "madinah")
-                        ? t(i.details.city === "makkah" ? "pk.detail.nightsMakkah" : "pk.detail.nightsMadinah", { n: Number(i.details.nights) })
-                        : null,
-                    ].filter(Boolean).join(" · ")}
-                  </p>
-                ) : null}
               </div>
             </li>
           ))}
         </ul>
-        {pick(lang, p.cancellation_policy ?? null, p.cancellation_policy_ar ?? null) ? (
-          <>
-            <h2 className="heading-md mb-3 mt-8 text-primary">{t("pk.detail.policy")}</h2>
-            <p className="label-md whitespace-pre-line text-secondary">{pick(lang, p.cancellation_policy ?? null, p.cancellation_policy_ar ?? null)}</p>
-          </>
-        ) : null}
       </section>
       <aside className="h-fit rounded-sm border bg-component p-5 lg:sticky lg:top-24">
         <p className="heading-lg tabular-nums text-primary" dir="ltr">{money(lang, p.price_per_person, p.currency_code)}</p>
@@ -99,8 +70,6 @@ async function Content({ params }: { params: Params }) {
               price={p.price_per_person}
               currency={p.currency_code}
               seatsLeft={p.seats_left}
-              travelWindow={p.travel_window ?? null}
-              ownPackage={p.source === "provider"}
               payment={data.payment}
               defaults={{ name: [customer.first_name, customer.last_name].filter(Boolean).join(" "), phone: customer.phone ?? "" }}
             />

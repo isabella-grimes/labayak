@@ -62,13 +62,6 @@ export type PublicPackage = {
   seats_left: number;
   featured: boolean;
   bookable?: boolean;
-  source?: "agency" | "provider";
-  package_type?: string | null;
-  travel_from?: string | null;
-  travel_until?: string | null;
-  cancellation_policy?: string | null;
-  cancellation_policy_ar?: string | null;
-  travel_window?: { from: string; until: string } | null;
   includes: { kind: string; service_type: string | null; title: string; title_ar: string | null; provider_name: string | null; details: Record<string, unknown> }[];
 };
 

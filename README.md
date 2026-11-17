@@ -70,8 +70,6 @@ Setup: create an account at liteapi.travel and set `LITEAPI_KEY` in `packages/ap
 3. **Customer (customer site → Packages)** searches by country and city of residence, compares prices and books. Payment is by card (Stripe) or bank transfer to Labayak.
 4. **Admin (Package bookings)** confirms the payment. The agency then sees the customer's contact details, completes the documents and hands the booking to the provider, who marks it completed.
 
-**Providers' own packages (Import from Nusuk).** In the provider panel, **My Packages → Import from Nusuk** lets a provider add a package it already sells on Nusuk Umrah: it pastes the link of its own Nusuk package page (kept for Labayak's records, not shown to customers) and copies the details into the form (category, price per person, seats, travel period, nights, hotels, transport, included services, cancellation policy, country of residence or all countries). The package is published under the provider's name. Customers pick a travel date within the travel period, pay Labayak, the admin confirms the payment, and the provider collects the documents and completes the booking (no agency in between). Details are entered by hand: Nusuk has no public feed, so nothing is copied automatically.
-
 The package price is fixed by the agency. Flight and hotel prices inside a package are reference prices from LiteAPI at the time of building; the tickets and rooms are booked after the customer pays. Labayak holds the money and the admin settles with the agency and provider outside the system. Tabby and Tamara are not yet available for package bookings. Flight search can be switched on or off in **Admin → Integrations**.
 
 ## Four interfaces, one backend

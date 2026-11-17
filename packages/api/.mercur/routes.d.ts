@@ -1023,9 +1023,7 @@ export type Routes = {
             $id: typeof import("../src/api/vendor/package-bookings/[id]/route");
         };
         packages: typeof import("../src/api/vendor/packages/route") & {
-            $id: typeof import("../src/api/vendor/packages/[id]/route") & {
-                details: typeof import("../src/api/vendor/packages/[id]/details/route");
-            };
+            $id: typeof import("../src/api/vendor/packages/[id]/route");
         };
         providerSignup: {
             serviceTypes: typeof import("../src/api/vendor/provider-signup/service-types/route");

@@ -10,11 +10,7 @@ const PackageBooking = model
   .define("package_booking", {
     id: model.id({ prefix: "pkb" }).primaryKey(),
     package_id: model.text(),
-    // Empty when the provider sells its own package: the provider then
-    // handles the documents itself.
-    agency_customer_id: model.text().nullable(),
-    // Chosen by the customer for packages with a travel period.
-    travel_date: model.dateTime().nullable(),
+    agency_customer_id: model.text(),
     lead_seller_id: model.text().nullable(),
     customer_id: model.text(),
     package_title: model.text().nullable(),

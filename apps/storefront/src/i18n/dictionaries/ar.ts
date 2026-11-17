@@ -288,7 +288,7 @@ const ar: Dictionary = {
     list: {
       title: "باقات العمرة", intro: "قارن الباقات من الوكالات المعتمدة حسب مكان إقامتك واحجز عبر الإنترنت.",
       country: "أقيم في", anyCountry: "أي بلد", city: "المدينة", sort: "الترتيب", sortFeatured: "المميزة", sortPrice: "الأقل سعراً", sortDate: "الأقرب مغادرة", search: "بحث",
-      count: "{count} باقة", none: "لا توجد باقات لهذا البحث حالياً. جرّب مدينة أخرى، أو اطلب عرض سعر وسنرتّب لك باقة.", from: "من {place}", anywhere: "لعملاء جميع الدول", travelBetween: "السفر {from} – {until}", nights: "{m} ليالٍ في مكة · {d} ليالٍ في المدينة",
+      count: "{count} باقة", none: "لا توجد باقات لهذا البحث حالياً. جرّب مدينة أخرى، أو اطلب عرض سعر وسنرتّب لك باقة.", from: "من {place}", nights: "{m} ليالٍ في مكة · {d} ليالٍ في المدينة",
       perPerson: "للشخص", seatsLeft: "بقي {n} مقاعد", featured: "مميزة", view: "عرض الباقة", by: "من {agency}", featuredTitle: "باقات عمرة مميزة", viewAll: "عرض كل الباقات",
     },
     detail: {
@@ -296,10 +296,6 @@ const ar: Dictionary = {
       book: "احجز هذه الباقة", travellers: "عدد المسافرين", name: "الاسم الكامل للمسافر الرئيسي", phone: "الجوال / واتساب", nationality: "الجنسية", notes: "ملاحظات (اختياري)",
       pay: "كيف تود الدفع؟", card: "بطاقة ائتمان أو مدى", bank: "تحويل بنكي", total: "الإجمالي", continue: "المتابعة إلى الدفع", signIn: "سجّل الدخول أو أنشئ حساباً للحجز", login: "تسجيل الدخول",
       agencyHelp: "بعد تأكيد دفعتك تتواصل معك الوكالة لإكمال مستنداتك وإرشادك خلال الرحلة.",
-      providerHelp: "بعد تأكيد دفعتك تتواصل معك شركة العمرة لإكمال مستنداتك وإرشادك خلال الرحلة.",
-      travelPeriod: "فترة السفر", travelDate: "تاريخ سفرك", travelDateHint: "أي تاريخ من {from} إلى {until}", category: "الفئة",
-      stars: "{n} نجوم", nightsMakkah: "{n} ليالٍ في مكة", nightsMadinah: "{n} ليالٍ في المدينة",
-      policy: "سياسة الإلغاء", anyResidence: "متاحة للعملاء في جميع الدول",
     },
     booking: {
       title: "حجزك", ref: "الحجز", travellers: "المسافرون", total: "الإجمالي", payTitle: "الدفع", payCard: "ادفع {amount} بالبطاقة", processing: "جارٍ المعالجة…",
