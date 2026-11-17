@@ -8,18 +8,14 @@
 
 ## What Labayak does
 
-Labayak connects Umrah service providers with the agencies that sell group Umrah packages.
+Labayak is an Umrah marketplace run by one operator (Labayak / GraceLink) with two storefronts.
 
-**Vendors** list their services:
+- **Admin** has full control. It creates **departments** (Hotel, Flight Ticketing, Visa, Transport, Catering, Ziyarat and more), confirms payments and assigns each paid order's work to the departments.
+- **Departments** each have their own dashboard (the department panel) where they receive the orders the admin assigned, start them and mark them completed.
+- **Agencies** (agents site, behind a login) browse flights, hotels and the departments' services, build a package, and then either **buy it** for their own group (wallet or bank transfer) or **publish it** to the customer site at their own price.
+- **Customers** (customer site) book published packages and pay Labayak. The agency's profit on each seat goes into its wallet.
 
-| Category  | What vendors list |
-|-----------|-------------------|
-| Visa      | Visa price, stay duration, processing time |
-| Hotels    | Hotels, room types, nightly price, distance to the Haram |
-| Catering  | Meal plans, price per person per day |
-| Transport | Vehicle types, routes, price per trip or per day |
-
-**Agencies** pick services from different vendors, combine them into a group package that fits their budget, and buy it through Labayak. Labayak earns a commission on each order.
+Flight and hotel search are **powered by GraceLink Travel**.
 
 ## Planned stack
 
@@ -65,19 +61,23 @@ Setup: create an account at liteapi.travel and set `LITEAPI_KEY` in `packages/ap
 
 ## Packages: how the four roles work together
 
-1. **Agency (agents site)** opens on flight search (the agents site has no home page). It searches flights for adults, children (2–11) and infants, hotels by room with adults and each child's age, and provider services, adds them to **My package**, sets one price per person, the country and city it sells in, dates and seats, picks a **lead provider** and sends it.
-2. **Lead provider (vendor panel → Package requests)** checks the package, then accepts and publishes it to the customer site, and can feature it. Providers can also create new service types under **My services**.
-3. **Customer (customer site → Packages)** searches by country and city of residence, compares prices and books. Payment is by card (Stripe) or bank transfer to Labayak.
-4. **Admin (Package bookings)** confirms the payment. The agency then sees the customer's contact details, completes the documents and hands the booking to the provider, who marks it completed.
+1. **Agency (agents site → My package)** adds flights, hotels and department services. Each item is priced per traveller (flights, per-person services) or fixed for the group (hotel rooms as searched, vehicles). Then it either:
+   - **Buys for my group:** enters the travellers and pays from its wallet (debited at once) or by bank transfer (confirmed in **Admin → Package Purchases**); or
+   - **Sells on the customer site:** sets the country, city, seats and its own price per person. The cost per seat is fixed at publishing (`per-traveller cost + group cost ÷ seats`) and the price must cover it. A live package can't be edited; take it off the site first.
+2. **Customer (customer site → Packages)** books and pays Labayak (card or bank transfer). Customers never see the cost or the agency's profit.
+3. **Admin** confirms the payment (**Package Bookings**). The agency's profit, `(price − cost per seat) × travellers`, is added to its wallet once, with a ledger row; cancelling a confirmed booking takes it back.
+4. **Admin → Assign Orders** lists every paid purchase and booking with a suggested department per item (services go to the department that listed them, flights to the Flight department, hotels to the Hotel department). Assigning creates one order per department and emails it.
+5. **Department panel → Orders** shows the items (without Labayak's costs), the travellers and, for customer bookings, the contact details. The department starts the order, adds a note (ticket or voucher numbers) and marks it completed; the purchase or booking is completed when every department is done.
+6. **Agency → Dashboard** shows the wallet, customer sales, profit earned, a monthly sales report, its purchases with their progress, and printable invoices and sale statements ("Download PDF" uses the browser's Save as PDF). These are records, not ZATCA e-invoices.
 
-The package price is fixed by the agency. Flight and hotel prices inside a package are reference prices from LiteAPI at the time of building; the tickets and rooms are booked after the customer pays. Labayak holds the money and the admin settles with the agency and provider outside the system. Tabby and Tamara are not yet available for package bookings. Flight search can be switched on or off in **Admin → Integrations**.
+Flight and hotel prices inside a package are reference prices from the search at the time of building; tickets and rooms are booked by the departments after payment. Tabby and Tamara are not yet available for package bookings. Flight search can be switched on or off in **Admin → Integrations**.
 
 ## Four interfaces, one backend
 
 | Interface | Who | URL (local) | Pays with |
 |-----------|-----|-------------|-----------|
 | **Admin panel** | Labayak / GraceLink team | http://localhost:7000/dashboard | — |
-| **Service provider panel** | Vendors (visa, hotels, transport, catering) | http://localhost:7001/seller | — |
+| **Department panel** | Labayak departments (hotel, flights, visa, transport…) | http://localhost:7001/seller | — |
 | **Agents site (B2B)** | Umrah agencies | http://localhost:3001 | Prepaid wallet only (topped up by bank deposit) |
 | **Customer site (B2C)** | Pilgrims and families | http://localhost:3000 | Card, Tabby, Tamara, bank transfer, wallet |
 
@@ -86,7 +86,7 @@ The two sites are the same storefront code (`apps/storefront`) run in two modes 
 - **Payment rules per site** are enforced at checkout (`packages/api/src/lib/channels`), not just hidden in the UI.
 - **Agencies** can't sign up. The agents site is closed to the public: every page needs a login, and only an admin creates agency logins (email and password) in **Admin → Agencies → Create agency login**. The admin can also set a new password or suspend an agency there. Active agencies are in the **Agencies** customer group for agency pricing.
 - **Hotel prices** use a trade markup on the agents site (`HOTEL_MARKUP_PERCENT`) and a retail markup on the customer site (`HOTEL_MARKUP_PERCENT_B2C`).
-- **Vendors** see orders from both sites in their panel; **admins** see everything, with the site shown on orders and hotel bookings.
+- **Departments** can't sign up: only the admin creates them, with their login, in **Admin → Departments** (the panel shows no "Create an account" link). **Admins** see everything, with the site shown on orders and hotel bookings.
 
 ## Marketplace, quotations and providers
 
@@ -95,7 +95,7 @@ Both sites share the same public pages, all fed live from the backend the admin 
 - **Home**: service categories, live counts (providers, services, agencies) and recently approved services. No hard-coded numbers.
 - **Marketplace** (`/marketplace`): approved services with fees, filtered by category and search. Categories come from **Admin → Service Types**; listings from **Admin → Service Listings** and the provider panel's **My Services**.
 - **Request quotation** (`/request-quotation`): open to guests and signed-in buyers. Requests land in **Admin → Quotation Requests**, tagged with the site they came from; the admin replies with a price, which signed-in buyers see on the same page.
-- **Become a provider** (`/become-vendor`): explains the steps and links to provider signup (`NEXT_PUBLIC_VENDOR_URL`). Providers choose their service types at signup, wait for approval in **Admin → Service Providers**, then list services with fees for approval.
+- The customer site has no "become a provider" page any more (`/become-vendor` redirects home); departments are created by the admin.
 
 ## Provider controls and integrations (admin)
 

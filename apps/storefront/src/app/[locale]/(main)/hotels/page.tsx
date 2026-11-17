@@ -1,3 +1,4 @@
+import { GraceLinkTravel } from "@/components/atoms/GraceLinkTravel/GraceLinkTravel"
 import { Suspense } from "react"
 
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
@@ -35,7 +36,10 @@ async function HotelsContent({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <header>
-        <h1 className="heading-lg uppercase">{t("hotels.title")}</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="heading-lg uppercase">{t("hotels.title")}</h1>
+          <GraceLinkTravel />
+        </div>
         <p className="label-md text-secondary">{t("hotels.subtitle")}</p>
       </header>
 

@@ -6,7 +6,7 @@ import type { RouteConfig } from "@mercurjs/dashboard-sdk"
 import { adminApi, openPrivateFile } from "../../lib/api"
 
 export const config: RouteConfig = {
-  label: "Service Providers",
+  label: "Department Approvals",
   icon: Buildings,
   rank: 4,
 }
@@ -265,11 +265,11 @@ export default function ServiceProvidersPage() {
   return (
     <Container className="divide-y p-0">
       <div className="px-6 py-4">
-        <Heading>Service providers</Heading>
+        <Heading>Department approvals</Heading>
         <Text size="small" className="text-ui-fg-subtle">
-          Approve provider accounts and the types of service each may offer. Set a "valid until" date when you approve: after it,
-          the provider's services of that type stop selling until they send updated documents and you approve again. Freeze stops
-          selling straight away.
+          Approve the types of service each department may list, and check its licences and documents. Set a "valid until" date when
+          you approve: after it, the department's services of that type stop showing until its documents are renewed. Freeze stops
+          them straight away.
         </Text>
       </div>
       <div className="px-6 py-3">

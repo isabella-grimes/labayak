@@ -28,12 +28,50 @@ export const AgentUpdatePackage = z
     nights_madinah: z.coerce.number().int().min(0).max(60),
     price_per_person: z.coerce.number().positive().max(10_000_000),
     seats_total: z.coerce.number().int().min(1).max(5000),
-    lead_seller_id: z.string().startsWith("sel_"),
     remove_item_id: z.string(),
-    submit: z.boolean(),
+    // publish: put it on the customer site at price_per_person.
+    action: z.enum(["publish", "unpublish"]),
   })
   .partial()
 export type AgentUpdatePackageType = z.infer<typeof AgentUpdatePackage>
+
+/** The agency buys a package directly for its own group. */
+export const AgentPurchasePackage = z.object({
+  travellers: z.coerce.number().int().min(1).max(5000),
+  payment_method: z.enum(["wallet", "bank_transfer"]),
+  group_name: text(120).nullish(),
+  notes: text(1000).nullish(),
+  departure_date: z.coerce.date().nullish(),
+  return_date: z.coerce.date().nullish(),
+})
+export type AgentPurchasePackageType = z.infer<typeof AgentPurchasePackage>
+
+export const AgentPurchasePayment = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("bank_transfer"), bank_name: text(120).min(2), reference: text(120).min(3) }),
+  z.object({ action: z.literal("cancel") }),
+])
+export type AgentPurchasePaymentType = z.infer<typeof AgentPurchasePayment>
+
+export const AdminReviewPurchase = z.object({
+  action: z.enum(["confirm_payment", "reject_payment", "cancel"]),
+  note: text(500).nullish(),
+})
+export type AdminReviewPurchaseType = z.infer<typeof AdminReviewPurchase>
+
+/** The admin assigns a paid purchase's or booking's items to departments. */
+export const AdminAssign = z.object({
+  source_type: z.enum(["purchase", "booking"]),
+  source_id: z.string().min(4),
+  assignments: z.array(z.object({ item_id: z.string().min(2), seller_id: z.string().startsWith("sel_") })).min(1).max(100),
+  note: text(500).nullish(),
+})
+export type AdminAssignType = z.infer<typeof AdminAssign>
+
+export const VendorUpdateDepartmentOrder = z.object({
+  status: z.enum(["in_progress", "completed"]),
+  note: text(1000).nullish(),
+})
+export type VendorUpdateDepartmentOrderType = z.infer<typeof VendorUpdateDepartmentOrder>
 
 export const ProviderReviewPackage = z.object({
   action: z.enum(["accept", "reject", "publish", "unpublish", "feature", "unfeature"]),

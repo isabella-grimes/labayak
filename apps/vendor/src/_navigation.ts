@@ -1,8 +1,9 @@
 import { defineNavigationConfig } from "@mercurjs/dashboard-sdk"
 
 /**
- * Labayak sells Umrah services and packages, not shop products, so the
- * built-in product catalogue pages are hidden from the sidebar.
+ * Each vendor account is a Labayak department. It works on the orders the
+ * admin assigns (Orders, our own page) and never sells shop products, so the
+ * built-in catalogue, shop orders, customers and payouts pages are hidden.
  */
 export default defineNavigationConfig({
   items: [
@@ -16,5 +17,12 @@ export default defineNavigationConfig({
     { id: "promotions", hidden: true },
     { id: "campaigns", hidden: true },
     { id: "reviews", hidden: true },
+    { id: "orders", hidden: true },
+    { id: "customers", hidden: true },
+    { id: "customer-groups", hidden: true },
+    { id: "payouts", hidden: true },
+    { id: "settings/locations", hidden: true },
+    { id: "settings/product-tags", hidden: true },
+    { id: "settings/product-types", hidden: true },
   ],
 })

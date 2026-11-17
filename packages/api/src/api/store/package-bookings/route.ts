@@ -1,5 +1,5 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
-import { bookingView, pkgService } from "../../../lib/packages"
+import { customerBookingView as bookingView, pkgService } from "../../../lib/packages"
 
 /** GET /store/package-bookings — the signed-in customer's package bookings. */
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {

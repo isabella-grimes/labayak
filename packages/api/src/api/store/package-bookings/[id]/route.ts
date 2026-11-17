@@ -1,7 +1,7 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { notify } from "../../../../lib/notify"
 import { MedusaError } from "@medusajs/framework/utils"
-import { bookingView, pkgService } from "../../../../lib/packages"
+import { customerBookingView as bookingView, pkgService } from "../../../../lib/packages"
 import { labayakBankAccounts } from "../../../../lib/bank"
 import type { StoreBookingPaymentType } from "../../../validators/packages"
 

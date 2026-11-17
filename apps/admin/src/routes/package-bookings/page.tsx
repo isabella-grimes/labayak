@@ -26,14 +26,25 @@ type Booking = {
   payment_reference: string | null
   bank_name: string | null
   paid_at: string | null
-  status: "pending" | "confirmed" | "documents" | "with_provider" | "completed" | "cancelled"
+  status: "pending" | "confirmed" | "assigned" | "in_progress" | "documents" | "with_provider" | "completed" | "cancelled"
+  agency_profit: number | null
+  profit_credited_at: string | null
   admin_note: string | null
   created_at: string
 }
 
 const payColor = { unpaid: "grey", submitted: "orange", confirmed: "green", rejected: "red" } as const
 const payLabel = { unpaid: "Not paid yet", submitted: "To confirm", confirmed: "Confirmed", rejected: "Sent back" } as const
-const stLabel = { pending: "Pending", confirmed: "With the agency", documents: "Agency: documents", with_provider: "With the provider", completed: "Completed", cancelled: "Cancelled" } as const
+const stLabel = {
+  pending: "Pending",
+  confirmed: "Paid: assign to departments",
+  assigned: "With departments",
+  in_progress: "Departments working",
+  documents: "Agency: documents",
+  with_provider: "With the provider",
+  completed: "Completed",
+  cancelled: "Cancelled",
+} as const
 
 function Row({ b }: { b: Booking }) {
   const qc = useQueryClient()
@@ -41,7 +52,7 @@ function Row({ b }: { b: Booking }) {
   const act = useMutation({
     mutationFn: (action: string) => adminApi(`/admin/package-bookings/${b.id}`, { method: "POST", body: { action, note: note || null } }),
     onSuccess: (_d, action) => {
-      toast.success(action === "confirm_payment" ? "Payment confirmed — the agency can start" : "Saved")
+      toast.success(action === "confirm_payment" ? "Payment confirmed: the agency's profit is in its wallet. Assign the work under Assign Orders." : "Saved")
       setNote("")
       qc.invalidateQueries({ queryKey: ["admin-package-bookings"] })
     },
@@ -53,7 +64,10 @@ function Row({ b }: { b: Booking }) {
         <div className="flex flex-col py-2">
           <Text size="small" weight="plus">{b.package_title}</Text>
           <Text size="xsmall" className="text-ui-fg-subtle">{b.lead_name} · {b.email}{b.phone ? ` · ${b.phone}` : ""} · {b.travellers} travellers</Text>
-          <Text size="xsmall" className="text-ui-fg-muted">Agency {b.agency_name ?? "—"} · Provider {b.lead_provider_name ?? "—"} · {new Date(b.created_at).toLocaleString("en-GB")}</Text>
+          <Text size="xsmall" className="text-ui-fg-muted">
+            Agency {b.agency_name ?? "—"}
+            {b.agency_profit != null ? ` · agency profit ${formatSar(b.agency_profit)}${b.profit_credited_at ? " (in wallet)" : ""}` : ""} · {new Date(b.created_at).toLocaleString("en-GB")}
+          </Text>
         </div>
       </Table.Cell>
       <Table.Cell><Text size="small" weight="plus" className="py-2">{formatSar(b.total)}</Text></Table.Cell>
@@ -80,7 +94,7 @@ function Row({ b }: { b: Booking }) {
                   isLoading={act.isPending && act.variables === "confirm_payment"}
                   onClick={() => {
                     const where = b.payment_method === "card" ? "in Stripe" : "in the bank account"
-                    if (window.confirm(`Confirm that ${formatSar(b.total)} arrived ${where}? The agency will then contact the customer.`)) act.mutate("confirm_payment")
+                    if (window.confirm(`Confirm that ${formatSar(b.total)} arrived ${where}? The agency's profit then goes to its wallet.`)) act.mutate("confirm_payment")
                   }}
                 >
                   Confirm payment
@@ -120,8 +134,8 @@ export default function AdminPackageBookingsPage() {
       <div className="px-6 py-4">
         <Heading>Package bookings</Heading>
         <Text size="small" className="text-ui-fg-subtle">
-          Customers pay Labayak for packages by card or bank transfer. Check the money arrived, then confirm: the agency then contacts the
-          customer and later hands the booking to the provider. What is owed to agencies and providers is settled outside the system for now.
+          Customers pay Labayak for agencies' packages by card or bank transfer. Check the money arrived, then confirm: the agency's profit
+          (its price minus the departments' cost) goes to its wallet at once, and the booking moves to Assign Orders for the departments.
         </Text>
       </div>
       <div className="px-6 py-3">
