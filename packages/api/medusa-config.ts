@@ -91,6 +91,18 @@ module.exports = withMercur({
     {
       resolve: './src/modules/provider-notification',
     },
+    // Mercur "messaging" block: buyer <-> provider chat with admin oversight.
+    {
+      resolve: './src/modules/messaging',
+      options: { rateLimits: { messagesPerMinute: 20, conversationsPerHour: 5 } },
+    },
+    {
+      resolve: './src/modules/messaging-filters',
+    },
+    {
+      resolve: './src/modules/messaging-redis',
+      options: { redisUrl: process.env.REDIS_URL },
+    },
     {
       resolve: './src/modules/quote-request',
     },

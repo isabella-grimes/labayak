@@ -110,6 +110,12 @@ Both sites share the same public pages, all fed live from the backend the admin 
 - **Teams**: providers invite staff in **Settings → Users** (built into Mercur); the invitation link is emailed.
 - **Private documents**: provider licences and documents are stored privately (`FILE_PRIVATE_DIR`) and open only for the admin and the provider that sent them, signed in. On the server, uploads live in `/var/lib/labayak` so updates no longer erase them; `make-documents-private.ts` moves documents uploaded before this change.
 
+## Messages (Mercur "messaging" block)
+
+Agencies chat with providers on the agents site (**Messages**); providers answer in their panel (**Messages**); the admin watches every conversation, manages content filters and blocks abusive buyers in the admin panel (**Messages**). New messages also reach the other side by email and, for providers, as a panel notification. By default, messages with email addresses, phone numbers or links are refused so deals stay on Labayak; the admin can switch these rules off under Messages → Filters. Needs Redis (`REDIS_URL`).
+
+Labayak changes to the block, to re-apply after `bunx @mercurjs/cli diff messaging` / `add messaging --overwrite`: provider routes read the provider from `seller_context` (Mercur 2.4 members), new-message alerts go through `src/lib/notify`, and the panels keep their own `lib/client.ts`. Other official blocks were not added: wishlist, Algolia, Meilisearch and product import/export work on shop products (Labayak has none), vendor chat needs a paid TalkJS account, team management is already in Mercur core, vendor notifications targets an older panel, and reviews is no longer in the registry.
+
 ## Payments
 
 | Method | Site | How it works | Setup |

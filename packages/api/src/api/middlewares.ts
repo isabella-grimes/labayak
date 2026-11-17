@@ -1,3 +1,6 @@
+import { storeMessagingMiddlewares } from "./store/messages/middlewares"
+import { vendorMessagingMiddlewares } from "./vendor/messages/middlewares"
+import { adminMessagingMiddlewares } from "./admin/messages/middlewares"
 import { VendorReadNotifications } from "./validators/notifications"
 import {
   authenticate,
@@ -52,6 +55,9 @@ import {
 
 export default defineMiddlewares({
   routes: [
+    ...storeMessagingMiddlewares,
+    ...vendorMessagingMiddlewares,
+    ...adminMessagingMiddlewares,
     // Packages: agencies build them, a lead provider publishes them, customers book them.
     ...["/store/agent*", "/store/flights*", "/store/package-bookings*", "/store/packages/:id/bookings"].map((matcher) => ({
       matcher,

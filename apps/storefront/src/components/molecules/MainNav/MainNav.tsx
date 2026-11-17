@@ -14,6 +14,7 @@ const LINKS = IS_AGENTS_SITE
       { key: "pk.nav.builder", href: "/agent/package" },
       { key: "pk.nav.myPackages", href: "/agent/packages" },
       { key: "pk.nav.bookings", href: "/agent/bookings" },
+      { key: "msg.nav", href: "/messages" },
     ]
   : [
       { key: "mp.nav.home", href: "/" },

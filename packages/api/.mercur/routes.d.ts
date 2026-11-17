@@ -520,6 +520,17 @@ export type Routes = {
             testEmail: typeof import("../src/api/admin/integrations/test-email/route");
             testHotels: typeof import("../src/api/admin/integrations/test-hotels/route");
         };
+        messages: typeof import("../src/api/admin/messages/route") & {
+            $id: typeof import("../src/api/admin/messages/[id]/route");
+            blocked: typeof import("../src/api/admin/messages/blocked/route");
+            chatBlocks: typeof import("../src/api/admin/messages/chat-blocks/route") & {
+                $customerId: typeof import("../src/api/admin/messages/chat-blocks/[customer_id]/route");
+            };
+            events: typeof import("../src/api/admin/messages/events/route");
+            filters: typeof import("../src/api/admin/messages/filters/route") & {
+                $id: typeof import("../src/api/admin/messages/filters/[id]/route");
+            };
+        };
         orderTransfers: typeof import("../src/api/admin/order-transfers/route") & {
             $id: typeof import("../src/api/admin/order-transfers/[id]/route");
         };
@@ -719,6 +730,14 @@ export type Routes = {
         };
         marketplace: {
             stats: typeof import("../src/api/store/marketplace/stats/route");
+        };
+        messages: typeof import("../src/api/store/messages/route") & {
+            $id: typeof import("../src/api/store/messages/[id]/route") & {
+                read: typeof import("../src/api/store/messages/[id]/read/route");
+            };
+            events: typeof import("../src/api/store/messages/events/route");
+            sseToken: typeof import("../src/api/store/messages/sse-token/route");
+            unread: typeof import("../src/api/store/messages/unread/route");
         };
         packageBookings: typeof import("../src/api/store/package-bookings/route") & {
             $id: typeof import("../src/api/store/package-bookings/[id]/route");
@@ -1022,6 +1041,13 @@ export type Routes = {
         };
         stores: typeof import("@mercurjs/core/api/vendor/stores/route");
         uploads: typeof import("@mercurjs/core/api/vendor/uploads/route");
+        messages: typeof import("../src/api/vendor/messages/route") & {
+            $id: typeof import("../src/api/vendor/messages/[id]/route") & {
+                read: typeof import("../src/api/vendor/messages/[id]/read/route");
+            };
+            events: typeof import("../src/api/vendor/messages/events/route");
+            unread: typeof import("../src/api/vendor/messages/unread/route");
+        };
         notifications: typeof import("../src/api/vendor/notifications/route") & {
             read: typeof import("../src/api/vendor/notifications/read/route");
         };
