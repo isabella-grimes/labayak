@@ -89,6 +89,9 @@ module.exports = withMercur({
       resolve: './src/modules/platform-setting',
     },
     {
+      resolve: './src/modules/provider-notification',
+    },
+    {
       resolve: './src/modules/quote-request',
     },
     {
@@ -132,6 +135,13 @@ module.exports = withMercur({
               // It must be the publicly reachable origin in production, or
               // images resolve to localhost and render broken.
               backend_url: process.env.FILE_BACKEND_URL || 'http://localhost:9000/static',
+              // Keep uploads outside the build folder (each build empties it).
+              // On the server: /var/lib/labayak/static, served at /static
+              // through a link the installer creates.
+              ...(process.env.FILE_UPLOAD_DIR ? { upload_dir: process.env.FILE_UPLOAD_DIR } : {}),
+              // Private files (provider documents) are never served publicly;
+              // only signed-in admin and provider routes read them.
+              private_upload_dir: process.env.FILE_PRIVATE_DIR || path.join(process.cwd(), 'private'),
             },
           },
         ],

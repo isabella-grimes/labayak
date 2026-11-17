@@ -118,6 +118,22 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "file_key": {
+          "name": "file_key",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "file_name": {
           "name": "file_name",
           "type": "text",

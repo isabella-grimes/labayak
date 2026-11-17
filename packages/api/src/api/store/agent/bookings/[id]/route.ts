@@ -1,6 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 import { bookingView, pkgService, requireAgency } from "../../../../../lib/packages"
+import { notify } from "../../../../../lib/notify"
 import type { AgentUpdateBookingType } from "../../../../validators/packages"
 
 /**
@@ -21,5 +22,8 @@ export async function POST(req: MedusaRequest<AgentUpdateBookingType>, res: Medu
     status: req.validatedBody.status,
     agent_note: req.validatedBody.agent_note ?? b.agent_note,
   } as any)
+  if (updated.status !== b.status && (updated.status === "documents" || updated.status === "with_provider")) {
+    notify.agencyStep(req.scope, updated as any, updated.status)
+  }
   res.json({ booking: bookingView(updated) })
 }

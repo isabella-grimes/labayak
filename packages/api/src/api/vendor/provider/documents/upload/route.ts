@@ -1,6 +1,8 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
+import { randomUUID } from "crypto"
 import { uploadFilesWorkflow } from "@medusajs/medusa/core-flows"
+import { ownerTag } from "../../../../../lib/documents"
 import type { VendorUploadDocumentType } from "../../../../validators/provider-catalog"
 
 const ALLOWED: Record<string, string[]> = {
@@ -14,7 +16,8 @@ const MAX_BYTES = 5 * 1024 * 1024
 /**
  * POST /vendor/provider/documents/upload { filename, mime_type, content }
  * Uploads a licence or document file (PDF or image, up to 5 MB; content is
- * base64). Returns its URL to send with POST /vendor/provider/documents.
+ * base64). The file is stored privately; returns its key to send with
+ * POST /vendor/provider/documents.
  * (Mercur's /vendor/uploads only takes images, and licences are often PDFs.)
  */
 export async function POST(req: AuthenticatedMedusaRequest<VendorUploadDocumentType>, res: MedusaResponse) {
@@ -37,9 +40,19 @@ export async function POST(req: AuthenticatedMedusaRequest<VendorUploadDocumentT
   if (!looksRight) {
     throw new MedusaError(MedusaError.Types.INVALID_DATA, "That file doesn't look like a valid PDF or image")
   }
-  const safeName = filename.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(-80)
+  const safeName = filename.replace(/[^a-zA-Z0-9._-]+/g, "_").replace(/-{2,}/g, "-").slice(-80)
+  const sellerId = (req as any).seller_context!.seller_id as string
   const { result } = await uploadFilesWorkflow(req.scope).run({
-    input: { files: [{ filename: safeName, mimeType: mime_type, content: bytes.toString("base64"), access: "public" }] },
+    input: {
+      files: [
+        {
+          filename: `${ownerTag(sellerId)}${randomUUID()}--${safeName}`,
+          mimeType: mime_type,
+          content: bytes.toString("base64"),
+          access: "private",
+        },
+      ],
+    },
   })
-  res.json({ file: { url: result[0].url, name: safeName } })
+  res.json({ file: { key: result[0].id, name: safeName } })
 }

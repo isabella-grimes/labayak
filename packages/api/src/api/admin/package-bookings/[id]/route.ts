@@ -1,6 +1,7 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 import { bookingView, pkgService } from "../../../../lib/packages"
+import { notify } from "../../../../lib/notify"
 import type { AdminReviewBookingType } from "../../../validators/packages"
 
 /**
@@ -29,5 +30,9 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminReviewBookingTyp
     const [p] = await svc.listUmrahPackages({ id: b.package_id })
     if (p) await svc.updateUmrahPackages({ id: p.id, seats_sold: Math.max(0, p.seats_sold - b.travellers) })
   }
-  res.json({ booking: bookingView(await svc.updatePackageBookings(update as any)) })
+  const updated = (await svc.updatePackageBookings(update as any)) as any
+  if (action === "confirm_payment") notify.paymentConfirmed(req.scope, updated)
+  else if (action === "reject_payment") notify.paymentRejected(req.scope, updated)
+  else notify.bookingCancelled(req.scope, updated)
+  res.json({ booking: bookingView(updated) })
 }

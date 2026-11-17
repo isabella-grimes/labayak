@@ -1,3 +1,4 @@
+import { VendorReadNotifications } from "./validators/notifications"
 import {
   authenticate,
   defineMiddlewares,
@@ -17,7 +18,7 @@ import {
 } from "./validators/hotels"
 import { AdminReviewOrderTransfer, StoreSubmitOrderTransfer } from "./validators/order-transfer"
 import { AdminCreateAgency, AdminReviewAgency, AdminSetAgencyPassword } from "./validators/agencies"
-import { AdminUpdateIntegrations } from "./validators/integrations"
+import { AdminUpdateIntegrations, AdminTestEmail } from "./validators/integrations"
 import {
   AdminReviewBooking,
   AdminUpdatePackage,
@@ -112,6 +113,8 @@ export default defineMiddlewares({
     { matcher: "/store/customers/me", method: ["POST"], middlewares: [protectAccountType] },
     { matcher: "/admin/agencies/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminReviewAgency)] },
     { matcher: "/admin/agencies", method: ["POST"], middlewares: [validateAndTransformBody(AdminCreateAgency)] },
+    { matcher: "/admin/integrations/test-email", method: ["POST"], middlewares: [validateAndTransformBody(AdminTestEmail)] },
+    { matcher: "/vendor/notifications/read", method: ["POST"], middlewares: [validateAndTransformBody(VendorReadNotifications)] },
     { matcher: "/admin/agencies/:id/password", method: ["POST"], middlewares: [validateAndTransformBody(AdminSetAgencyPassword)] },
     // Customer-site orders paid by bank transfer.
     {

@@ -22,6 +22,7 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminUpdateIntegratio
       hotels,
       flights: { ...current.flights, ...(body.flights ?? {}) },
       payments: { ...current.payments, ...(body.payments ?? {}) },
+      email: { ...current.email, ...(body.email ?? {}) },
     },
     req.auth_context.actor_id
   )

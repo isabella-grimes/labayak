@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Badge, Button, Container, Heading, Input, Table, Tabs, Text, toast } from "@medusajs/ui"
 import { Buildings } from "@medusajs/icons"
 import type { RouteConfig } from "@mercurjs/dashboard-sdk"
-import { adminApi } from "../../lib/api"
+import { adminApi, openPrivateFile } from "../../lib/api"
 
 export const config: RouteConfig = {
   label: "Service Providers",
@@ -31,7 +31,7 @@ type ProviderDocument = {
   service_type: string | null
   licence_number: string | null
   expires_on: string | null
-  file_url: string | null
+  has_file: boolean
   file_name: string | null
   note: string | null
   status: "submitted" | "accepted" | "rejected"
@@ -153,10 +153,14 @@ function DocumentRow({ d }: { d: ProviderDocument }) {
           .join(" · ")}
       </Text>
       {d.note ? <Text size="xsmall">“{d.note}”</Text> : null}
-      {d.file_url ? (
-        <a href={d.file_url} target="_blank" rel="noreferrer" className="text-ui-fg-interactive txt-compact-xsmall underline">
+      {d.has_file ? (
+        <button
+          type="button"
+          onClick={() => openPrivateFile(`/admin/provider-documents/${d.id}/file`).catch((e: Error) => toast.error(e.message))}
+          className="text-ui-fg-interactive txt-compact-xsmall text-start underline"
+        >
           Open {d.file_name || "file"}
-        </a>
+        </button>
       ) : null}
       {d.status === "submitted" ? (
         <div className="flex flex-wrap items-center gap-2 pt-1">

@@ -24,6 +24,14 @@ type Integrations = {
   flights: { enabled: boolean }
   payments: { b2b: string[]; b2c: string[] }
   payment_methods: { id: string; name: string; configured: boolean }[]
+  email: {
+    enabled: boolean
+    from_name: string | null
+    admin_email: string | null
+    smtp_configured: boolean
+    from_address: string | null
+    smtp_host: string | null
+  }
 }
 
 const KEY_HELP: Record<string, string> = {
@@ -225,6 +233,73 @@ function PaymentsSection({ data }: { data: Integrations }) {
   )
 }
 
+function EmailSection({ data }: { data: Integrations }) {
+  const save = useSave("Email settings saved")
+  const e = data.email
+  const [fromName, setFromName] = useState(e.from_name ?? "")
+  const [adminEmail, setAdminEmail] = useState(e.admin_email ?? "")
+  const [testTo, setTestTo] = useState(e.admin_email ?? "")
+  useEffect(() => {
+    setFromName(e.from_name ?? "")
+    setAdminEmail(e.admin_email ?? "")
+  }, [e.from_name, e.admin_email])
+  const test = useMutation({
+    mutationFn: () => adminApi("/admin/integrations/test-email", { method: "POST", body: { to: testTo } }),
+    onSuccess: () => toast.success(`Test email sent to ${testTo}`),
+    onError: (err: Error) => toast.error(err.message),
+  })
+  return (
+    <Container className="divide-y p-0" data-testid="email-section">
+      <div className="flex items-start justify-between gap-4 px-6 py-4">
+        <div>
+          <Heading level="h2">Emails</Heading>
+          <Text size="small" className="text-ui-fg-subtle">
+            Booking, payment and approval emails to customers, agencies and providers, in English and Arabic. Providers also see each message in
+            their panel under Notifications.
+          </Text>
+        </div>
+        <label className="flex items-center gap-2">
+          <Text size="small">{e.enabled ? "On" : "Off"}</Text>
+          <Switch checked={e.enabled} onCheckedChange={(v) => save.mutate({ email: { enabled: v } })} />
+        </label>
+      </div>
+      <div className="flex flex-col gap-1 px-6 py-4">
+        <div className="flex items-center gap-2">
+          <Text size="small" weight="plus">Mail server</Text>
+          {e.smtp_configured ? <Badge size="2xsmall" color="green">Set up</Badge> : <Badge size="2xsmall" color="orange">Not set up</Badge>}
+        </div>
+        <Text size="small" className="text-ui-fg-subtle">
+          {e.smtp_configured
+            ? `Sending from ${e.from_address} through ${e.smtp_host}.`
+            : "Add SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and EMAIL_FROM to the server keys file, then run the installer again. Until then emails are only written to the server log."}
+        </Text>
+      </div>
+      <div className="grid gap-4 px-6 py-4 md:grid-cols-2">
+        <div className="flex flex-col gap-1">
+          <Label size="small" weight="plus">Sender name</Label>
+          <Input value={fromName} onChange={(ev) => setFromName(ev.target.value)} placeholder="Labayak" />
+        </div>
+        <div className="flex flex-col gap-1">
+          <Label size="small" weight="plus">Admin inbox</Label>
+          <Input type="email" value={adminEmail} onChange={(ev) => setAdminEmail(ev.target.value)} placeholder="payments@labayak.com" />
+          <Text size="xsmall" className="text-ui-fg-subtle">Gets an email when a customer pays and the payment needs confirming.</Text>
+        </div>
+        <div className="md:col-span-2">
+          <Button size="small" isLoading={save.isPending} onClick={() => save.mutate({ email: { from_name: fromName.trim() || null, admin_email: adminEmail.trim() || null } })}>
+            Save
+          </Button>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 px-6 py-4">
+        <Input className="w-72" type="email" value={testTo} onChange={(ev) => setTestTo(ev.target.value)} placeholder="you@example.com" />
+        <Button size="small" variant="secondary" disabled={!e.smtp_configured || !/.+@.+\..+/.test(testTo)} isLoading={test.isPending} onClick={() => test.mutate()}>
+          Send test email
+        </Button>
+      </div>
+    </Container>
+  )
+}
+
 export default function IntegrationsPage() {
   const { data, isLoading, error } = useIntegrations()
   if (isLoading) return <Container><Text className="text-ui-fg-subtle">Loading…</Text></Container>
@@ -234,6 +309,7 @@ export default function IntegrationsPage() {
       <HotelsSection data={data} />
       <FlightsSection data={data} />
       <PaymentsSection data={data} />
+      <EmailSection data={data} />
     </div>
   )
 }

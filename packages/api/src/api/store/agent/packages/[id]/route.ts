@@ -1,4 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { notify } from "../../../../../lib/notify"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { activeProviderIds, fullPackage, pkgService, requireAgency, type PackageItem } from "../../../../../lib/packages"
 import type { AgentUpdatePackageType } from "../../../../validators/packages"
@@ -65,6 +66,7 @@ export async function POST(req: MedusaRequest<AgentUpdatePackageType>, res: Medu
     update.provider_note = null
   }
   const updated = await svc.updateUmrahPackages(update as any)
+  if (update.status === "submitted") notify.packageSubmitted(req.scope, updated)
   res.json({ package: fullPackage(updated) })
 }
 

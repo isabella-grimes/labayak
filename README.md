@@ -103,6 +103,13 @@ Both sites share the same public pages, all fed live from the backend the admin 
 - **Freeze.** Freeze one service type, all of a provider's services, or a single listing (**Admin → Service Listings**). Frozen services leave both sites at once; the provider sees the reason and can't undo it.
 - **Integrations.** **Admin → Integrations** switches hotel search on or off, stores the LiteAPI key (masked), sets the hotel markup per site, and chooses which payment methods each site offers. Gateway secret keys (Stripe, Tabby, Tamara) stay in the server's key file; the page shows which are ready.
 
+## Emails, notifications, teams and documents
+
+- **Emails** go to customers (every booking step), agencies (package answers, paid bookings), providers and the admin (payments to confirm), in English and Arabic. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `EMAIL_FROM` in the server keys file; switch emails on or off, set the sender name and the admin inbox, and send a test email in **Admin → Integrations**. Without SMTP details emails are only written to the server log. The code is in `packages/api/src/lib/notify`.
+- **Provider notifications**: providers see every message in **Notifications** in their panel (also emailed). A daily job reminds them 14 and 3 days before a service type approval runs out.
+- **Teams**: providers invite staff in **Settings → Users** (built into Mercur); the invitation link is emailed.
+- **Private documents**: provider licences and documents are stored privately (`FILE_PRIVATE_DIR`) and open only for the admin and the provider that sent them, signed in. On the server, uploads live in `/var/lib/labayak` so updates no longer erase them; `make-documents-private.ts` moves documents uploaded before this change.
+
 ## Payments
 
 | Method | Site | How it works | Setup |

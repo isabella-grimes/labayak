@@ -2,6 +2,7 @@ import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/frame
 import { MedusaError, Modules } from "@medusajs/framework/utils"
 import { createCustomerAccountWorkflow } from "@medusajs/medusa/core-flows"
 import { syncAgencyGroup } from "../../../lib/accounts/agency-group"
+import { notify } from "../../../lib/notify"
 import type { AdminCreateAgencyType } from "../../validators/agencies"
 
 /**
@@ -68,6 +69,7 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminCreateAgencyType
       },
     })
     await syncAgencyGroup(req.scope, customer.id, true)
+    notify.agencyCreated(req.scope, { email, company_name })
     res.status(201).json({ agency: { id: customer.id, email, company_name, agency_status: "approved" } })
   } catch (e) {
     // Don't leave a login behind without its account.

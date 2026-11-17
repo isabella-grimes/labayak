@@ -1,7 +1,8 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { notify } from "../../../../../lib/notify"
+import { labayakBankAccounts } from "../../../../../lib/bank"
 import { MedusaError, Modules } from "@medusajs/framework/utils"
 import { bookingView, isBookable, pkgService } from "../../../../../lib/packages"
-import { labayakBankAccounts } from "../../../../../lib/bank"
 import { gatewayStatus } from "../../../../../lib/settings"
 import type { StoreCreateBookingType } from "../../../../validators/packages"
 
@@ -49,5 +50,6 @@ export async function POST(req: AuthenticatedMedusaRequest<StoreCreateBookingTyp
     status: "pending",
   } as any)
   await svc.updateUmrahPackages({ id: p.id, seats_sold: p.seats_sold + body.travellers })
+  notify.bookingCreated(req.scope, booking as any, labayakBankAccounts() as any)
   res.status(201).json({ booking: bookingView(booking) })
 }

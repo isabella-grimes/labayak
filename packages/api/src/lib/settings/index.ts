@@ -27,6 +27,8 @@ export type IntegrationSettings = {
   hotels: { enabled: boolean; api_key: string | null; markup_b2b: number | null; markup_b2c: number | null }
   flights: { enabled: boolean }
   payments: Record<SiteMode, string[]>
+  // Emails go out only when the server has SMTP details in .env.
+  email: { enabled: boolean; from_name: string | null; admin_email: string | null }
 }
 
 export const DEFAULT_SETTINGS: IntegrationSettings = {
@@ -36,6 +38,7 @@ export const DEFAULT_SETTINGS: IntegrationSettings = {
     b2b: ["pp_wallet_wallet"],
     b2c: ["pp_wallet_wallet", "pp_stripe_stripe", "pp_tabby_tabby", "pp_tamara_tamara", "pp_bank_transfer_bank_transfer"],
   },
+  email: { enabled: true, from_name: "Labayak", admin_email: null },
 }
 
 const KEY = "integrations"
@@ -68,8 +71,15 @@ function normalise(raw: any): IntegrationSettings {
       b2b: methods(raw?.payments?.b2b, d.payments.b2b),
       b2c: methods(raw?.payments?.b2c, d.payments.b2c),
     },
+    email: {
+      enabled: raw?.email?.enabled ?? d.email.enabled,
+      from_name: text(raw?.email?.from_name, 80) ?? d.email.from_name,
+      admin_email: typeof raw?.email?.admin_email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw.email.admin_email.trim()) ? raw.email.admin_email.trim() : null,
+    },
   }
 }
+
+const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null)
 
 /** Reads the settings (cached briefly). Call at the start of a request or job. */
 export async function loadSettings(container: Container, force = false): Promise<IntegrationSettings> {
@@ -137,5 +147,11 @@ export function adminView() {
     flights: s.flights,
     payments: s.payments,
     payment_methods: PAYMENT_METHODS.map((m) => ({ ...m, configured: gatewayStatus()[m.id] })),
+    email: {
+      ...s.email,
+      smtp_configured: Boolean(process.env.SMTP_HOST && process.env.EMAIL_FROM),
+      from_address: process.env.EMAIL_FROM || null,
+      smtp_host: process.env.SMTP_HOST || null,
+    },
   }
 }

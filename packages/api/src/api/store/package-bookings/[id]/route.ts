@@ -1,4 +1,5 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { notify } from "../../../../lib/notify"
 import { MedusaError } from "@medusajs/framework/utils"
 import { bookingView, pkgService } from "../../../../lib/packages"
 import { labayakBankAccounts } from "../../../../lib/bank"
@@ -54,6 +55,7 @@ export async function POST(req: AuthenticatedMedusaRequest<StoreBookingPaymentTy
     const updated = await svc.updatePackageBookings({ id: b.id, status: "cancelled" } as any)
     const [p] = await svc.listUmrahPackages({ id: b.package_id })
     if (p) await svc.updateUmrahPackages({ id: p.id, seats_sold: Math.max(0, p.seats_sold - b.travellers) })
+    notify.bookingCancelled(req.scope, updated as any)
     return res.json({ booking: view(updated) })
   }
 
@@ -84,6 +86,7 @@ export async function POST(req: AuthenticatedMedusaRequest<StoreBookingPaymentTy
       throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "The card payment has not gone through")
     }
     const updated = await svc.updatePackageBookings({ id: b.id, payment_status: "submitted", paid_at: new Date(), admin_note: null } as any)
+    notify.paymentSubmitted(req.scope, updated as any)
     return res.json({ booking: view(updated) })
   }
 
@@ -97,5 +100,6 @@ export async function POST(req: AuthenticatedMedusaRequest<StoreBookingPaymentTy
     paid_at: new Date(),
     admin_note: null,
   } as any)
+  notify.paymentSubmitted(req.scope, updated as any)
   res.json({ booking: view(updated) })
 }

@@ -16,7 +16,10 @@ const ProviderDocument = model
     licence_number: model.text().nullable(),
     // Expiry date printed on the document, as stated by the provider.
     expires_on: model.dateTime().nullable(),
+    // Older documents: a public link. New documents: a private file (file_key)
+    // only the admin and the provider can download, signed in.
     file_url: model.text().nullable(),
+    file_key: model.text().nullable(),
     file_name: model.text().nullable(),
     note: model.text().nullable(),
     status: model.enum(["submitted", "accepted", "rejected"]).default("submitted"),

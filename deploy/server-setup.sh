@@ -108,6 +108,19 @@ LABAYAK_BANK_IBAN=
 LABAYAK_BANK_ACCOUNT_NUMBER=
 KEYS_EOF
 fi
+# Email (added later): give older keys files the lines too.
+if ! grep -q '^SMTP_HOST=' "$KEYS"; then
+  cat >> "$KEYS" <<'KEYS_EOF'
+# Email (SMTP), e.g. from your email provider, Zoho, Google Workspace or Amazon SES.
+# Empty = emails are only written to the server log.
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASS=
+# The address emails come from, e.g. no-reply@labayak.com
+EMAIL_FROM=
+KEYS_EOF
+fi
 set -a; . "$SECRETS"; . "$KEYS"; set +a
 ADMIN_EMAIL="admin@$DOMAIN"
 
@@ -136,9 +149,20 @@ setenv "$API/.env" AUTH_CORS "$STORE_URL,https://www.$DOMAIN,$AGENTS_URL,$API_UR
 setenv "$API/.env" MERCUR_BACKEND_URL "$API_URL"
 setenv "$API/.env" MERCUR_VENDOR_URL "$API_URL/seller"
 setenv "$API/.env" FILE_BACKEND_URL "$API_URL/static"
+# Uploads live outside the build folder, which every build empties.
+# Provider documents go to the private folder, which is never served publicly.
+DATA=/var/lib/labayak
+mkdir -p "$DATA/static" "$DATA/private"
+chmod 700 "$DATA/private"
+setenv "$API/.env" FILE_UPLOAD_DIR "$DATA/static"
+setenv "$API/.env" FILE_PRIVATE_DIR "$DATA/private"
 setenv "$API/.env" STOREFRONT_REVALIDATE_URL "http://127.0.0.1:3000"
 setenv "$API/.env" STOREFRONT_REVALIDATE_SECRET "$REVALIDATE_SECRET"
-for k in LITEAPI_KEY STRIPE_API_KEY STRIPE_WEBHOOK_SECRET TABBY_SECRET_KEY TABBY_MERCHANT_CODE TAMARA_API_TOKEN TAMARA_API_URL LABAYAK_BANK_NAME LABAYAK_BANK_ACCOUNT_NAME LABAYAK_BANK_IBAN LABAYAK_BANK_ACCOUNT_NUMBER; do
+# Addresses used in email links.
+setenv "$API/.env" LABAYAK_STORE_URL "$STORE_URL"
+setenv "$API/.env" LABAYAK_AGENTS_URL "$AGENTS_URL"
+setenv "$API/.env" LABAYAK_ADMIN_URL "$API_URL/dashboard"
+for k in LITEAPI_KEY STRIPE_API_KEY STRIPE_WEBHOOK_SECRET TABBY_SECRET_KEY TABBY_MERCHANT_CODE TAMARA_API_TOKEN TAMARA_API_URL LABAYAK_BANK_NAME LABAYAK_BANK_ACCOUNT_NAME LABAYAK_BANK_IBAN LABAYAK_BANK_ACCOUNT_NUMBER SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS SMTP_SECURE EMAIL_FROM; do
   [ -n "${!k:-}" ] && setenv "$API/.env" "$k" "${!k}"
 done
 
@@ -148,7 +172,14 @@ systemctl stop labayak-store labayak-agents 2>/dev/null || true   # free memory 
 (cd "$REPO/apps/admin" && bun run build)
 (cd "$REPO/apps/vendor" && bun run build)
 systemctl stop labayak-api 2>/dev/null || true
+# Earlier installs kept uploads inside the build folder: save them first.
+if [ -d "$API/.medusa/server/static" ] && [ ! -L "$API/.medusa/server/static" ]; then
+  cp -an "$API/.medusa/server/static/." "$DATA/static/" 2>/dev/null || true
+fi
 (cd "$API" && bun run build)
+# The backend serves /static from its working folder: point it at the kept uploads.
+rm -rf "$API/.medusa/server/static"
+ln -s "$DATA/static" "$API/.medusa/server/static"
 
 say "Preparing the database"
 cd "$API"
@@ -174,6 +205,8 @@ B2C_KEY="$(printf '%s\n' "$CH_LOG" | grep 'B2C channel' | grep -o 'pk_[a-f0-9]*'
 B2B_KEY="$(printf '%s\n' "$CH_LOG" | grep 'B2B channel' | grep -o 'pk_[a-f0-9]*' | tail -1)"
 [ -n "$B2C_KEY" ] && [ -n "$B2B_KEY" ] || { printf '%s\n' "$CH_LOG" | tail -20; die "Could not read the site keys (see above)."; }
 med bunx medusa exec ./src/scripts/enable-payment-providers.ts >/dev/null 2>&1 || true
+# Provider documents uploaded before they became private: move them out of /static.
+med bunx medusa exec ./src/scripts/make-documents-private.ts 2>&1 | grep -E "made private|no longer exists" || true
 cp "$API/.env" "$API/.medusa/server/.env"
 
 say "Starting the backend"

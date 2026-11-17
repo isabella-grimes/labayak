@@ -53,7 +53,8 @@ export const VendorSubmitDocument = z.object({
   title: z.string().trim().min(2).max(160),
   licence_number: z.string().trim().max(120).nullish(),
   expires_on: z.coerce.date().nullish(),
-  file_url: z.string().trim().url().max(1000).nullish(),
+  // From POST /vendor/provider/documents/upload.
+  file_key: z.string().trim().max(400).nullish(),
   file_name: z.string().trim().max(255).nullish(),
   note: z.string().trim().max(1000).nullish(),
 })

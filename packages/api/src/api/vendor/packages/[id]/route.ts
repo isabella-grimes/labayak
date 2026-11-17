@@ -1,4 +1,5 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { notify } from "../../../../lib/notify"
 import { MedusaError } from "@medusajs/framework/utils"
 import { fullPackage, pkgService } from "../../../../lib/packages"
 import type { ProviderReviewPackageType } from "../../../validators/packages"
@@ -43,5 +44,8 @@ export async function POST(req: AuthenticatedMedusaRequest<ProviderReviewPackage
       break
   }
   const updated = await svc.updateUmrahPackages(update as any)
+  if (action === "accept" || action === "reject" || (action === "publish" && p.status !== "unpublished")) {
+    notify.packageReviewed(req.scope, updated, action)
+  }
   res.json({ package: fullPackage(updated) })
 }
