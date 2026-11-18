@@ -70,7 +70,7 @@ Setup: create an account at liteapi.travel and set `LITEAPI_KEY` in `packages/ap
 5. **Department panel → Orders** shows the items (without Labayak's costs), the travellers and, for customer bookings, the contact details. The department starts the order, adds a note (ticket or voucher numbers) and marks it completed; the purchase or booking is completed when every department is done.
 6. **Agency → Dashboard** shows the wallet, customer sales, profit earned, a monthly sales report, its purchases with their progress, and printable invoices and sale statements ("Download PDF" uses the browser's Save as PDF). These are records, not ZATCA e-invoices.
 
-Flight and hotel prices inside a package are reference prices from the search at the time of building; tickets and rooms are booked by the departments after payment. Tabby and Tamara are not yet available for package bookings. Flight search can be switched on or off in **Admin → Integrations**.
+Flight and hotel prices inside a package are reference prices from the search at the time of building; tickets and rooms are booked by the departments after payment. Tabby and Tamara are not yet available for package bookings. Flight search can be switched on or off in **Admin → Plugins → Travel, payments & email**.
 
 ## Four interfaces, one backend
 
@@ -90,7 +90,7 @@ The two sites are the same storefront code (`apps/storefront`) run in two modes 
 
 ## Admin and department panels
 
-**Admin sidebar** (one entry per job): Departments (with service approvals and documents), Agents (read-only: wallets, purchases, customer sales, top-ups), Sales & Orders (assign to departments, customer bookings, agent purchases, hotel bookings), Packages, Services (department items and service types), Quotation Requests, Messages, Integrations. Mercur's shop pages (products, orders, stores, customers, customer groups, payouts, commissions) are hidden in `apps/admin/src/_navigation.ts`.
+**Admin sidebar** (one entry per job): Departments (with service approvals and documents), Agents (read-only: wallets, purchases, customer sales, top-ups), Sales & Orders (assign to departments, customer bookings, agent purchases, hotel bookings), Packages, Services (department items and service types), Quotation Requests, Messages, Plugins. Mercur's shop pages (products, orders, stores, customers, customer groups, payouts, commissions) are hidden in `apps/admin/src/_navigation.ts`.
 
 **Department sidebar**: Orders (work the admin assigned), Messages (reply to agents), Notifications, Agents (create, suspend, delete, approve top-ups), My Services (add and remove items).
 
@@ -109,14 +109,35 @@ Both sites share the same public pages, all fed live from the backend the admin 
 
 - **Approval time limit.** In **Admin → Departments → Service approvals and documents**, approve each service type with an optional "valid until" date. After that day the provider's services of that type leave the marketplace and they can't add new ones until they send updated documents or licences (provider panel → My Services → Documents and licences) and the admin approves again with a new date.
 - **Freeze.** Freeze one service type, all of a provider's services, or a single listing (**Admin → Services → Department items**). Frozen services leave both sites at once; the provider sees the reason and can't undo it.
-- **Integrations.** **Admin → Integrations** switches hotel search on or off, stores the LiteAPI key (masked), sets the hotel markup per site, and chooses which payment methods each site offers. Gateway secret keys (Stripe, Tabby, Tamara) stay in the server's key file; the page shows which are ready.
+- **Integrations.** **Admin → Plugins → Travel, payments & email** switches hotel search on or off, stores the LiteAPI key (masked), sets the hotel markup per site, and chooses which payment methods each site offers. Gateway secret keys (Stripe, Tabby, Tamara) stay in the server's key file; the page shows which are ready.
 
 ## Emails, notifications, teams and documents
 
-- **Emails** go to customers (every booking step), agencies (package answers, paid bookings), providers and the admin (payments to confirm), in English and Arabic. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `EMAIL_FROM` in the server keys file; switch emails on or off, set the sender name and the admin inbox, and send a test email in **Admin → Integrations**. Without SMTP details emails are only written to the server log. The code is in `packages/api/src/lib/notify`.
+- **Emails** go to customers (every booking step), agencies (package answers, paid bookings), providers and the admin (payments to confirm), in English and Arabic. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `EMAIL_FROM` in the server keys file; switch emails on or off, set the sender name and the admin inbox, and send a test email in **Admin → Plugins → Travel, payments & email**. Without SMTP details emails are only written to the server log. The code is in `packages/api/src/lib/notify`.
 - **Provider notifications**: providers see every message in **Notifications** in their panel (also emailed). A daily job reminds them 14 and 3 days before a service type approval runs out.
 - **Teams**: providers invite staff in **Settings → Users** (built into Mercur); the invitation link is emailed.
 - **Private documents**: provider licences and documents are stored privately (`FILE_PRIVATE_DIR`) and open only for the admin and the provider that sent them, signed in. On the server, uploads live in `/var/lib/labayak` so updates no longer erase them; `make-documents-private.ts` moves documents uploaded before this change.
+
+## Plugins (Admin → Plugins)
+
+Built-in add-ons the admin switches on and fills in from the panel. Secret keys are stored encrypted (AES-256-GCM with `PLUGIN_SECRETS_KEY` from the server's `.env`), shown only masked, and can be replaced but never read back; the LiteAPI key is stored the same way. Each plugin has a **Test** button and an **Activity** log.
+
+| Plugin | What it does |
+|---|---|
+| **Moyasar payments** | Customers pay for packages with mada, cards, Apple Pay or STC Pay in Moyasar's form (3-D Secure included). The server fetches each payment from Moyasar and accepts it only if it is paid, in SAR, for the exact amount and booking. When on, it replaces Stripe for package card payments. Apple Pay needs your domain verified with Moyasar. |
+| **WhatsApp (Meta Cloud API)** | Booking, payment, progress, purchase, sale and wallet updates to customers and agents. Needs one approved Utility template whose body is `{{1}}` (default name `labayak_update`), in Arabic or English. |
+| **SMS (Unifonic)** | The same updates by SMS, with a registered sender name. |
+| **Google Analytics 4**, **Meta Pixel**, **Live chat (Tawk.to)** | Added to the customer site, the agents site or both. Loaded after the page is idle (`lazyOnload`), so they don't count against the Lighthouse budget. Storefronts pick up changes within a minute. |
+| **Accounting (Odoo) with ZATCA** | Creates and posts a customer invoice in Odoo for every confirmed customer booking and every paid agent purchase (reference `LBK-<id>`, never twice). With Odoo's Saudi e-invoicing (l10n_sa_edi) on, Odoo signs and reports them to ZATCA; Labayak itself is not a ZATCA-certified invoicing solution. Failed sends can be retried from Activity. |
+
+**Server plugins** (official Medusa modules, switched on in the server's `.env`, shown under Admin → Plugins → Server plugins):
+- **Redis** events, background workflows, locks (the wallet's per-agency lock), cache and sign-in sessions: on whenever `REDIS_URL` is set, so jobs and sessions survive restarts and work across processes (`MEDUSA_REDIS_MODULES=false` keeps the in-memory defaults).
+- **S3 file storage** (`S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `S3_FILE_URL`, `S3_ENDPOINT`): the bucket must honour private objects (ACLs), since provider documents are private files. Move existing uploads first.
+- **PostHog** (`POSTHOG_EVENTS_KEY`): server-side business events through Medusa's Analytics module.
+
+**Mercur blocks.** `messaging` is installed (see Messages). The rest of the registry doesn't fit yet: product import/export, wishlist, Algolia and Meilisearch work on shop products; `requests` reviews product and category requests; `vendor-chat` needs a paid TalkJS account; `vendor-notifications` targets an older panel (departments already have Notifications).
+
+For local testing, `MOYASAR_API_URL`, `WHATSAPP_API_URL` and `UNIFONIC_API_URL` point the plugins at a test server.
 
 ## Messages (Mercur "messaging" block)
 

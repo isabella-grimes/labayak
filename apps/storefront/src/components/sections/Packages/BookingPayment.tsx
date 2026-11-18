@@ -7,6 +7,7 @@ import { CardElement, Elements, useElements, useStripe } from "@stripe/react-str
 import { useI18n } from "@/i18n/I18nProvider"
 import { Button } from "@/components/atoms/Button/Button"
 import { bookingAction, type PackageBooking } from "@/lib/data/packages"
+import { MoyasarForm } from "./MoyasarForm"
 
 type Bank = { bank_name: string; account_name: string; iban: string; account_number: string }
 const stripeKey = process.env.NEXT_PUBLIC_STRIPE_KEY
@@ -90,14 +91,24 @@ function BankForm({ booking, amount, banks }: { booking: PackageBooking; amount:
   )
 }
 
-/** Payment step of a package booking: card (Stripe) or bank transfer. */
-export function BookingPayment({ booking, banks, cardAvailable }: { booking: PackageBooking; banks: Bank[]; cardAvailable: boolean }) {
+/** Payment step of a package booking: card (Moyasar when switched on in Admin → Plugins, else Stripe) or bank transfer. */
+export function BookingPayment({
+  booking,
+  banks,
+  cardAvailable,
+  moyasar,
+}: {
+  booking: PackageBooking
+  banks: Bank[]
+  cardAvailable: boolean
+  moyasar: { publishable_key: string; methods: string[] } | null
+}) {
   const { t, formatMoney } = useI18n()
   const router = useRouter()
   const [pending, start] = useTransition()
-  const canCard = cardAvailable && Boolean(stripeKey)
+  const canCard = cardAvailable && (Boolean(moyasar) || Boolean(stripeKey))
   const [method, setMethod] = useState<"card" | "bank_transfer">(booking.payment_method === "card" && canCard ? "card" : "bank_transfer")
-  const stripePromise = useMemo(() => (canCard ? loadStripe(stripeKey as string) : null), [canCard])
+  const stripePromise = useMemo(() => (canCard && !moyasar && stripeKey ? loadStripe(stripeKey) : null), [canCard, moyasar])
   const amount = formatMoney(booking.total, booking.currency_code)
 
   return (
@@ -105,7 +116,9 @@ export function BookingPayment({ booking, banks, cardAvailable }: { booking: Pac
       {booking.payment_status === "rejected" && booking.admin_note ? (
         <p className="label-md rounded-sm bg-negative-secondary p-3 text-negative">{t("pk.booking.rejected")}: {booking.admin_note}</p>
       ) : null}
-      {method === "card" && stripePromise ? (
+      {method === "card" && moyasar ? (
+        <MoyasarForm booking={booking} amount={amount} config={moyasar} />
+      ) : method === "card" && stripePromise ? (
         <Elements stripe={stripePromise}><CardForm booking={booking} amount={amount} /></Elements>
       ) : (
         <BankForm booking={booking} amount={amount} banks={banks} />

@@ -20,10 +20,10 @@ export async function POST(req: AuthenticatedMedusaRequest<VendorReviewTopupType
   const input = { id: topup.id, reviewed_by: req.auth_context.actor_id, admin_note: req.validatedBody.note ?? null }
   if (req.validatedBody.action === "approve") {
     const { result } = await approveTopupWorkflow(req.scope).run({ input })
-    notify.topupReviewed(req.scope, { email: row.email, amount: Number(topup.amount), approved: true, note: input.admin_note })
+    notify.topupReviewed(req.scope, { email: row.email, phone: row.phone, amount: Number(topup.amount), approved: true, note: input.admin_note })
     return res.json(result)
   }
   const { result } = await rejectTopupWorkflow(req.scope).run({ input })
-  notify.topupReviewed(req.scope, { email: row.email, amount: Number(topup.amount), approved: false, note: input.admin_note })
+  notify.topupReviewed(req.scope, { email: row.email, phone: row.phone, amount: Number(topup.amount), approved: false, note: input.admin_note })
   res.json({ request: result })
 }

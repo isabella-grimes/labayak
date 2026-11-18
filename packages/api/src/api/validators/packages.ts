@@ -98,6 +98,8 @@ export type StoreCreateBookingType = z.infer<typeof StoreCreateBooking>
 export const StoreBookingPayment = z.discriminatedUnion("action", [
   z.object({ action: z.literal("card_intent") }),
   z.object({ action: z.literal("card_confirm") }),
+  // Moyasar: the browser hands over the payment id; the server checks it with Moyasar.
+  z.object({ action: z.literal("moyasar_confirm"), payment_id: text(80).min(8) }),
   z.object({ action: z.literal("bank_transfer"), bank_name: text(120).min(2), reference: text(120).min(3) }),
   z.object({ action: z.literal("cancel") }),
 ])

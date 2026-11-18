@@ -409,6 +409,7 @@ const en = {
     },
     booking: {
       title: "Your booking", ref: "Booking", travellers: "Travellers", total: "Total", payTitle: "Payment", payCard: "Pay {amount} by card", processing: "Processing…",
+      moyasarHelp: "Pay {amount} with mada, Visa, Mastercard, Apple Pay or STC Pay. Your bank may ask you to confirm.", checkingPayment: "Checking your payment…", cardFailed: "The payment didn't go through. Please try again or use another card.", cardUnavailable: "Card payment isn't available right now. Please try again or pay by bank transfer.",
       cardHelp: "Your card is charged now. Labayak then confirms the booking.", bankHelp: "Transfer {amount} to this account, then enter the transfer details.",
       bankName: "Your bank", reference: "Transfer reference", sendRef: "I've sent the transfer", cancel: "Cancel booking", confirmCancel: "Cancel this booking?",
       switchToBank: "Pay by bank transfer instead", switchToCard: "Pay by card instead",

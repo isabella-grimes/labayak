@@ -1,3 +1,6 @@
+import { textUpdate } from "../plugins/messaging"
+import { queueAccounting } from "../plugins/accounting"
+import { trackEvent } from "../plugins/server"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { PROVIDER_NOTIFICATION_MODULE, ProviderNotificationModuleService } from "../../modules/provider-notification"
 import { UMRAH_PACKAGE_MODULE } from "../../modules/umrah-package"
@@ -40,6 +43,17 @@ async function seller(container: Container, id: string | null | undefined) {
     .resolve(ContainerRegistrationKeys.QUERY)
     .graph({ entity: "seller", fields: ["id", "name", "email"], filters: { id } })
   return (data[0] as { id: string; name: string; email: string | null } | undefined) ?? null
+}
+
+async function customerPhone(container: Container, id: string | null | undefined) {
+  if (!id) return null
+  const c = await container.resolve(Modules.CUSTOMER).retrieveCustomer(id, { select: ["phone"] }).catch(() => null)
+  return (c?.phone as string | undefined) ?? null
+}
+
+/** WhatsApp / SMS next to an email, when those plugins are on. Never throws. */
+function text(container: Container, m: Parameters<typeof textUpdate>[1]) {
+  textUpdate(container, m).catch((e) => container.resolve("logger").warn(`[notify] text update failed: ${(e as Error).message}`))
 }
 
 async function customerEmail(container: Container, id: string | null | undefined) {
@@ -120,6 +134,7 @@ type Booking = {
   admin_note?: string | null
   agency_customer_id?: string | null
   lead_seller_id?: string | null
+  phone?: string | null
 }
 
 export const notify = {
@@ -162,6 +177,8 @@ export const notify = {
   /** A customer booked a package. */
   bookingCreated(container: Container, b: Booking, bankAccounts: { bank_name?: string; account_name?: string; iban?: string; account_number?: string }[]) {
     quietly(container, "booking created", async () => {
+      trackEvent(container, "booking_created", b.email, { booking_id: b.id, package_id: b.package_id, travellers: b.travellers, total: Number(b.total), payment_method: b.payment_method })
+      text(container, { audience: "customers", phone: b.phone, event: "booking_created", ref: b.id, en: `we received your booking ${ref(b.id)} for ${b.travellers} traveller(s), total ${sar(b.total)}. ${b.payment_method === "bank_transfer" ? "Please send the bank transfer and add its reference on your booking page." : "Please complete the payment on your booking page."}`, ar: `استلمنا حجزك ${ref(b.id)} لعدد ${b.travellers} مسافر، الإجمالي ${sar(b.total)}. ${b.payment_method === "bank_transfer" ? "يرجى إرسال الحوالة البنكية وإضافة رقمها في صفحة الحجز." : "يرجى إكمال الدفع في صفحة الحجز."}` })
       const p = await pkgOf(container, b.package_id)
       const link = { url: `${urls().store}/packages/bookings/${b.id}` }
       const bank =
@@ -226,6 +243,12 @@ export const notify = {
   /** The admin confirmed a customer's payment: profit to the agency, work to the departments. */
   paymentConfirmed(container: Container, b: Booking & { agency_profit?: number | string | null }) {
     quietly(container, "payment confirmed", async () => {
+      trackEvent(container, "payment_confirmed", b.email, { booking_id: b.id, agency_id: b.agency_customer_id, total: Number(b.total), agency_profit: Number(b.agency_profit ?? 0) })
+      queueAccounting(container, "booking", b.id)
+      text(container, { audience: "customers", phone: b.phone, event: "payment_confirmed", ref: b.id, en: `your payment of ${sar(b.total)} for booking ${ref(b.id)} is confirmed. Our teams are preparing your visa, travel and stay.`, ar: `تم تأكيد دفعتك ${sar(b.total)} للحجز ${ref(b.id)}. تعمل فرقنا الآن على تجهيز تأشيرتك وسفرك وإقامتك.` })
+      if (b.agency_customer_id && Number(b.agency_profit ?? 0) > 0) {
+        text(container, { audience: "agents", phone: await customerPhone(container, b.agency_customer_id), event: "sale_made", ref: b.id, en: `you made a sale: ${b.travellers} traveller(s) on booking ${ref(b.id)}. ${sar(b.agency_profit as number)} profit was added to your wallet.`, ar: `تمت عملية بيع: ${b.travellers} مسافر في الحجز ${ref(b.id)}. أُضيف ربح ${sar(b.agency_profit as number)} إلى محفظتك.` })
+      }
       const p = await pkgOf(container, b.package_id)
       const mine = { url: `${urls().store}/packages/bookings/${b.id}` }
       await send(container, {
@@ -273,6 +296,7 @@ export const notify = {
   /** The admin could not find the payment. */
   paymentRejected(container: Container, b: Booking) {
     quietly(container, "payment rejected", async () => {
+      text(container, { audience: "customers", phone: b.phone, event: "payment_rejected", ref: b.id, en: `we couldn't confirm the payment for booking ${ref(b.id)}. Please check your booking page.`, ar: `تعذر تأكيد الدفع للحجز ${ref(b.id)}. يرجى مراجعة صفحة الحجز.` })
       const p = await pkgOf(container, b.package_id)
       const link = { url: `${urls().store}/packages/bookings/${b.id}` }
       const note = b.admin_note ? [`Note from Labayak: ${b.admin_note}`] : []
@@ -315,6 +339,7 @@ export const notify = {
   /** The provider completed the booking. */
   bookingCompleted(container: Container, b: Booking) {
     quietly(container, "booking completed", async () => {
+      text(container, { audience: "customers", phone: b.phone, event: "booking_completed", ref: b.id, en: `your booking ${ref(b.id)} is ready. Everything for your Umrah has been arranged.`, ar: `حجزك ${ref(b.id)} جاهز. تم ترتيب كل ما يخص عمرتك.` })
       const p = await pkgOf(container, b.package_id)
       await send(container, {
         to: b.email,
@@ -329,6 +354,7 @@ export const notify = {
   /** A booking was cancelled (by the customer before paying, or by the admin). */
   bookingCancelled(container: Container, b: Booking) {
     quietly(container, "booking cancelled", async () => {
+      text(container, { audience: "customers", phone: b.phone, event: "booking_cancelled", ref: b.id, en: `booking ${ref(b.id)} was cancelled.`, ar: `تم إلغاء الحجز ${ref(b.id)}.` })
       const p = await pkgOf(container, b.package_id)
       const lines = [`Your booking for “${title(p)}” was cancelled.`, ...(b.admin_note ? [`Note from Labayak: ${b.admin_note}`] : [])]
       const linesAr = [`أُلغي حجزك لباقة «${titleAr(p)}».`, ...(b.admin_note ? [`ملاحظة لبيك: ${b.admin_note}`] : [])]
@@ -409,6 +435,9 @@ export const notify = {
   /** An agency's direct purchase is paid (wallet at once, or transfer confirmed). */
   purchasePaid(container: Container, p: Purchase) {
     quietly(container, "purchase paid", async () => {
+      trackEvent(container, "purchase_paid", p.agency_customer_id, { purchase_id: p.id, travellers: p.travellers, total: Number(p.cost_total), payment_method: p.payment_method })
+      queueAccounting(container, "purchase", p.id)
+      text(container, { audience: "agents", phone: await customerPhone(container, p.agency_customer_id), event: "purchase_paid", ref: p.id, en: `your purchase ${ref(p.id)} (${p.travellers} traveller(s), ${sar(p.cost_total)}) is paid. Our departments will start on it.`, ar: `تم دفع مشترياتك ${ref(p.id)} (${p.travellers} مسافر، ${sar(p.cost_total)}). ستبدأ أقسامنا العمل عليها.` })
       const link = { url: `${urls().agents}/agent/dashboard` }
       await send(container, {
         to: await customerEmail(container, p.agency_customer_id),
@@ -444,6 +473,7 @@ export const notify = {
 
   purchaseRejected(container: Container, p: Purchase) {
     quietly(container, "purchase rejected", async () => {
+      text(container, { audience: "agents", phone: await customerPhone(container, p.agency_customer_id), event: "purchase_rejected", ref: p.id, en: `we couldn't confirm the transfer for purchase ${ref(p.id)}. Please check your dashboard.`, ar: `تعذر تأكيد الحوالة للشراء ${ref(p.id)}. يرجى مراجعة لوحتك.` })
       const link = { url: `${urls().agents}/agent/dashboard` }
       await send(container, {
         to: await customerEmail(container, p.agency_customer_id),
@@ -502,6 +532,7 @@ export const notify = {
       if (sourceType === "booking") {
         const b = await svc.retrievePackageBooking(sourceId)
         if (status === "completed") return notify.bookingCompleted(container, b)
+        text(container, { audience: "customers", phone: b.phone, event: "booking_in_progress", ref: b.id, en: `our teams have started preparing your booking ${ref(b.id)}.`, ar: `بدأت فرقنا تجهيز حجزك ${ref(b.id)}.` })
         const link = { url: `${urls().store}/packages/bookings/${b.id}` }
         return void (await send(container, {
           to: b.email,
@@ -514,6 +545,7 @@ export const notify = {
       const p = await svc.retrievePackagePurchase(sourceId)
       const link = { url: `${urls().agents}/agent/dashboard` }
       const done = status === "completed"
+      text(container, { audience: "agents", phone: await customerPhone(container, p.agency_customer_id), event: done ? "purchase_completed" : "purchase_in_progress", ref: p.id, en: done ? `all departments have completed your purchase ${ref(p.id)}.` : `our departments have started on your purchase ${ref(p.id)}.`, ar: done ? `أكملت جميع الأقسام مشترياتك ${ref(p.id)}.` : `بدأت أقسامنا العمل على مشترياتك ${ref(p.id)}.` })
       await send(container, {
         to: await customerEmail(container, p.agency_customer_id),
         subject: `${done ? "Purchase completed" : "Work started"}: ${p.package_title ?? "package"} (${ref(p.id)})`,
@@ -568,8 +600,10 @@ export const notify = {
   },
 
   /** The department approved or rejected an agent's top-up. */
-  topupReviewed(container: Container, t: { email: string; amount: number; approved: boolean; note: string | null }) {
+  topupReviewed(container: Container, t: { email: string; phone?: string | null; amount: number; approved: boolean; note: string | null }) {
     quietly(container, "top-up reviewed", () => {
+      if (t.approved) trackEvent(container, "topup_approved", t.email, { amount: t.amount })
+      text(container, { audience: "agents", phone: t.phone, event: t.approved ? "topup_approved" : "topup_rejected", en: t.approved ? `${sar(t.amount)} was added to your wallet.` : `your wallet top-up of ${sar(t.amount)} was not approved. Please check your wallet page.`, ar: t.approved ? `أُضيف ${sar(t.amount)} إلى محفظتك.` : `لم يُقبل شحن محفظتك بمبلغ ${sar(t.amount)}. يرجى مراجعة صفحة المحفظة.` })
       const url = `${urls().agents}/user/wallet`
       const note = t.note ? [sentence(t.note)] : []
       return send(container, {

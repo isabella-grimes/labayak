@@ -10,6 +10,7 @@ import {
   validateAndTransformQuery,
 } from "@medusajs/framework/http"
 import { StoreCreateTopup } from "./validators/wallet"
+import { AdminSavePlugin, AdminSyncAccounting, AdminTestPlugin } from "./validators/plugins"
 import {
   StoreBookHotel,
   StoreCreateHotelQuote,
@@ -129,6 +130,10 @@ export default defineMiddlewares({
     // The site (publishable key) decides whether a new account is an agency.
     { matcher: "/store/customers", method: ["POST"], middlewares: [tagNewCustomer] },
     { matcher: "/store/customers/me", method: ["POST"], middlewares: [protectAccountType] },
+    // Plugins (Admin → Plugins). The odoo sync route is matched before the generic :id one.
+    { matcher: "/admin/plugins/odoo/sync", method: ["POST"], middlewares: [validateAndTransformBody(AdminSyncAccounting)] },
+    { matcher: "/admin/plugins/:id/test", method: ["POST"], middlewares: [validateAndTransformBody(AdminTestPlugin)] },
+    { matcher: "/admin/plugins/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminSavePlugin)] },
     // Agents belong to the department that created them; the admin only monitors.
     { matcher: "/vendor/agents", method: ["POST"], middlewares: [validateAndTransformBody(VendorCreateAgent)] },
     { matcher: "/vendor/agents/:id", method: ["POST"], middlewares: [validateAndTransformBody(VendorUpdateAgent)] },

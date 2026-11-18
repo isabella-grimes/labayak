@@ -6,6 +6,7 @@ import { getBooking, getPackage } from "@/lib/data/packages"
 import { labelFor } from "../labels"
 import { money } from "@/components/sections/Marketplace/shared"
 import { BookingPayment } from "@/components/sections/Packages/BookingPayment"
+import { getPublicPlugins } from "@/lib/data/plugins"
 
 type Params = Promise<{ id: string }>
 
@@ -24,7 +25,7 @@ async function Content({ params }: { params: Params }) {
   const [{ t, lang }, data] = await Promise.all([getT(), getBooking(id)])
   if (!data) notFound()
   const b = data.booking
-  const pkg = await getPackage(b.package_id)
+  const [pkg, plugins] = await Promise.all([getPackage(b.package_id), getPublicPlugins()])
   const needsPayment = b.status === "pending" && (b.payment_status === "unpaid" || b.payment_status === "rejected")
   return (
     <>
@@ -46,7 +47,7 @@ async function Content({ params }: { params: Params }) {
       {needsPayment ? (
         <section className="mt-4 rounded-sm border bg-component p-5">
           <h2 className="heading-md mb-3 text-primary">{t("pk.booking.payTitle")}</h2>
-          <BookingPayment booking={b} banks={data.bank_accounts.length ? data.bank_accounts : []} cardAvailable={Boolean(pkg?.payment.card)} />
+          <BookingPayment booking={b} banks={data.bank_accounts.length ? data.bank_accounts : []} cardAvailable={Boolean(pkg?.payment.card)} moyasar={plugins.moyasar} />
         </section>
       ) : b.payment_status === "submitted" ? (
         <p className="label-md mt-4 rounded-sm bg-positive-secondary p-4 text-positive" role="status">{t("pk.booking.paid")}</p>

@@ -411,6 +411,7 @@ const ar: Dictionary = {
     },
     booking: {
       title: "حجزك", ref: "الحجز", travellers: "المسافرون", total: "الإجمالي", payTitle: "الدفع", payCard: "ادفع {amount} بالبطاقة", processing: "جارٍ المعالجة…",
+      moyasarHelp: "ادفع {amount} عبر مدى أو فيزا أو ماستركارد أو Apple Pay أو STC Pay. قد يطلب منك بنكك التأكيد.", checkingPayment: "جارٍ التحقق من الدفع…", cardFailed: "لم تتم عملية الدفع. حاول مرة أخرى أو استخدم بطاقة أخرى.", cardUnavailable: "الدفع بالبطاقة غير متاح الآن. حاول مرة أخرى أو ادفع بالتحويل البنكي.",
       cardHelp: "يُخصم المبلغ من بطاقتك الآن، ثم تؤكد لبيك الحجز.", bankHelp: "حوّل مبلغ {amount} إلى هذا الحساب ثم أدخل بيانات التحويل.",
       bankName: "البنك المحوِّل", reference: "رقم مرجع التحويل", sendRef: "قمت بالتحويل", cancel: "إلغاء الحجز", confirmCancel: "إلغاء هذا الحجز؟",
       switchToBank: "الدفع بالتحويل البنكي بدلاً من ذلك", switchToCard: "الدفع بالبطاقة بدلاً من ذلك",

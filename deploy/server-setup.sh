@@ -86,6 +86,11 @@ if [ ! -f "$SECRETS" ]; then
     echo "SEED_SELLER_PASSWORD=$(openssl rand -hex 8)"
   } > "$SECRETS"
 fi
+# Encrypts plugin keys saved in Admin → Plugins. Added once, never changed
+# (changing it would make saved plugin keys unreadable).
+if ! grep -q '^PLUGIN_SECRETS_KEY=' "$SECRETS"; then
+  echo "PLUGIN_SECRETS_KEY=$(openssl rand -base64 32)" >> "$SECRETS"
+fi
 if [ ! -f "$KEYS" ]; then
   umask 077
   cat > "$KEYS" <<'KEYS_EOF'
@@ -142,6 +147,7 @@ setenv "$API/.env" DATABASE_URL "postgres://postgres:${POSTGRES_PASSWORD}@127.0.
 setenv "$API/.env" REDIS_URL "redis://127.0.0.1:6379"
 setenv "$API/.env" JWT_SECRET "$JWT_SECRET"
 setenv "$API/.env" COOKIE_SECRET "$COOKIE_SECRET"
+setenv "$API/.env" PLUGIN_SECRETS_KEY "$PLUGIN_SECRETS_KEY"
 setenv "$API/.env" STORE_CORS "$STORE_URL,https://www.$DOMAIN,$AGENTS_URL"
 setenv "$API/.env" ADMIN_CORS "$API_URL"
 setenv "$API/.env" VENDOR_CORS "$API_URL"

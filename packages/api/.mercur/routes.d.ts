@@ -231,7 +231,16 @@ export type Routes = {
         payouts: typeof import("@mercurjs/core/api/admin/payouts/route") & {
             $id: typeof import("@mercurjs/core/api/admin/payouts/[id]/route");
         };
-        plugins: typeof import("@medusajs/medusa/api/admin/plugins/route");
+        plugins: typeof import("../src/api/admin/plugins/route") & {
+            $id: typeof import("../src/api/admin/plugins/[id]/route") & {
+                logs: typeof import("../src/api/admin/plugins/[id]/logs/route");
+                test: typeof import("../src/api/admin/plugins/[id]/test/route");
+            };
+            odoo: {
+                sync: typeof import("../src/api/admin/plugins/odoo/sync/route");
+            };
+            server: typeof import("../src/api/admin/plugins/server/route");
+        };
         priceLists: typeof import("@medusajs/medusa/api/admin/price-lists/route") & {
             $id: typeof import("@medusajs/medusa/api/admin/price-lists/[id]/route") & {
                 prices: typeof import("@medusajs/medusa/api/admin/price-lists/[id]/prices/route") & {
@@ -750,6 +759,7 @@ export type Routes = {
                 bookings: typeof import("../src/api/store/packages/[id]/bookings/route");
             };
         };
+        plugins: typeof import("../src/api/store/plugins/route");
         quoteRequests: typeof import("../src/api/store/quote-requests/route");
         serviceTypes: typeof import("../src/api/store/service-types/route");
         services: typeof import("../src/api/store/services/route");

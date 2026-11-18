@@ -279,7 +279,7 @@ export async function listMyBookings() {
   return r.ok ? r.data.bookings : null;
 }
 
-export async function bookingAction(id: string, body: { action: 'card_intent' } | { action: 'card_confirm' } | { action: 'cancel' } | { action: 'bank_transfer'; bank_name: string; reference: string }) {
+export async function bookingAction(id: string, body: { action: 'card_intent' } | { action: 'card_confirm' } | { action: 'moyasar_confirm'; payment_id: string } | { action: 'cancel' } | { action: 'bank_transfer'; bank_name: string; reference: string }) {
   const r = await api<{ booking?: PackageBooking; client_secret?: string }>(`/store/package-bookings/${id}`, { method: 'POST', body, auth: true });
   if (r.ok && body.action !== 'card_intent') revalidatePath('/[locale]/packages/bookings/[id]', 'page');
   return r;
