@@ -28,6 +28,11 @@ const UmrahPackage = model
     return_date: model.dateTime().nullable(),
     nights_makkah: model.number().default(0),
     nights_madinah: model.number().default(0),
+    // Umrah or Hajj. Hajj packages carry their season and details (class,
+    // Mina camp, shifting) in hajj_details; hajj_year is set when published.
+    trip_type: model.enum(["umrah", "hajj"]).default("umrah"),
+    hajj_year: model.number().nullable(),
+    hajj_details: model.json().nullable(),
     // Fixed selling price per person, set by the agency.
     price_per_person: model.bigNumber().nullable(),
     // Fixed when published: per-person costs plus fixed costs shared over the
@@ -48,6 +53,6 @@ const UmrahPackage = model
     reviewed_at: model.dateTime().nullable(),
     published_at: model.dateTime().nullable(),
   })
-  .indexes([{ on: ["agency_customer_id"] }, { on: ["lead_seller_id"] }, { on: ["status"] }, { on: ["origin_country"] }])
+  .indexes([{ on: ["agency_customer_id"] }, { on: ["lead_seller_id"] }, { on: ["status"] }, { on: ["origin_country"] }, { on: ["trip_type"] }])
 
 export default UmrahPackage

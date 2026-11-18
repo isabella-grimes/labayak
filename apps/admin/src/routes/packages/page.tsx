@@ -14,6 +14,9 @@ export const config: RouteConfig = {
 type Pkg = {
   id: string
   title: string | null
+  trip_type?: "umrah" | "hajj"
+  hajj_year?: number | null
+  hajj_details?: { class?: string | null; mina_camp?: string | null; shifting?: boolean | null } | null
   agency_name: string | null
   lead_provider_name: string | null
   origin_country: string | null
@@ -45,7 +48,17 @@ function Row({ p }: { p: Pkg }) {
     <Table.Row className="align-top">
       <Table.Cell>
         <div className="flex flex-col py-2">
-          <Text size="small" weight="plus">{p.title}</Text>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge size="2xsmall" color={p.trip_type === "hajj" ? "orange" : "blue"}>
+              {p.trip_type === "hajj" ? `Hajj${p.hajj_year ? ` ${p.hajj_year}` : ""}` : "Umrah"}
+            </Badge>
+            <Text size="small" weight="plus">{p.title}</Text>
+          </div>
+          {p.trip_type === "hajj" && p.hajj_details ? (
+            <Text size="xsmall" className="text-ui-fg-subtle">
+              {[p.hajj_details.class, p.hajj_details.mina_camp, p.hajj_details.shifting ? "shifting" : "non-shifting"].filter(Boolean).join(" · ")}
+            </Text>
+          ) : null}
           <Text size="xsmall" className="text-ui-fg-subtle">Agency {p.agency_name ?? "—"}{p.cost_per_seat != null ? ` · cost per seat ${formatSar(p.cost_per_seat)}` : ""}</Text>
           <Text size="xsmall" className="text-ui-fg-muted">
             From {[p.origin_city, (p.origin_country ?? "").toUpperCase()].filter(Boolean).join(", ")} · {day(p.departure_date)} → {day(p.return_date)} · {p.items.length} items
@@ -87,21 +100,23 @@ function Row({ p }: { p: Pkg }) {
 
 export default function AdminPackagesPage() {
   const [tab, setTab] = useState("published")
+  const [trip, setTrip] = useState<"" | "umrah" | "hajj">("")
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin-packages", tab],
     queryFn: () => adminApi<{ packages: Pkg[] }>(`/admin/packages${tab === "all" ? "" : `?status=${tab}`}`),
   })
-  const rows = data?.packages ?? []
+  const all = data?.packages ?? []
+  const rows = trip ? all.filter((p) => (p.trip_type ?? "umrah") === trip) : all
   return (
     <Container className="divide-y p-0">
       <div className="px-6 py-4">
         <Heading>Packages</Heading>
         <Text size="small" className="text-ui-fg-subtle">
-          Agents build packages from the departments' services and publish them to the customer site at their own price. As super
+          Agents build Umrah and Hajj packages from the departments' services and publish them to the customer site at their own price. As super
           admin you can feature, take down or close any package.
         </Text>
       </div>
-      <div className="px-6 py-3">
+      <div className="flex flex-wrap items-center px-6 py-3">
         <Tabs value={tab} onValueChange={setTab}>
           <Tabs.List>
             <Tabs.Trigger value="published">Live</Tabs.Trigger>
@@ -110,6 +125,17 @@ export default function AdminPackagesPage() {
             <Tabs.Trigger value="all">All</Tabs.Trigger>
           </Tabs.List>
         </Tabs>
+        <select
+          aria-label="Trip type"
+          className="ms-3 h-8 rounded-md border border-ui-border-base bg-ui-bg-field px-2 text-sm text-ui-fg-base"
+          value={trip}
+          onChange={(e) => setTrip(e.target.value as "" | "umrah" | "hajj")}
+          data-testid="trip-filter"
+        >
+          <option value="">Umrah and Hajj</option>
+          <option value="umrah">Umrah only</option>
+          <option value="hajj">Hajj only</option>
+        </select>
       </div>
       {isLoading ? (
         <Text className="px-6 py-4 text-ui-fg-subtle">Loading…</Text>

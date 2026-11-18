@@ -15,6 +15,7 @@ export const DEPARTMENT_TYPES = [
   { id: "transport", en: "Transportation", ar: "النقل" },
   { id: "catering", en: "Catering", ar: "الإعاشة" },
   { id: "ziyarat", en: "Ziyarat and guides", ar: "الزيارات والمرشدون" },
+  { id: "hajj", en: "Hajj and Mashair (Mina, Arafat, Muzdalifah)", ar: "الحج والمشاعر (منى وعرفات ومزدلفة)" },
   { id: "other", en: "Other services", ar: "خدمات أخرى" },
 ] as const
 export type DepartmentType = (typeof DEPARTMENT_TYPES)[number]["id"]

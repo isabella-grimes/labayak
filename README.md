@@ -118,6 +118,15 @@ Both sites share the same public pages, all fed live from the backend the admin 
 - **Teams**: providers invite staff in **Settings → Users** (built into Mercur); the invitation link is emailed.
 - **Private documents**: provider licences and documents are stored privately (`FILE_PRIVATE_DIR`) and open only for the admin and the provider that sent them, signed in. On the server, uploads live in `/var/lib/labayak` so updates no longer erase them; `make-documents-private.ts` moves documents uploaded before this change.
 
+## Hajj
+
+Packages are **Umrah** or **Hajj** (`trip_type`). Agents choose the trip in the package builder; a Hajj package also has a class (economy, standard, premium, VIP), its Mina camp and whether it is shifting (nights in Aziziyah around the Hajj days).
+
+- **Season check.** Publishing a Hajj package checks its dates against the expected Hajj days (8–12 Dhul Hijjah) on the Umm al-Qura calendar: the group must arrive by the 8th and stay until at least the 12th. The expected dates are in `packages/api/src/lib/hajj` (Day of Arafah 15 May 2027 for Hajj 1448, then 2028–2030); add each new season there. They are confirmed by the moon sighting, and the site says so.
+- **Customer site.** Umrah and Hajj in the menu and footer, Umrah / Hajj tabs with counts on the packages page, a "Hajj 2027 · 1448 AH" badge on cards, a Hajj details box on the package page, a Hajj section on the home page, and an Umrah / Hajj choice on the quote form (`/request-quotation?trip=hajj`).
+- **Panels.** Admin → Packages filters by trip and shows Hajj details; quote requests and department orders show Umrah or Hajj; departments can have the type "Hajj and Mashair (Mina, Arafat, Muzdalifah)".
+- Selling Hajj is licensed separately from Umrah in Saudi Arabia and in most pilgrims' home countries: only list Hajj packages from agencies licensed for Hajj.
+
 ## Plugins (Admin → Plugins)
 
 Built-in add-ons the admin switches on and fills in from the panel. Secret keys are stored encrypted (AES-256-GCM with `PLUGIN_SECRETS_KEY` from the server's `.env`), shown only masked, and can be replaced but never read back; the LiteAPI key is stored the same way. Each plugin has a **Test** button and an **Activity** log.

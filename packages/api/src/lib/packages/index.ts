@@ -1,3 +1,4 @@
+import { hajjDays, hajjSeasonFor } from "../hajj"
 import type { MedusaRequest } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { assertApprovedAgency } from "../channels"
@@ -116,6 +117,14 @@ export const fullPackage = (p: any) => ({
   seats_left: Math.max(0, (p.seats_total ?? 0) - (p.seats_sold ?? 0)),
 })
 
+/** Expected Hajj days for a Hajj package's season (Umm al-Qura, subject to the moon sighting). */
+function hajjSeasonView(departure: Date | string | null) {
+  const season = hajjSeasonFor(departure)
+  if (!season) return null
+  const d = hajjDays(season)
+  return { year: season.year, hijri: season.hijri, start: d.start.toISOString(), arafah: d.arafah.toISOString(), end: d.end.toISOString() }
+}
+
 /** What customers see: no supplier costs, no internal notes. */
 export const publicPackage = (p: any) => ({
   id: p.id,
@@ -130,6 +139,10 @@ export const publicPackage = (p: any) => ({
   return_date: p.return_date,
   nights_makkah: p.nights_makkah,
   nights_madinah: p.nights_madinah,
+  trip_type: p.trip_type ?? "umrah",
+  hajj_year: p.hajj_year ?? null,
+  hajj_details: p.trip_type === "hajj" ? p.hajj_details ?? {} : null,
+  hajj_season: p.trip_type === "hajj" ? hajjSeasonView(p.departure_date) : null,
   price_per_person: num(p.price_per_person),
   currency_code: p.currency_code,
   seats_left: Math.max(0, (p.seats_total ?? 0) - (p.seats_sold ?? 0)),

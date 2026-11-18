@@ -360,7 +360,21 @@ const en = {
     },
   },
   pk: {
-    nav: { flights: "Flights", builder: "My package", myPackages: "My packages", bookings: "Bookings", packages: "Packages", myBookings: "My bookings" },
+    trip: {
+      label: "Trip", umrah: "Umrah", hajj: "Hajj", hajjYear: "Hajj {year} · {hijri} AH",
+      all: "All ({n})", umrahCount: "Umrah ({n})", hajjCount: "Hajj ({n})", umrahPackages: "Umrah packages", hajjPackages: "Hajj packages",
+    },
+    hajj: {
+      title: "Hajj details", days: "Hajj days (expected)", class: "Package class", minaCamp: "Mina camp",
+      classes: { economy: "Economy", standard: "Standard", premium: "Premium", vip: "VIP" },
+      minaPlaceholder: "e.g. Category B, air-conditioned tents", type: "Stay type", shifting: "Shifting (Aziziyah before and after the Hajj days)", nonShifting: "Non-shifting (Makkah hotel throughout)",
+      shiftingNights: "Shifting · {n} nights in Aziziyah", nightsAziziyah: "Nights in Aziziyah",
+      moonNote: "Expected dates on the Umm al-Qura calendar (Day of Arafah {arafah}), confirmed by the moon sighting.",
+      builderHelp: "A Hajj package must cover the Hajj days (8–12 Dhul Hijjah). We check the dates against the expected Hajj days when you publish.",
+      homeTitle: "Hajj with Labayak", homeText: "Compare Hajj packages from approved agencies, with the package class, Mina camp and stay type shown upfront. Places are limited each season.",
+      seeAll: "See Hajj packages ({n})", quote: "Request a Hajj quote",
+    },
+    nav: { flights: "Flights", builder: "My package", myPackages: "My packages", bookings: "Bookings", packages: "Packages", myBookings: "My bookings", umrah: "Umrah", hajj: "Hajj" },
     add: { button: "Add to package", adding: "Adding…", added: "Added — {count} items in your package", already: "Already in your package", view: "View package", signIn: "Sign in as an approved agency to build packages." },
     flights: {
       title: "Flight search",
@@ -396,7 +410,7 @@ const en = {
       startDocs: "Start documents", handOver: "Hand over to provider", handedOver: "With the provider", done: "Completed",
     },
     list: {
-      title: "Umrah packages", intro: "Compare packages from approved agencies for where you live, and book online.",
+      title: "Umrah and Hajj packages", titleUmrah: "Umrah packages", titleHajj: "Hajj packages", intro: "Compare packages from approved agencies for where you live, and book online.", introHajj: "Hajj packages from approved agencies for the coming season. Places are limited: book or ask for a quote early.",
       country: "I live in", anyCountry: "Any country", city: "City", sort: "Sort by", sortFeatured: "Featured", sortPrice: "Lowest price", sortDate: "Soonest departure", search: "Search",
       count: "{count} packages", none: "No packages for this search yet. Try another city, or request a quotation and we'll arrange one.", from: "From {place}", nights: "{m} nights Makkah · {d} nights Madinah",
       perPerson: "per person", seatsLeft: "{n} seats left", featured: "Featured", view: "View package", by: "by {agency}", featuredTitle: "Featured Umrah packages", viewAll: "View all packages",

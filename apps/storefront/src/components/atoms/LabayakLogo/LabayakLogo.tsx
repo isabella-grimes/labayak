@@ -1,4 +1,3 @@
-import { IS_AGENTS_SITE } from "@/lib/site"
 import { LogoMark } from "./LogoMark"
 
 /**
@@ -12,11 +11,6 @@ export function LabayakLogo({ className }: { className?: string }) {
       <LogoMark />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/labayak-wordmark.png" alt="" width={94} height={30} className="h-[30px] w-auto" decoding="async" data-testid="logo-wordmark" />
-      {IS_AGENTS_SITE ? (
-        <span className="ms-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-secondary" dir="ltr">
-          Agents
-        </span>
-      ) : null}
     </span>
   )
 }

@@ -1826,6 +1826,57 @@
           "enumItems": [],
           "mappedType": "integer"
         },
+        "trip_type": {
+          "name": "trip_type",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'umrah'",
+          "comment": null,
+          "enumItems": [
+            "umrah",
+            "hajj"
+          ],
+          "mappedType": "enum"
+        },
+        "hajj_year": {
+          "name": "hajj_year",
+          "type": "integer",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "hajj_details": {
+          "name": "hajj_details",
+          "type": "jsonb",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "json"
+        },
         "price_per_person": {
           "name": "price_per_person",
           "type": "numeric",
@@ -2154,6 +2205,15 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_umrah_package_origin_country\" ON \"umrah_package\" (\"origin_country\") WHERE deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_umrah_package_trip_type",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_umrah_package_trip_type\" ON \"umrah_package\" (\"trip_type\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "umrah_package_pkey",

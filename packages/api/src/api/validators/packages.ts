@@ -26,6 +26,15 @@ export const AgentUpdatePackage = z
     return_date: z.coerce.date().nullable(),
     nights_makkah: z.coerce.number().int().min(0).max(60),
     nights_madinah: z.coerce.number().int().min(0).max(60),
+    trip_type: z.enum(["umrah", "hajj"]),
+    hajj_details: z
+      .object({
+        class: z.enum(["economy", "standard", "premium", "vip"]).nullish(),
+        mina_camp: text(200).nullish(),
+        shifting: z.boolean().nullish(),
+        nights_aziziyah: z.coerce.number().int().min(0).max(30).nullish(),
+      })
+      .nullable(),
     price_per_person: z.coerce.number().positive().max(10_000_000),
     seats_total: z.coerce.number().int().min(1).max(5000),
     remove_item_id: z.string(),

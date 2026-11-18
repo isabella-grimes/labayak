@@ -1,3 +1,4 @@
+import { hajjDatesProblem } from "../../../../../lib/hajj"
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 import { costPerSeat, fullPackage, pkgService, requireAgency, type PackageItem } from "../../../../../lib/packages"
@@ -44,6 +45,8 @@ export async function POST(req: MedusaRequest<AgentUpdatePackageType>, res: Medu
   }
 
   const update: Record<string, unknown> = { id: pkg.id, ...fields }
+  // An Umrah package carries no Hajj details.
+  if (fields.trip_type === "umrah") Object.assign(update, { hajj_details: null, hajj_year: null })
   let items = ((pkg.items as unknown) as PackageItem[]) ?? []
   if (remove_item_id) {
     items = items.filter((i) => i.id !== remove_item_id)
@@ -72,6 +75,11 @@ export async function POST(req: MedusaRequest<AgentUpdatePackageType>, res: Medu
     }
     if (new Date(next.departure_date) < new Date()) {
       throw new MedusaError(MedusaError.Types.INVALID_DATA, "The departure date is in the past")
+    }
+    if (next.trip_type === "hajj") {
+      const problem = hajjDatesProblem(next.departure_date, next.return_date)
+      if (problem) throw new MedusaError(MedusaError.Types.INVALID_DATA, problem)
+      update.hajj_year = new Date(next.departure_date).getUTCFullYear()
     }
     const seatCost = costPerSeat(items, next.seats_total)
     if (Number(next.price_per_person) < seatCost) {
