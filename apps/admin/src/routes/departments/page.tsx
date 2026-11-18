@@ -1,9 +1,10 @@
-import { useState } from "react"
+import { lazy, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Badge, Button, Container, Heading, Input, Label, Table, Text, toast } from "@medusajs/ui"
 import { BuildingStorefront } from "@medusajs/icons"
 import type { RouteConfig } from "@mercurjs/dashboard-sdk"
 import { adminApi } from "../../lib/api"
+import { PageTabs } from "../../components/page-tabs"
 
 export const config: RouteConfig = {
   label: "Departments",
@@ -12,7 +13,7 @@ export const config: RouteConfig = {
 }
 
 type DeptType = { id: string; en: string; ar: string }
-type Department = { id: string; name: string; email: string; status: string; type: string | null; services: number; open_orders: number }
+type Department = { id: string; name: string; email: string; status: string; type: string | null; services: number; open_orders: number; completed_orders: number; agents: number }
 
 const select = "h-8 rounded-md border border-ui-border-base bg-ui-bg-field px-2 text-sm text-ui-fg-base"
 
@@ -58,6 +59,14 @@ function CreateDepartment({ types, onDone }: { types: DeptType[]; onDone: () => 
 function Row({ d, types }: { d: Department; types: DeptType[] }) {
   const qc = useQueryClient()
   const [name, setName] = useState(d.name)
+  const remove = useMutation({
+    mutationFn: () => adminApi(`/admin/departments/${d.id}`, { method: "DELETE" }),
+    onSuccess: () => {
+      toast.success(`${d.name} deleted`)
+      qc.invalidateQueries({ queryKey: ["departments"] })
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
   const save = useMutation({
     mutationFn: (body: Record<string, unknown>) => adminApi(`/admin/departments/${d.id}`, { method: "POST", body }),
     onSuccess: () => {
@@ -84,9 +93,25 @@ function Row({ d, types }: { d: Department; types: DeptType[] }) {
         </select>
       </Table.Cell>
       <Table.Cell>{d.services}</Table.Cell>
+      <Table.Cell>{d.agents}</Table.Cell>
       <Table.Cell>{d.open_orders ? <Badge size="2xsmall" color="orange">{d.open_orders}</Badge> : "0"}</Table.Cell>
+      <Table.Cell>{d.completed_orders}</Table.Cell>
       <Table.Cell>
         <Badge size="2xsmall" color={d.status === "open" ? "green" : "grey"}>{d.status === "open" ? "Active" : d.status.replace(/_/g, " ")}</Badge>
+      </Table.Cell>
+      <Table.Cell>
+        <Button
+          size="small"
+          variant="transparent"
+          className="text-ui-fg-error"
+          isLoading={remove.isPending}
+          data-testid="delete-department"
+          onClick={() => {
+            if (window.confirm(`Delete ${d.name}? Its staff logins are removed and its services leave the marketplace. This can't be undone.`)) remove.mutate()
+          }}
+        >
+          Delete
+        </Button>
       </Table.Cell>
     </Table.Row>
   )
@@ -94,10 +119,11 @@ function Row({ d, types }: { d: Department; types: DeptType[] }) {
 
 /**
  * Labayak's departments (Hotel, Flight Ticketing, Visa, Transportation…).
- * Each has its own dashboard where it lists services and receives the orders
- * the admin assigns after payment.
+ * Each has its own dashboard where it lists items, manages its agents and
+ * receives the orders the admin assigns after payment. In Mercur a department
+ * is a seller ("store"); this page replaces Mercur's Stores page.
  */
-export default function DepartmentsPage() {
+function DepartmentList() {
   const [creating, setCreating] = useState(false)
   const { data, isLoading, error } = useQuery({
     queryKey: ["departments"],
@@ -109,8 +135,9 @@ export default function DepartmentsPage() {
         <div>
           <Heading>Departments</Heading>
           <Text size="small" className="text-ui-fg-subtle">
-            Your departments list the services agencies build packages from, and complete the orders you assign after payment. Set each
-            department's type so flights and hotels are suggested to the right one.
+            Departments list the items agents build packages from, create and look after their own agents, and complete the orders you
+            assign after payment. Set each department's type so flights and hotels are suggested to the right one. A department can be
+            deleted once it has no agents and no open orders.
           </Text>
         </div>
         {!creating ? <Button size="small" onClick={() => setCreating(true)}>Create department</Button> : null}
@@ -126,9 +153,12 @@ export default function DepartmentsPage() {
             <Table.Row>
               <Table.HeaderCell>Department</Table.HeaderCell>
               <Table.HeaderCell>Type</Table.HeaderCell>
-              <Table.HeaderCell>Services</Table.HeaderCell>
+              <Table.HeaderCell>Items</Table.HeaderCell>
+              <Table.HeaderCell>Agents</Table.HeaderCell>
               <Table.HeaderCell>Open orders</Table.HeaderCell>
+              <Table.HeaderCell>Completed</Table.HeaderCell>
               <Table.HeaderCell>Status</Table.HeaderCell>
+              <Table.HeaderCell />
             </Table.Row>
           </Table.Header>
           <Table.Body>
@@ -137,5 +167,16 @@ export default function DepartmentsPage() {
         </Table>
       )}
     </Container>
+  )
+}
+
+export default function DepartmentsPage() {
+  return (
+    <PageTabs
+      tabs={[
+        { id: "departments", label: "Departments", Section: DepartmentList },
+        { id: "approvals", label: "Service approvals and documents", Section: lazy(() => import("../../sections/service-approvals")) },
+      ]}
+    />
   )
 }

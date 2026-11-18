@@ -518,7 +518,7 @@ function ListingsSection({ types, accountOpen }: { types: ProviderType[]; accoun
                         variant="transparent"
                         className="text-ui-fg-error"
                         onClick={() => {
-                          if (window.confirm(`Remove "${l.title}"? Agencies will no longer see it.`)) remove.mutate(l.id)
+                          if (window.confirm(`Remove "${l.title}"? Agents will no longer see it.`)) remove.mutate(l.id)
                         }}
                       >
                         Remove

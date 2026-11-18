@@ -1,3 +1,6 @@
+import { Modules } from "@medusajs/framework/utils"
+import { DEPARTMENT_KEY } from "../../../../lib/agents"
+import { notify } from "../../../../lib/notify"
 import type {
   AuthenticatedMedusaRequest,
   MedusaResponse,
@@ -15,7 +18,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
   res.json({ topups })
 }
 
-/** "I sent a bank transfer" — waits for an admin to confirm it. */
+/** "I sent a bank transfer" — waits for the agent's department to confirm it. */
 export async function POST(
   req: AuthenticatedMedusaRequest<StoreCreateTopupType>,
   res: MedusaResponse
@@ -47,5 +50,14 @@ export async function POST(
     status: "pending",
   })
 
+  // The department that owns this agent checks the transfer.
+  const customer = await req.scope.resolve(Modules.CUSTOMER).retrieveCustomer(req.auth_context.actor_id, { select: ["company_name", "email", "metadata"] })
+  notify.topupSent(req.scope, {
+    departmentId: ((customer.metadata as any)?.[DEPARTMENT_KEY] as string | undefined) ?? null,
+    agency: customer.company_name || customer.email,
+    amount: body.amount,
+    reference: body.transfer_reference,
+    bank: body.bank_name,
+  })
   res.status(201).json({ topup })
 }

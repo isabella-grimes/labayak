@@ -8,7 +8,7 @@ import { adminApi, formatSar } from "../../lib/api"
 export const config: RouteConfig = {
   label: "Quotation Requests",
   icon: ChatBubbleLeftRight,
-  rank: 3,
+  rank: 5,
 }
 
 type QuoteRequest = {

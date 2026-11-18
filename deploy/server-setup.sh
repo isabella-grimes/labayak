@@ -279,15 +279,23 @@ systemctl restart labayak-store labayak-agents
 say "Setting up HTTPS"
 cat > /etc/caddy/Caddyfile <<CADDY
 $DOMAIN {
+	encode zstd gzip
 	reverse_proxy 127.0.0.1:3000
 }
 www.$DOMAIN {
 	redir https://$DOMAIN{uri} permanent
 }
 agents.$DOMAIN {
+	encode zstd gzip
 	reverse_proxy 127.0.0.1:3001
 }
 api.$DOMAIN {
+	# Compress responses: the panels' main script goes from ~3.5 MB to under 1 MB.
+	encode zstd gzip
+	# Panel files have a content hash in their name, so browsers can keep them
+	# until the next deploy changes the name: repeat visits load from cache.
+	@panel_assets path /dashboard/assets/* /seller/assets/*
+	header @panel_assets Cache-Control "public, max-age=31536000, immutable"
 	reverse_proxy 127.0.0.1:9000
 }
 CADDY

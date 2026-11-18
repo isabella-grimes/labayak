@@ -3,7 +3,7 @@ import { MedusaError } from "@medusajs/framework/utils"
 import { getRequestMode } from "../channels"
 
 /** Metadata keys only Labayak (the server or an admin) may set. */
-const PROTECTED_KEYS = ["account_type", "agency_status", "agency_note", "agency_reviewed_at"]
+const PROTECTED_KEYS = ["account_type", "agency_status", "agency_note", "agency_reviewed_at", "agency_department_id", "agency_created_by"]
 
 function scrub(meta: unknown) {
   if (!meta || typeof meta !== "object") {

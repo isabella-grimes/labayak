@@ -509,11 +509,7 @@ export type Routes = {
                 subscribe: typeof import("@medusajs/medusa/api/admin/workflows-executions/[workflow_id]/subscribe/route");
             };
         };
-        agencies: typeof import("../src/api/admin/agencies/route") & {
-            $id: typeof import("../src/api/admin/agencies/[id]/route") & {
-                password: typeof import("../src/api/admin/agencies/[id]/password/route");
-            };
-        };
+        agents: typeof import("../src/api/admin/agents/route");
         assignments: typeof import("../src/api/admin/assignments/route");
         custom: typeof import("../src/api/admin/custom/route");
         departmentOrders: typeof import("../src/api/admin/department-orders/route");
@@ -571,12 +567,7 @@ export type Routes = {
             $id: typeof import("../src/api/admin/service-types/[id]/route");
         };
         wallet: {
-            topups: typeof import("../src/api/admin/wallet/topups/route") & {
-                $id: {
-                    approve: typeof import("../src/api/admin/wallet/topups/[id]/approve/route");
-                    reject: typeof import("../src/api/admin/wallet/topups/[id]/reject/route");
-                };
-            };
+            topups: typeof import("../src/api/admin/wallet/topups/route");
             wallets: typeof import("../src/api/admin/wallet/wallets/route") & {
                 $customerId: typeof import("../src/api/admin/wallet/wallets/[customer_id]/route");
             };
@@ -1053,6 +1044,12 @@ export type Routes = {
         };
         stores: typeof import("@mercurjs/core/api/vendor/stores/route");
         uploads: typeof import("@mercurjs/core/api/vendor/uploads/route");
+        agentTopups: typeof import("../src/api/vendor/agent-topups/route") & {
+            $id: typeof import("../src/api/vendor/agent-topups/[id]/route");
+        };
+        agents: typeof import("../src/api/vendor/agents/route") & {
+            $id: typeof import("../src/api/vendor/agents/[id]/route");
+        };
         departmentOrders: typeof import("../src/api/vendor/department-orders/route") & {
             $id: typeof import("../src/api/vendor/department-orders/[id]/route");
         };

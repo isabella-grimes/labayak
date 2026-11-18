@@ -9,11 +9,7 @@ import {
   validateAndTransformBody,
   validateAndTransformQuery,
 } from "@medusajs/framework/http"
-import {
-  AdminAdjustWallet,
-  AdminReviewTopup,
-  StoreCreateTopup,
-} from "./validators/wallet"
+import { StoreCreateTopup } from "./validators/wallet"
 import {
   StoreBookHotel,
   StoreCreateHotelQuote,
@@ -21,7 +17,7 @@ import {
   StoreHotelSearch,
 } from "./validators/hotels"
 import { AdminReviewOrderTransfer, StoreSubmitOrderTransfer } from "./validators/order-transfer"
-import { AdminCreateAgency, AdminReviewAgency, AdminSetAgencyPassword } from "./validators/agencies"
+import { VendorCreateAgent, VendorReviewTopup, VendorUpdateAgent } from "./validators/agencies"
 import { AdminUpdateIntegrations, AdminTestEmail } from "./validators/integrations"
 import {
   AdminReviewBooking,
@@ -133,11 +129,12 @@ export default defineMiddlewares({
     // The site (publishable key) decides whether a new account is an agency.
     { matcher: "/store/customers", method: ["POST"], middlewares: [tagNewCustomer] },
     { matcher: "/store/customers/me", method: ["POST"], middlewares: [protectAccountType] },
-    { matcher: "/admin/agencies/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminReviewAgency)] },
-    { matcher: "/admin/agencies", method: ["POST"], middlewares: [validateAndTransformBody(AdminCreateAgency)] },
+    // Agents belong to the department that created them; the admin only monitors.
+    { matcher: "/vendor/agents", method: ["POST"], middlewares: [validateAndTransformBody(VendorCreateAgent)] },
+    { matcher: "/vendor/agents/:id", method: ["POST"], middlewares: [validateAndTransformBody(VendorUpdateAgent)] },
+    { matcher: "/vendor/agent-topups/:id", method: ["POST"], middlewares: [validateAndTransformBody(VendorReviewTopup)] },
     { matcher: "/admin/integrations/test-email", method: ["POST"], middlewares: [validateAndTransformBody(AdminTestEmail)] },
     { matcher: "/vendor/notifications/read", method: ["POST"], middlewares: [validateAndTransformBody(VendorReadNotifications)] },
-    { matcher: "/admin/agencies/:id/password", method: ["POST"], middlewares: [validateAndTransformBody(AdminSetAgencyPassword)] },
     // Customer-site orders paid by bank transfer.
     {
       matcher: "/store/order-groups/:id/bank-transfer",
@@ -213,21 +210,6 @@ export default defineMiddlewares({
       matcher: "/store/wallet/topups",
       method: ["POST"],
       middlewares: [validateAndTransformBody(StoreCreateTopup)],
-    },
-    {
-      matcher: "/admin/wallet/topups/:id/approve",
-      method: ["POST"],
-      middlewares: [validateAndTransformBody(AdminReviewTopup)],
-    },
-    {
-      matcher: "/admin/wallet/topups/:id/reject",
-      method: ["POST"],
-      middlewares: [validateAndTransformBody(AdminReviewTopup)],
-    },
-    {
-      matcher: "/admin/wallet/wallets/:customer_id",
-      method: ["POST"],
-      middlewares: [validateAndTransformBody(AdminAdjustWallet)],
     },
   ],
 })

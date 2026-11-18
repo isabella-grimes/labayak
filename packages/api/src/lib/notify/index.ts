@@ -203,7 +203,7 @@ export const notify = {
     quietly(container, "payment submitted", async () => {
       const p = await pkgOf(container, b.package_id)
       const s = await loadSettings(container)
-      const link = { url: `${urls().admin}/package-bookings` }
+      const link = { url: `${urls().admin}/sales-orders?tab=bookings` }
       const how = b.payment_method === "card" ? "card" : "bank transfer"
       await send(container, {
         to: s.email.admin_email,
@@ -422,8 +422,8 @@ export const notify = {
         to: s.email.admin_email,
         subject: `Paid purchase to assign: ${p.package_title ?? ""} (${ref(p.id)})`,
         subject_ar: "شراء مدفوع بانتظار التوزيع",
-        en: { heading: "A paid purchase is waiting to be assigned", lines: [`${p.agency_name ?? "An agency"} paid ${sar(p.cost_total)} for ${p.travellers} travellers. Assign the work to the departments.`], button: { url: `${urls().admin}/assign-orders`, label: "Assign orders" } },
-        ar: { heading: "شراء مدفوع بانتظار التوزيع", lines: [`دفعت ${p.agency_name ?? "وكالة"} ${sar(p.cost_total)} لعدد ${p.travellers} مسافر. وزّع العمل على الأقسام.`], button: { url: `${urls().admin}/assign-orders`, label: "توزيع الطلبات" } },
+        en: { heading: "A paid purchase is waiting to be assigned", lines: [`${p.agency_name ?? "An agency"} paid ${sar(p.cost_total)} for ${p.travellers} travellers. Assign the work to the departments.`], button: { url: `${urls().admin}/sales-orders?tab=assign`, label: "Assign orders" } },
+        ar: { heading: "شراء مدفوع بانتظار التوزيع", lines: [`دفعت ${p.agency_name ?? "وكالة"} ${sar(p.cost_total)} لعدد ${p.travellers} مسافر. وزّع العمل على الأقسام.`], button: { url: `${urls().admin}/sales-orders?tab=assign`, label: "توزيع الطلبات" } },
       })
     })
   },
@@ -436,8 +436,8 @@ export const notify = {
         to: s.email.admin_email,
         subject: `Transfer to confirm: ${sar(p.cost_total)} (${ref(p.id)})`,
         subject_ar: "حوالة بانتظار التأكيد",
-        en: { heading: "An agency transfer is waiting to be confirmed", lines: [`${p.agency_name ?? "An agency"} sent ${sar(p.cost_total)} for “${p.package_title ?? "a package"}”. Check that the money arrived, then confirm it.`], button: { url: `${urls().admin}/package-purchases`, label: "Open package purchases" } },
-        ar: { heading: "حوالة وكالة بانتظار التأكيد", lines: [`أرسلت ${p.agency_name ?? "وكالة"} ${sar(p.cost_total)} لباقة «${p.package_title ?? ""}». تأكد من وصول المبلغ ثم أكّده.`], button: { url: `${urls().admin}/package-purchases`, label: "افتح مشتريات الباقات" } },
+        en: { heading: "An agency transfer is waiting to be confirmed", lines: [`${p.agency_name ?? "An agency"} sent ${sar(p.cost_total)} for “${p.package_title ?? "a package"}”. Check that the money arrived, then confirm it.`], button: { url: `${urls().admin}/sales-orders?tab=purchases`, label: "Open package purchases" } },
+        ar: { heading: "حوالة وكالة بانتظار التأكيد", lines: [`أرسلت ${p.agency_name ?? "وكالة"} ${sar(p.cost_total)} لباقة «${p.package_title ?? ""}». تأكد من وصول المبلغ ثم أكّده.`], button: { url: `${urls().admin}/sales-orders?tab=purchases`, label: "افتح مشتريات الباقات" } },
       })
     })
   },
@@ -549,6 +549,43 @@ export const notify = {
         subject_ar: "حساب وكالتك في لبيك جاهز",
         en: { heading: `Welcome, ${a.company_name}`, lines: [`Your agency account on the Labayak agents portal is ready. Sign in with this email address (${a.email}) and the password Labayak gave you.`], button: { url, label: "Sign in" } },
         ar: { heading: `مرحباً، ${a.company_name}`, lines: [`حساب وكالتك في بوابة وكلاء لبيك جاهز. سجّل الدخول بهذا البريد (${a.email}) وكلمة المرور التي زودتك بها لبيك.`], button: { url, label: "تسجيل الدخول" } },
+      })
+    })
+  },
+
+  /** An agent says it sent a bank transfer: its department checks it. */
+  topupSent(container: Container, t: { departmentId: string | null; agency: string; amount: number; reference: string; bank: string }) {
+    quietly(container, "top-up sent", () =>
+      notifyProvider(container, t.departmentId, {
+        kind: "topup",
+        title: `Wallet top-up to check: ${sar(t.amount)}`,
+        title_ar: `شحن محفظة للمراجعة: ${sar(t.amount)}`,
+        body: `${t.agency} says it sent ${sar(t.amount)} from ${t.bank} (reference ${t.reference}). Check the bank account, then approve or reject it in Agents.`,
+        body_ar: `تقول ${t.agency} إنها حوّلت ${sar(t.amount)} من ${t.bank} (رقم الحوالة ${t.reference}). تحقق من الحساب البنكي ثم اقبلها أو ارفضها في صفحة الوكلاء.`,
+        link: "/agents",
+      })
+    )
+  },
+
+  /** The department approved or rejected an agent's top-up. */
+  topupReviewed(container: Container, t: { email: string; amount: number; approved: boolean; note: string | null }) {
+    quietly(container, "top-up reviewed", () => {
+      const url = `${urls().agents}/user/wallet`
+      const note = t.note ? [sentence(t.note)] : []
+      return send(container, {
+        to: t.email,
+        subject: t.approved ? `Wallet topped up: ${sar(t.amount)}` : "Your wallet top-up was not approved",
+        subject_ar: t.approved ? `تم شحن المحفظة: ${sar(t.amount)}` : "لم يُقبل شحن محفظتك",
+        en: {
+          heading: t.approved ? "Your wallet was topped up" : "Top-up not approved",
+          lines: [t.approved ? `${sar(t.amount)} was added to your Labayak wallet.` : `We couldn't match your transfer of ${sar(t.amount)}. Check the details and send it again.`, ...note],
+          button: { url, label: "Open my wallet" },
+        },
+        ar: {
+          heading: t.approved ? "تم شحن محفظتك" : "لم يُقبل الشحن",
+          lines: [t.approved ? `أُضيف ${sar(t.amount)} إلى محفظتك في لبيك.` : `لم نتمكن من مطابقة حوالتك بمبلغ ${sar(t.amount)}. راجع البيانات وأرسلها مرة أخرى.`, ...note],
+          button: { url, label: "فتح المحفظة" },
+        },
       })
     })
   },
