@@ -2,6 +2,7 @@ import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/frame
 import { MedusaError, Modules } from "@medusajs/framework/utils"
 import { approveSellerWorkflow, createSellerAccountWorkflow } from "@mercurjs/core/workflows"
 import { MercurModules } from "@mercurjs/types"
+import { listAgents } from "../../../lib/agents"
 import { DEPARTMENT_TYPES, listDepartments } from "../../../lib/departments"
 import { pkgService } from "../../../lib/packages"
 import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../../modules/provider-catalog"
@@ -9,14 +10,16 @@ import type { AdminCreateDepartmentType } from "../../validators/departments"
 
 /**
  * GET /admin/departments — Labayak's departments (sellers in Mercur), with
- * their type, services and open work.
+ * their type, services, agents and work.
  */
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const catalog: ProviderCatalogModuleService = req.scope.resolve(PROVIDER_CATALOG_MODULE)
-  const [departments, listings, orders] = await Promise.all([
+  const [departments, listings, orders, done, agents] = await Promise.all([
     listDepartments(req.scope),
     catalog.listServiceListings({}, { select: ["id", "seller_id", "status", "is_active"], take: 10000 }),
     pkgService(req).listDepartmentOrders({ status: ["assigned", "in_progress"] }, { select: ["id", "seller_id", "status"], take: 10000 }),
+    pkgService(req).listDepartmentOrders({ status: "completed" }, { select: ["id", "seller_id"], take: 50000 }),
+    listAgents(req.scope),
   ])
   res.json({
     types: DEPARTMENT_TYPES,
@@ -24,6 +27,8 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
       ...d,
       services: listings.filter((l) => l.seller_id === d.id && l.status === "approved" && l.is_active).length,
       open_orders: orders.filter((o) => o.seller_id === d.id).length,
+      completed_orders: done.filter((o) => o.seller_id === d.id).length,
+      agents: agents.filter((a) => a.department_id === d.id).length,
     })),
   })
 }

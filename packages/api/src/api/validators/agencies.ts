@@ -1,12 +1,7 @@
 import { z } from "@medusajs/framework/zod"
 
-export const AdminReviewAgency = z.object({
-  status: z.enum(["approved", "rejected", "pending"]),
-  note: z.string().trim().max(500).nullish(),
-})
-export type AdminReviewAgencyType = z.infer<typeof AdminReviewAgency>
-
-export const AdminCreateAgency = z.object({
+/** A department creates an agent (agency login) that it then owns. */
+export const VendorCreateAgent = z.object({
   company_name: z.string().trim().min(2).max(200),
   first_name: z.string().trim().min(1).max(100),
   last_name: z.string().trim().max(100).nullish(),
@@ -14,9 +9,17 @@ export const AdminCreateAgency = z.object({
   phone: z.string().trim().max(40).nullish(),
   password: z.string().min(8).max(200),
 })
-export type AdminCreateAgencyType = z.infer<typeof AdminCreateAgency>
+export type VendorCreateAgentType = z.infer<typeof VendorCreateAgent>
 
-export const AdminSetAgencyPassword = z.object({
-  password: z.string().min(8).max(200),
+export const VendorUpdateAgent = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("suspend"), note: z.string().trim().max(500).nullish() }),
+  z.object({ action: z.literal("reactivate") }),
+  z.object({ action: z.literal("password"), password: z.string().min(8).max(200) }),
+])
+export type VendorUpdateAgentType = z.infer<typeof VendorUpdateAgent>
+
+export const VendorReviewTopup = z.object({
+  action: z.enum(["approve", "reject"]),
+  note: z.string().trim().max(500).optional(),
 })
-export type AdminSetAgencyPasswordType = z.infer<typeof AdminSetAgencyPassword>
+export type VendorReviewTopupType = z.infer<typeof VendorReviewTopup>

@@ -55,18 +55,18 @@ Agencies search live hotel availability in **Makkah and Madinah** (sorted by dis
 - Choosing a room re-checks price and availability with LiteAPI and holds it for 20 minutes.
 - Booking debits the wallet, then books with LiteAPI (paid from Labayak's LiteAPI account). If LiteAPI fails, the debit is reversed automatically.
 - Cancelling refunds the wallet in proportion to what the hotel refunds.
-- Admins see every booking, its cost and margin in **Admin → Hotel Bookings**.
+- Admins see every booking, its cost and margin in **Admin → Sales & Orders → Hotel bookings**.
 
 Setup: create an account at liteapi.travel and set `LITEAPI_KEY` in `packages/api/.env`. Sandbox keys (`sand_…`) make test bookings only; switch to a production key (`prod_…`) and fund your LiteAPI account to go live.
 
 ## Packages: how the four roles work together
 
 1. **Agency (agents site → My package)** adds flights, hotels and department services. Each item is priced per traveller (flights, per-person services) or fixed for the group (hotel rooms as searched, vehicles). Then it either:
-   - **Buys for my group:** enters the travellers and pays from its wallet (debited at once) or by bank transfer (confirmed in **Admin → Package Purchases**); or
+   - **Buys for my group:** enters the travellers and pays from its wallet (debited at once) or by bank transfer (confirmed in **Admin → Sales & Orders → Agent purchases**); or
    - **Sells on the customer site:** sets the country, city, seats and its own price per person. The cost per seat is fixed at publishing (`per-traveller cost + group cost ÷ seats`) and the price must cover it. A live package can't be edited; take it off the site first.
 2. **Customer (customer site → Packages)** books and pays Labayak (card or bank transfer). Customers never see the cost or the agency's profit.
-3. **Admin** confirms the payment (**Package Bookings**). The agency's profit, `(price − cost per seat) × travellers`, is added to its wallet once, with a ledger row; cancelling a confirmed booking takes it back.
-4. **Admin → Assign Orders** lists every paid purchase and booking with a suggested department per item (services go to the department that listed them, flights to the Flight department, hotels to the Hotel department). Assigning creates one order per department and emails it.
+3. **Admin** confirms the payment (**Sales & Orders → Customer bookings**). The agency's profit, `(price − cost per seat) × travellers`, is added to its wallet once, with a ledger row; cancelling a confirmed booking takes it back.
+4. **Admin → Sales & Orders → Assign to departments** lists every paid purchase and booking with a suggested department per item (services go to the department that listed them, flights to the Flight department, hotels to the Hotel department). Assigning creates one order per department and emails it.
 5. **Department panel → Orders** shows the items (without Labayak's costs), the travellers and, for customer bookings, the contact details. The department starts the order, adds a note (ticket or voucher numbers) and marks it completed; the purchase or booking is completed when every department is done.
 6. **Agency → Dashboard** shows the wallet, customer sales, profit earned, a monthly sales report, its purchases with their progress, and printable invoices and sale statements ("Download PDF" uses the browser's Save as PDF). These are records, not ZATCA e-invoices.
 
@@ -84,23 +84,31 @@ Flight and hotel prices inside a package are reference prices from the search at
 The two sites are the same storefront code (`apps/storefront`) run in two modes (`NEXT_PUBLIC_LABAYAK_MODE=b2b|b2c`). Each has its own sales channel and publishable key, so the backend always knows which site an order came from:
 
 - **Payment rules per site** are enforced at checkout (`packages/api/src/lib/channels`), not just hidden in the UI.
-- **Agencies** can't sign up. The agents site is closed to the public: every page needs a login, and only an admin creates agency logins (email and password) in **Admin → Agencies → Create agency login**. The admin can also set a new password or suspend an agency there. Active agencies are in the **Agencies** customer group for agency pricing.
+- **Agents** (agencies) can't sign up. The agents site is closed to the public: every page needs a login, and only a **department** creates agent logins (email and password) in its panel under **Agents**. Each agent belongs to the department that created it, which can also suspend it, set a new password, delete it (once its wallet is at zero and nothing is open) and approve its wallet top-ups. The admin only monitors agents (**Admin → Agents**). Active agents are in the **Agencies** customer group for agency pricing. Agents created before departments owned them are given to one with `bunx medusa exec ./src/scripts/assign-agents-to-department.ts "<department name, type or id>"` (run it without a name to list them).
 - **Hotel prices** use a trade markup on the agents site (`HOTEL_MARKUP_PERCENT`) and a retail markup on the customer site (`HOTEL_MARKUP_PERCENT_B2C`).
-- **Departments** can't sign up: only the admin creates them, with their login, in **Admin → Departments** (the panel shows no "Create an account" link). **Admins** see everything, with the site shown on orders and hotel bookings.
+- **Departments** can't sign up: only the admin creates and deletes them, with their login, in **Admin → Departments** (the panel shows no "Create an account" link). A department can be deleted once it has no agents and no open orders. In Mercur a department is a seller ("store"), so Mercur's own Stores page is hidden. **Admins** see everything, with the site shown on orders and hotel bookings.
+
+## Admin and department panels
+
+**Admin sidebar** (one entry per job): Departments (with service approvals and documents), Agents (read-only: wallets, purchases, customer sales, top-ups), Sales & Orders (assign to departments, customer bookings, agent purchases, hotel bookings), Packages, Services (department items and service types), Quotation Requests, Messages, Integrations. Mercur's shop pages (products, orders, stores, customers, customer groups, payouts, commissions) are hidden in `apps/admin/src/_navigation.ts`.
+
+**Department sidebar**: Orders (work the admin assigned), Messages (reply to agents), Notifications, Agents (create, suspend, delete, approve top-ups), My Services (add and remove items).
+
+**Load speed.** Mercur bundles its dashboard text in 29 languages into the first script (about 7 MB). `tools/vite-trim-dashboard-locales.ts` keeps English and Arabic at build time, so each panel's main script is about 3.5 MB, or under 1 MB compressed. The server's Caddy config compresses responses and lets browsers cache the panels' files until the next deploy.
 
 ## Marketplace, quotations and providers
 
 Both sites share the same public pages, all fed live from the backend the admin panel manages:
 
 - **Home**: service categories, live counts (providers, services, agencies) and recently approved services. No hard-coded numbers.
-- **Marketplace** (`/marketplace`): approved services with fees, filtered by category and search. Categories come from **Admin → Service Types**; listings from **Admin → Service Listings** and the provider panel's **My Services**.
+- **Marketplace** (`/marketplace`): approved services with fees, filtered by category and search. Categories come from **Admin → Services → Service types**; listings from **Admin → Services → Department items** and the provider panel's **My Services**.
 - **Request quotation** (`/request-quotation`): open to guests and signed-in buyers. Requests land in **Admin → Quotation Requests**, tagged with the site they came from; the admin replies with a price, which signed-in buyers see on the same page.
 - The customer site has no "become a provider" page any more (`/become-vendor` redirects home); departments are created by the admin.
 
 ## Provider controls and integrations (admin)
 
-- **Approval time limit.** In **Admin → Service Providers**, approve each service type with an optional "valid until" date. After that day the provider's services of that type leave the marketplace and they can't add new ones until they send updated documents or licences (provider panel → My Services → Documents and licences) and the admin approves again with a new date.
-- **Freeze.** Freeze one service type, all of a provider's services, or a single listing (**Admin → Service Listings**). Frozen services leave both sites at once; the provider sees the reason and can't undo it.
+- **Approval time limit.** In **Admin → Departments → Service approvals and documents**, approve each service type with an optional "valid until" date. After that day the provider's services of that type leave the marketplace and they can't add new ones until they send updated documents or licences (provider panel → My Services → Documents and licences) and the admin approves again with a new date.
+- **Freeze.** Freeze one service type, all of a provider's services, or a single listing (**Admin → Services → Department items**). Frozen services leave both sites at once; the provider sees the reason and can't undo it.
 - **Integrations.** **Admin → Integrations** switches hotel search on or off, stores the LiteAPI key (masked), sets the hotel markup per site, and chooses which payment methods each site offers. Gateway secret keys (Stripe, Tabby, Tamara) stay in the server's key file; the page shows which are ready.
 
 ## Emails, notifications, teams and documents
@@ -120,8 +128,8 @@ Labayak changes to the block, to re-apply after `bunx @mercurjs/cli diff messagi
 
 | Method | Site | How it works | Setup |
 |--------|------|--------------|-------|
-| **Wallet** | Both | Buyers transfer money to Labayak's bank account and report it on **Account → Wallet**. An admin approves it in **Admin → Wallets**, which credits the balance. Checkout debits it; refunds go back to it automatically. | `LABAYAK_BANK_*` in `packages/api/.env` |
-| **Bank transfer (per order)** | Customers | The order is placed straight away; the customer transfers the total and enters the reference on the order page. An admin confirms it in **Admin → Order Transfers** (which marks the order paid) or sends it back with a note. | `LABAYAK_BANK_*` |
+| **Wallet** | Both | Buyers transfer money to Labayak's bank account and report it on **Account → Wallet**. The agent's department approves it in its panel (**Agents → Top-ups to check**), which credits the balance; the admin can follow every wallet and top-up in **Admin → Agents**. Checkout debits it; refunds go back to it automatically. | `LABAYAK_BANK_*` in `packages/api/.env` |
+| **Bank transfer (per order)** | Customers | The order is placed straight away; the customer transfers the total and enters the reference on the order page. An admin confirms it in **Admin → Sales & Orders → Shop bank transfers** (which marks the order paid) or sends it back with a note. | `LABAYAK_BANK_*` |
 | **Card (Stripe)** | Customers | Card form at checkout; the payment is taken when authorised. Test mode for now. | `STRIPE_API_KEY` (api), `NEXT_PUBLIC_STRIPE_KEY` (storefront) |
 | **Tabby** | Customers | Pay in 4. Redirect to Tabby; the order is created only once Tabby authorises it. | `TABBY_SECRET_KEY`, `TABBY_MERCHANT_CODE` |
 | **Tamara** | Customers | Pay later in instalments, same redirect flow. | `TAMARA_API_TOKEN`, `TAMARA_API_URL` |
