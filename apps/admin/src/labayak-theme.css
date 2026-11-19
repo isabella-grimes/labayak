@@ -1,7 +1,8 @@
 /*
  * Labayak palettes for the Mercur/Medusa panels. The panels already switch
  * light/dark (user menu → Theme); this recolours both modes to match the
- * storefront: Cloudy Day (light) and Storm Night (dark).
+ * storefront: Cloudy Day (light) and Night (dark: true black, neutral greys,
+ * Labayak gold as the only accent).
  */
 :root {
   --bg-base: rgba(255, 255, 255, 1);
@@ -18,28 +19,45 @@
 }
 
 .dark {
-  --bg-base: rgba(30, 26, 58, 1);
-  --bg-subtle: rgba(22, 19, 44, 1);
-  --bg-component: rgba(41, 36, 78, 1);
-  --bg-field: rgba(238, 235, 255, 0.05);
-  --bg-field-component: rgba(30, 26, 58, 1);
-  --bg-base-hover: rgba(41, 36, 78, 1);
-  --bg-subtle-hover: rgba(30, 26, 58, 1);
-  --bg-component-hover: rgba(238, 235, 255, 0.1);
-  --bg-highlight: rgba(58, 48, 120, 1);
-  --bg-interactive: rgba(185, 166, 255, 1);
-  --bg-switch-off: rgba(64, 57, 112, 1);
-  --contrast-bg-base: rgba(41, 36, 78, 1);
-  --border-base: rgba(238, 235, 255, 0.09);
-  --border-strong: rgba(238, 235, 255, 0.18);
-  --border-interactive: rgba(185, 166, 255, 1);
-  --border-menu-top: rgba(30, 26, 58, 1);
-  --fg-base: rgba(238, 235, 255, 1);
-  --fg-subtle: rgba(168, 161, 207, 1);
-  --fg-muted: rgba(120, 112, 170, 1);
-  --fg-interactive: rgba(185, 166, 255, 1);
-  --fg-on-inverted: rgba(22, 19, 44, 1);
-  --button-inverted: rgba(185, 166, 255, 1);
-  --button-inverted-hover: rgba(205, 192, 255, 1);
-  --button-neutral: rgba(238, 235, 255, 0.05);
+  --bg-base: rgba(17, 17, 17, 1);
+  --bg-subtle: rgba(10, 10, 10, 1);
+  --bg-component: rgba(28, 28, 28, 1);
+  --bg-component-hover: rgba(255, 255, 255, 0.08);
+  --bg-component-pressed: rgba(255, 255, 255, 0.12);
+  --bg-field: rgba(255, 255, 255, 0.04);
+  --bg-field-hover: rgba(255, 255, 255, 0.07);
+  --bg-field-component: rgba(17, 17, 17, 1);
+  --bg-field-component-hover: rgba(24, 24, 24, 1);
+  --bg-base-hover: rgba(28, 28, 28, 1);
+  --bg-base-pressed: rgba(36, 36, 36, 1);
+  --bg-subtle-hover: rgba(17, 17, 17, 1);
+  --bg-subtle-pressed: rgba(24, 24, 24, 1);
+  --bg-highlight: rgba(212, 175, 90, 0.14);
+  --bg-highlight-hover: rgba(212, 175, 90, 0.2);
+  --bg-interactive: rgba(212, 175, 90, 1);
+  --bg-switch-off: rgba(52, 52, 52, 1);
+  --bg-switch-off-hover: rgba(64, 64, 64, 1);
+  --bg-overlay: rgba(0, 0, 0, 0.7);
+  --contrast-bg-base: rgba(28, 28, 28, 1);
+  --contrast-bg-subtle: rgba(36, 36, 36, 1);
+  --border-base: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-interactive: rgba(212, 175, 90, 1);
+  --border-menu-top: rgba(17, 17, 17, 1);
+  --border-menu-bot: rgba(255, 255, 255, 0.06);
+  --fg-base: rgba(237, 237, 237, 1);
+  --fg-subtle: rgba(163, 163, 163, 1);
+  --fg-muted: rgba(115, 115, 115, 1);
+  --fg-disabled: rgba(82, 82, 82, 1);
+  --fg-interactive: rgba(222, 188, 110, 1);
+  --fg-interactive-hover: rgba(236, 206, 140, 1);
+  --fg-on-inverted: rgba(10, 10, 10, 1);
+  --button-inverted: rgba(212, 175, 90, 1);
+  --button-inverted-hover: rgba(226, 194, 118, 1);
+  --button-inverted-pressed: rgba(190, 152, 68, 1);
+  --button-neutral: rgba(255, 255, 255, 0.05);
+  --button-neutral-hover: rgba(255, 255, 255, 0.09);
+  --button-neutral-pressed: rgba(255, 255, 255, 0.13);
+  --button-transparent-hover: rgba(255, 255, 255, 0.07);
+  --button-transparent-pressed: rgba(255, 255, 255, 0.1);
 }

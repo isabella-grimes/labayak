@@ -759,6 +759,7 @@ export type Routes = {
                 bookings: typeof import("../src/api/store/packages/[id]/bookings/route");
             };
         };
+        places: typeof import("../src/api/store/places/route");
         plugins: typeof import("../src/api/store/plugins/route");
         quoteRequests: typeof import("../src/api/store/quote-requests/route");
         serviceTypes: typeof import("../src/api/store/service-types/route");

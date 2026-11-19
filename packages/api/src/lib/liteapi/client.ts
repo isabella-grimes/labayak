@@ -122,18 +122,22 @@ export const liteApi = {
     })
   },
 
+  /** Hotels around a point, or in a named city (cityName + countryCode). */
   listHotels(params: {
-    latitude: number
-    longitude: number
-    radius: number
+    latitude?: number
+    longitude?: number
+    radius?: number
+    cityName?: string
+    countryCode?: string
     limit?: number
     language?: string
   }) {
     const q = new URLSearchParams({
-      countryCode: "SA",
-      latitude: String(params.latitude),
-      longitude: String(params.longitude),
-      radius: String(params.radius),
+      countryCode: params.countryCode ?? "SA",
+      ...(params.cityName ? { cityName: params.cityName } : {}),
+      ...(params.latitude != null && params.longitude != null
+        ? { latitude: String(params.latitude), longitude: String(params.longitude), radius: String(params.radius ?? 3000) }
+        : {}),
       limit: String(params.limit ?? 200),
       ...(params.language ? { language: params.language } : {}),
     })

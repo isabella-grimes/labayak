@@ -1,4 +1,5 @@
 import { AdminCreateDepartment, AdminUpdateDepartment } from "./validators/departments"
+import { StorePlaceSearch } from "./validators/places"
 import { storeMessagingMiddlewares } from "./store/messages/middlewares"
 import { vendorMessagingMiddlewares } from "./vendor/messages/middlewares"
 import { adminMessagingMiddlewares } from "./admin/messages/middlewares"
@@ -65,6 +66,7 @@ export default defineMiddlewares({
     })),
     { matcher: "/store/agent/packages/draft/items", method: ["POST"], middlewares: [validateAndTransformBody(AgentAddItem)] },
     { matcher: "/store/agent/packages/:id", method: ["POST"], middlewares: [validateAndTransformBody(AgentUpdatePackage)] },
+    { matcher: "/store/places", method: ["GET"], middlewares: [validateAndTransformQuery(StorePlaceSearch as any, {})] },
     { matcher: "/store/flights/search", method: ["POST"], middlewares: [validateAndTransformBody(StoreFlightSearch)] },
     { matcher: "/store/packages/:id/bookings", method: ["POST"], middlewares: [validateAndTransformBody(StoreCreateBooking)] },
     { matcher: "/store/package-bookings/:id", method: ["POST"], middlewares: [validateAndTransformBody(StoreBookingPayment)] },
