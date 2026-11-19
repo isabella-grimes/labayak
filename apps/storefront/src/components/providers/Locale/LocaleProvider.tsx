@@ -1,16 +1,12 @@
 "use client"
 
-import { createContext, PropsWithChildren, useContext, useEffect } from "react"
-
-import { toHreflang } from "@/lib/helpers/hreflang"
+import { createContext, PropsWithChildren, useContext } from "react"
 
 const LocaleContext = createContext<string | null>(null)
 
 export function LocaleProvider({ children, locale }: PropsWithChildren<{ locale: string }>) {
-  useEffect(() => {
-    document.documentElement.lang = toHreflang(locale)
-  }, [locale])
-
+  // <html lang/dir> follow the visitor's language (see I18nProvider), not the
+  // [locale] segment, which is the shipping country.
   return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>
 }
 

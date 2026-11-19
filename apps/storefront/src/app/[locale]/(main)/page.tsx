@@ -1,9 +1,14 @@
-import { BannerSection } from '@/components/sections/BannerSection/BannerSection';
-import { BlogSection } from '@/components/sections/BlogSection/BlogSection';
-import { Hero } from '@/components/sections/Hero/Hero';
-import { HomeCategories } from '@/components/sections/HomeCategories/HomeCategories';
-import { HomeProductSection } from '@/components/sections/HomeProductSection/HomeProductSection';
-import { ShopByStyleSection } from '@/components/sections/ShopByStyle/ShopByStyleSection';
+import { Suspense } from "react"
+import {
+  ClosingCta,
+  FeaturedPackages,
+  HajjBand,
+  HowItWorks,
+  MarketplaceHero,
+  MarketplacePreview,
+  ServicesGrid,
+  StatsBar,
+} from "@/components/sections/Marketplace/HomeSections"
 
 import type { Metadata } from "next"
 import { getBaseUrl } from "@/lib/helpers/base-url"
@@ -106,14 +111,7 @@ export default async function Home({
     "Labayak — Group Umrah Marketplace"
 
   return (
-    <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start text-primary">
-      <link
-        rel="preload"
-        as="image"
-        href="/images/hero/Image.jpg"
-        imageSrcSet="/images/hero/Image.jpg 700w"
-        imageSizes="(min-width: 1024px) 50vw, 100vw"
-      />
+    <main className="flex w-full flex-col gap-12 text-primary">
       <Script
         id="ld-org"
         type="application/ld+json"
@@ -141,29 +139,28 @@ export default async function Home({
         }}
       />
 
-      <Hero
-        image="/images/hero/Image.jpg"
-        heading="Snag your style in a flash"
-        paragraph="Buy, sell, and discover pre-loved gems from the trendiest brands."
-        buttons={[
-          { label: "Buy now", path: "/categories" },
-          {
-            label: "Sell now",
-            path:
-              process.env.NEXT_PUBLIC_VENDOR_URL ||
-              "https://vendor.mercurjs.com",
-          },
-        ]}
-      />
-      <div className="px-4 lg:px-8 w-full">
-        <HomeProductSection heading="trending listings" locale={locale} home />
-      </div>
-      <div className="px-4 lg:px-8 w-full">
-        <HomeCategories heading="SHOP BY CATEGORY" />
-      </div>
-      <BannerSection />
-      <ShopByStyleSection />
-      <BlogSection />
+      <Suspense fallback={<div className="labayak-hero w-full h-[420px]" />}>
+        <MarketplaceHero />
+      </Suspense>
+      <Suspense fallback={null}>
+        <FeaturedPackages />
+        <HajjBand />
+      </Suspense>
+      <Suspense fallback={null}>
+        <StatsBar />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ServicesGrid />
+      </Suspense>
+      <Suspense fallback={null}>
+        <MarketplacePreview />
+      </Suspense>
+      <Suspense fallback={null}>
+        <HowItWorks />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ClosingCta />
+      </Suspense>
     </main>
   )
 }

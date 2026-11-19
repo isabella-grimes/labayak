@@ -17,6 +17,7 @@ import { useLocale } from "@/components/providers/Locale/LocaleProvider"
 import { updateRegionWithValidation } from "@/lib/data/cart"
 import { Label } from "@medusajs/ui"
 import { toast } from "@/lib/helpers/toast"
+import { useT } from "@/i18n/I18nProvider"
 
 type CountryOption = {
   country: string
@@ -29,6 +30,7 @@ type CountrySelectProps = {
 }
 
 const CountrySelect = ({ regions }: CountrySelectProps) => {
+  const t = useT()
   const [current, setCurrent] = useState<
     | { country: string | undefined; region: string; label: string | undefined }
     | undefined
@@ -82,7 +84,7 @@ const CountrySelect = ({ regions }: CountrySelectProps) => {
 
   return (
     <div className="md:flex gap-2 items-center justify-end relative">
-      <Label className="label-md hidden md:block">Shipping to</Label>
+      <Label className="label-md hidden md:block">{t("header.shippingTo")}</Label>
       <div>
         <Listbox
           onChange={handleChange}

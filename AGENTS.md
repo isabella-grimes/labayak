@@ -43,5 +43,5 @@ bun run dev
 This starts:
 
 - Backend API at `http://localhost:9000`
-- Admin Panel at `http://localhost:9000/seller`
-- Vendor Panel at `http://localhost:9000/dashboard`
+- Admin Panel at `http://localhost:9000/dashboard`
+- Team (vendor) Panel at `http://localhost:9000/team`

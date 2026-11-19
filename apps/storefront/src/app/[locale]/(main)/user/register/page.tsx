@@ -3,6 +3,7 @@ import { RouteFallback } from "@/components/molecules/RouteFallback/RouteFallbac
 import { RegisterForm } from '@/components/molecules/RegisterForm/RegisterForm';
 import { retrieveCustomer } from "@/lib/data/customer"
 import { redirect } from "next/navigation"
+import { IS_AGENTS_SITE } from "@/lib/site"
 
 export default function Page() {
   return (
@@ -13,6 +14,7 @@ export default function Page() {
 }
 
 async function PageContent() {
+  if (IS_AGENTS_SITE) redirect("/login")
   const user = await retrieveCustomer()
 
   if (user) {

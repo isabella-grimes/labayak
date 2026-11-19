@@ -1,6 +1,7 @@
 "use client"
 import { signout } from "@/lib/data/customer"
 import { cn } from "@/lib/utils"
+import { useT } from "@/i18n/I18nProvider"
 
 type LogoutButtonProps = {
   unstyled?: boolean
@@ -13,6 +14,7 @@ export const LogoutButton: React.FC<LogoutButtonProps> = ({
   children,
   "data-testid": dataTestId,
 }) => {
+  const t = useT()
   const handleLogout = async () => {
     await signout()
   }
@@ -26,7 +28,7 @@ export const LogoutButton: React.FC<LogoutButtonProps> = ({
       )}
       data-testid={dataTestId}
     >
-      {children || "Logout"}
+      {children || t("account.logout")}
     </button>
   )
 }

@@ -3,6 +3,10 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { PROTECTED_ROUTES } from './lib/constants';
 import { isTokenExpired } from './lib/helpers/token';
+import { cookieName, IS_AGENTS_SITE } from '@/lib/site';
+
+/** On the agents site only these pages are open without signing in. */
+const AGENTS_PUBLIC_ROUTES = ['/login', '/forgot-password', '/reset-password'];
 
 const BACKEND_URL = process.env.MEDUSA_BACKEND_URL;
 const PUBLISHABLE_API_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY;
@@ -20,7 +24,7 @@ const makeAuthRedirect = (
   const response = NextResponse.redirect(redirectUrl);
 
   if (reason === 'sessionExpired') {
-    response.cookies.delete('_medusa_jwt');
+    response.cookies.delete(cookieName('_medusa_jwt'));
   }
 
   return response;
@@ -114,7 +118,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const { pathname } = request.nextUrl;
-  const cacheIdCookie = request.cookies.get('_medusa_cache_id');
+  const cacheIdCookie = request.cookies.get(cookieName('_medusa_cache_id'));
   const cacheId = cacheIdCookie?.value || crypto.randomUUID();
 
   const urlSegment = pathname.split('/')[1];
@@ -122,10 +126,12 @@ export async function proxy(request: NextRequest) {
 
   const pathnameWithoutLocale = looksLikeLocale ? pathname.replace(/^\/[^/]+/, '') : pathname;
 
-  const isProtectedRoute = PROTECTED_ROUTES.some(route => pathnameWithoutLocale.startsWith(route));
+  const isProtectedRoute = IS_AGENTS_SITE
+    ? !AGENTS_PUBLIC_ROUTES.some(route => pathnameWithoutLocale.startsWith(route))
+    : PROTECTED_ROUTES.some(route => pathnameWithoutLocale.startsWith(route));
 
   if (isProtectedRoute) {
-    const jwtCookie = request.cookies.get('_medusa_jwt');
+    const jwtCookie = request.cookies.get(cookieName('_medusa_jwt'));
     const token = jwtCookie?.value;
 
     const locale = looksLikeLocale ? urlSegment : DEFAULT_REGION;
@@ -139,6 +145,11 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // The agents site has no home page: it opens on flight search.
+  if (IS_AGENTS_SITE && looksLikeLocale && (pathnameWithoutLocale === '' || pathnameWithoutLocale === '/')) {
+    return NextResponse.redirect(new URL(`/${urlSegment}/flights${request.nextUrl.search}`, request.url), 307);
+  }
+
   if (looksLikeLocale && cacheIdCookie) {
     return NextResponse.next();
   }
@@ -146,7 +157,7 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next();
 
   if (!cacheIdCookie) {
-    response.cookies.set('_medusa_cache_id', cacheId, {
+    response.cookies.set(cookieName('_medusa_cache_id'), cacheId, {
       maxAge: 60 * 60 * 24
     });
   }

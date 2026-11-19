@@ -6,11 +6,20 @@ import { LogoutButton } from '@/components/atoms/LogoutButton/LogoutButton';
 import { NavigationItem } from '@/components/atoms/NavigationItem/NavigationItem';
 import { useUnreads } from "@talkjs/react"
 import { usePathname } from "next/navigation"
+import { useT } from "@/i18n/I18nProvider"
 
 const navigationItems = [
   {
-    label: "Orders",
+    label: "account.orders",
     href: "/user/orders",
+  },
+  {
+    label: "account.wallet",
+    href: "/user/wallet",
+  },
+  {
+    label: "account.hotelBookings",
+    href: "/user/hotel-bookings",
   },
   // {
   //   label: "Messages",
@@ -21,7 +30,7 @@ const navigationItems = [
   //   href: "/user/returns",
   // },
   {
-    label: "Addresses",
+    label: "account.addresses",
     href: "/user/addresses",
   },
 ]
@@ -29,6 +38,9 @@ const navigationItems = [
 export const UserNavigation = () => {
   const unreads = useUnreads()
   const path = usePathname()
+  const t = useT()
+  // usePathname includes the /[locale] prefix, e.g. /sa/user/orders.
+  const isActive = (href: string) => path === href || path.endsWith(href)
 
   return (
     <Card className="h-min">
@@ -36,10 +48,10 @@ export const UserNavigation = () => {
         <NavigationItem
           key={item.label}
           href={item.href}
-          active={path === item.href}
+          active={isActive(item.href)}
           className="relative"
         >
-          {item.label}
+          {t(item.label)}
           {item.label === "Messages" && Boolean(unreads?.length) && (
             <Badge className="absolute top-3 left-24 w-4 h-4 p-0">
               {unreads?.length}
@@ -50,11 +62,11 @@ export const UserNavigation = () => {
       <Divider className="my-2" />
       <NavigationItem
         href={"/user/settings"}
-        active={path === "/user/settings"}
+        active={isActive("/user/settings")}
       >
-        Settings
+        {t("account.settings")}
       </NavigationItem>
-      <LogoutButton className="w-full text-left" />
+      <LogoutButton className="w-full text-start" />
     </Card>
   )
 }

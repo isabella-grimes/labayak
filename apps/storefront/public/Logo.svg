@@ -1,7 +1,8 @@
-<svg width="126" height="40" viewBox="0 0 126 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M13.7349 32H8V8H25.9978V12.8593H13.7349V17.4815H24.8996V22.3407H13.7349V32Z" fill="#090909"/>
-<path d="M29.0554 32V8H34.7903V27.1407H47.2362V32H29.0554Z" fill="#090909"/>
-<path d="M68.6996 32H50.3968V8H68.6996V12.8593H56.1317V17.1852H67.6015V21.9259H56.1317V27.1407H68.6996V32Z" fill="#090909"/>
-<path d="M90.9704 32H72.6676V8H90.9704V12.8593H78.4025V17.1852H89.8723V21.9259H78.4025V27.1407H90.9704V32Z" fill="#090909"/>
-<path d="M94.9384 32V8H100.673V17.2444H100.795L110.801 8H117.817L107.201 17.6889L118 32H111.228L103.175 21.1556L100.673 23.1111V32H94.9384Z" fill="#090909"/>
+<svg width="126" height="40" viewBox="0 0 126 40" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Labayak">
+  <title>Labayak — لبيك</title>
+  <!-- Placeholder wordmark until the final Labayak logo is supplied. -->
+  <path d="M10 30 L10 12 L14 8 L18 12 L18 30 Z" fill="#0F5132"/>
+  <rect x="8" y="30" width="12" height="2" rx="1" fill="#0F5132"/>
+  <text x="26" y="24" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="1.5" fill="#090909">LABAYAK</text>
+  <text x="26" y="35" font-family="'Segoe UI', Tahoma, 'Geeza Pro', Arial, sans-serif" font-size="9" fill="#555">لبيك · Umrah B2B</text>
 </svg>
