@@ -7,7 +7,8 @@ import {
 } from "@medusajs/framework/utils"
 import { applyWalletTransaction } from "../wallet/utils/apply-transaction"
 import { WALLET_PROVIDER_ID } from "../../modules/wallet-payment/constants"
-import { assertApprovedAgency, getChannelMode, PAYMENT_PROVIDERS_BY_MODE } from "../../lib/channels"
+import { assertApprovedAgency, getChannelMode } from "../../lib/channels"
+import { loadSettings } from "../../lib/settings"
 
 type CompensationData = {
   customer_id: string
@@ -66,13 +67,12 @@ completeCartWithSplitOrdersWorkflow.hooks.validate(
     }
     const mode = await getChannelMode(container, salesChannelId)
     const sessions = ((cart as any)?.payment_collection?.payment_sessions ?? []) as any[]
-    const notAllowed = sessions.find((s) => s?.provider_id && !PAYMENT_PROVIDERS_BY_MODE[mode].includes(s.provider_id))
+    const allowed = (await loadSettings(container)).payments[mode]
+    const notAllowed = sessions.find((s) => s?.provider_id && !allowed.includes(s.provider_id))
     if (notAllowed) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
-        mode === "b2b"
-          ? "On the agents site orders are paid from your agency wallet."
-          : "This payment method isn't available on this site."
+        "This payment method isn't available on this site. Please choose another one."
       )
     }
     if (mode === "b2b") {

@@ -1,6 +1,7 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../../modules/provider-catalog"
 import { assertPricingUnit, cleanListingDetails } from "../../../lib/provider-catalog/details"
+import { approvalState } from "../../../lib/provider-catalog/status"
 import { assertProviderMayList } from "../../../lib/provider-catalog/access"
 import type { VendorCreateListingType } from "../../validators/provider-catalog"
 
@@ -12,7 +13,16 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
     { seller_id: sellerId },
     { order: { created_at: "DESC" }, take: 200 }
   )
-  res.json({ listings: listings.map((l) => ({ ...l, fee: l.fee == null ? null : Number(l.fee) })) })
+  const approvals = await svc.listProviderServiceTypes({ seller_id: sellerId })
+  const stateByType = new Map(approvals.map((a) => [a.service_type_id, approvalState(a)]))
+  res.json({
+    listings: listings.map((l) => ({
+      ...l,
+      fee: l.fee == null ? null : Number(l.fee),
+      // Why an approved service may still be off the marketplace.
+      blocked_by: l.frozen ? "frozen" : ["frozen", "expired"].includes(stateByType.get(l.service_type_id) ?? "") ? stateByType.get(l.service_type_id) : null,
+    })),
+  })
 }
 
 /**

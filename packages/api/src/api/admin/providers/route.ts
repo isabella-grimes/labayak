@@ -1,5 +1,6 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { approvalState, daysLeft } from "../../../lib/provider-catalog/status"
 import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../../modules/provider-catalog"
 
 /**
@@ -21,10 +22,11 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
   } as any)
 
   const ids = sellers.map((s: any) => s.id)
-  const [links, types, listings] = await Promise.all([
+  const [links, types, listings, documents] = await Promise.all([
     ids.length ? svc.listProviderServiceTypes({ seller_id: ids }, { take: 2000 }) : Promise.resolve([] as any[]),
     svc.listServiceTypes({}, { take: 200 }),
     ids.length ? svc.listServiceListings({ seller_id: ids }, { take: 5000, select: ["id", "seller_id", "status"] }) : Promise.resolve([] as any[]),
+    ids.length ? svc.listProviderDocuments({ seller_id: ids }, { take: 2000, order: { created_at: "DESC" } }) : Promise.resolve([] as any[]),
   ])
   const typeById = new Map(types.map((t) => [t.id, t]))
 
@@ -39,6 +41,26 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
           name: typeById.get(l.service_type_id)?.name ?? l.service_type_id,
           status: l.status,
           admin_note: l.admin_note,
+          state: approvalState(l),
+          valid_until: l.valid_until,
+          days_left: daysLeft(l),
+          frozen: l.frozen,
+          frozen_reason: l.frozen_reason,
+        })),
+      documents: documents
+        .filter((d) => d.seller_id === s.id)
+        .map((d) => ({
+          id: d.id,
+          title: d.title,
+          service_type: d.service_type_id ? typeById.get(d.service_type_id)?.name ?? null : null,
+          licence_number: d.licence_number,
+          expires_on: d.expires_on,
+          has_file: Boolean(d.file_key || d.file_url),
+          file_name: d.file_name,
+          note: d.note,
+          status: d.status,
+          admin_note: d.admin_note,
+          created_at: d.created_at,
         })),
       listings: {
         total: listings.filter((l) => l.seller_id === s.id).length,

@@ -12,6 +12,12 @@ const ProviderServiceType = model
     service_type_id: model.text(),
     status: model.enum(["requested", "approved", "rejected"]).default("requested"),
     admin_note: model.text().nullable(),
+    // Approval time limit: after this date the provider must send updated
+    // documents or licences and be approved again. Null = no limit.
+    valid_until: model.dateTime().nullable(),
+    // Admin freeze: services of this type stop selling until unfrozen.
+    frozen: model.boolean().default(false),
+    frozen_reason: model.text().nullable(),
     reviewed_by: model.text().nullable(),
     reviewed_at: model.dateTime().nullable(),
   })

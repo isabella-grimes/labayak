@@ -1,5 +1,6 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { approvalState } from "../../../lib/provider-catalog/status"
 import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../../modules/provider-catalog"
 
 /**
@@ -28,9 +29,14 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
     : { data: [] as any[] }
   const openSellers = new Map<string, any>(sellers.filter((s: any) => s.status === "open").map((s: any) => [s.id, s] as [string, any]))
   const typeById = new Map(types.map((t) => [t.id, t]))
+  // A provider's services sell only while their approval for that type is
+  // live: approved, not frozen, and inside its time limit.
+  const approvals = sellerIds.length ? await svc.listProviderServiceTypes({ seller_id: sellerIds }, { take: 5000 }) : []
+  const live = new Set(approvals.filter((a) => approvalState(a) === "approved").map((a) => `${a.seller_id}:${a.service_type_id}`))
 
   const services = listings
-    .filter((l) => l.fee != null && (l.managed || openSellers.has(l.seller_id!)))
+    .filter((l) => l.fee != null && !l.frozen)
+    .filter((l) => l.managed || (openSellers.has(l.seller_id!) && live.has(`${l.seller_id}:${l.service_type_id}`)))
     .filter((l) =>
       Object.entries(detailFilters).every(([k, v]) => String((l.details as any)?.[k] ?? "") === String(v))
     )

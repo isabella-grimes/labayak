@@ -1,7 +1,9 @@
 import { LabayakLogo } from "@/components/atoms/LabayakLogo/LabayakLogo"
+import { getSiteConfig } from "@/lib/data/marketplace"
 import { MainNav } from "@/components/molecules/MainNav/MainNav"
 import { OtherSiteLink, SiteBadge } from "@/components/molecules/SiteBadge/SiteBadge"
 import { Suspense } from "react"
+import { IS_AGENTS_SITE } from "@/lib/site"
 
 import { CartButton } from '@/components/cells/CartButton/CartButton';
 import { CartIcon } from "@/icons"
@@ -14,12 +16,12 @@ import { LanguageSwitcher } from "@/i18n/LanguageSwitcher"
 import { ThemeSwitcher } from "@/components/molecules/ThemeSwitcher/ThemeSwitcher"
 
 export const Header = async () => {
-  const regions = await listRegions()
+  const [regions, siteConfig] = await Promise.all([listRegions(), getSiteConfig()])
   return (
-    <header data-testid="header">
+    <header className="labayak-glass sticky top-0 z-40" data-testid="header">
       <div className="flex py-2 lg:px-8 px-4 md:px-5" data-testid="header-top">
-        <div className="flex items-center">
-          <LocalizedClientLink href="/" className="flex items-center text-2xl font-bold" data-testid="header-logo-link">
+        <div className="flex shrink-0 items-center">
+          <LocalizedClientLink href={IS_AGENTS_SITE ? "/flights" : "/"} className="flex shrink-0 items-center gap-2 text-2xl font-bold" data-testid="header-logo-link">
             <LabayakLogo />
             <SiteBadge />
           </LocalizedClientLink>
@@ -47,7 +49,7 @@ export const Header = async () => {
           </Suspense>
         </div>
       </div>
-      <MainNav />
+      <MainNav hotelsEnabled={siteConfig.hotels_enabled} />
     </header>
   )
 }

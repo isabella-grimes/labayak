@@ -1,5 +1,7 @@
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
 import type { MarketplaceService } from "@/lib/data/marketplace"
+import { AddToPackageButton } from "@/components/sections/Packages/AddToPackageButton"
+import { IS_AGENTS_SITE } from "@/lib/site"
 
 export type T = (key: string, vars?: Record<string, string | number>) => string
 
@@ -72,13 +74,17 @@ export function ServiceCard({ s, lang, t, typeName }: { s: MarketplaceService; l
           <span className="heading-sm">{money(lang, s.fee, s.currency_code)}</span>{" "}
           <span className="label-sm text-secondary">{t(`mp.unit.${s.pricing_unit}`)}</span>
         </p>
-        <LocalizedClientLink
-          href={quoteHref(s)}
-          className="label-md rounded-sm bg-action px-3 py-2 text-action-on-primary hover:bg-action-hover"
-        >
-          {t("mp.card.requestQuote")}
-        </LocalizedClientLink>
+        {IS_AGENTS_SITE ? null : (
+          <LocalizedClientLink
+            href={quoteHref(s)}
+            className="label-md rounded-sm bg-action px-3 py-2 text-action-on-primary hover:bg-action-hover"
+          >
+            {t("mp.card.requestQuote")}
+          </LocalizedClientLink>
+        )}
       </div>
+      {/* Agencies add provider services straight to the package they're building. */}
+      {IS_AGENTS_SITE ? <AddToPackageButton className="mt-3" item={{ kind: "service", listing_id: s.id }} /> : null}
     </article>
   )
 }

@@ -15,10 +15,10 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     const [{ data: sellers }, [, serviceTypes], listings, customers] = await Promise.all([
       query.graph({ entity: "seller", fields: ["id"], filters: { status: "open" } as any }),
       catalog.listAndCountServiceTypes({ is_active: true }, { take: 1 }),
-      catalog.listServiceListings({ status: "approved", is_active: true }, { select: ["id", "fee", "managed", "provider_name"], take: 5000 }),
+      catalog.listServiceListings({ status: "approved", is_active: true }, { select: ["id", "fee", "managed", "provider_name", "frozen"], take: 5000 }),
       req.scope.resolve(Modules.CUSTOMER).listCustomers({ has_account: true }, { select: ["id", "metadata"], take: 5000 }),
     ])
-    const priced = listings.filter((l) => l.fee != null)
+    const priced = listings.filter((l) => l.fee != null && !(l as any).frozen)
     cached = {
       at: Date.now(),
       data: {

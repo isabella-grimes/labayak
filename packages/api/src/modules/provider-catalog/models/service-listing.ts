@@ -33,6 +33,9 @@ const ServiceListing = model
     status: model.enum(["pending", "approved", "rejected"]).default("pending"),
     is_active: model.boolean().default(true),
     admin_note: model.text().nullable(),
+    // Admin freeze on this one service. Unlike is_active, the provider can't undo it.
+    frozen: model.boolean().default(false),
+    frozen_reason: model.text().nullable(),
     reviewed_by: model.text().nullable(),
     reviewed_at: model.dateTime().nullable(),
   })

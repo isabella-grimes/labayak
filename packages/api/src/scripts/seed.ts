@@ -407,6 +407,16 @@ export default async function seedDemoData({ container }: ExecArgs) {
   }
   logger.info("Finished seeding publishable API key data.");
 
+  // Labayak sells Umrah services and packages, not products. The Mercur demo
+  // catalogue (shoe products, demo sellers) is only seeded when asked for.
+  if (process.env.SEED_DEMO_CATALOG !== "true") {
+    await enablePaymentProviders({ container } as ExecArgs);
+    await setupChannels({ container } as ExecArgs);
+    await seedProviderCatalog({ container } as ExecArgs);
+    logger.info("Finished seeding (no demo catalogue; set SEED_DEMO_CATALOG=true to include it).");
+    return;
+  }
+
   logger.info("Seeding product categories...");
   const productModule = container.resolve(Modules.PRODUCT);
 

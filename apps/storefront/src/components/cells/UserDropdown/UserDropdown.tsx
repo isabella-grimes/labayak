@@ -10,6 +10,7 @@ import { ProfileIcon } from "@/icons"
 import { HttpTypes } from "@medusajs/types"
 import { useUnreads } from "@talkjs/react"
 import { useState } from "react"
+import { IS_AGENTS_SITE } from "@/lib/site"
 import { useT } from "@/i18n/I18nProvider"
 
 export const UserDropdown = ({
@@ -64,7 +65,7 @@ export const UserDropdown = ({
         ) : (
           <div className="p-1">
             <NavigationItem href="/login">{t("account.login")}</NavigationItem>
-            <NavigationItem href="/register">{t("account.register")}</NavigationItem>
+            {!IS_AGENTS_SITE && <NavigationItem href="/register">{t("account.register")}</NavigationItem>}
           </div>
         )}
       </Dropdown>

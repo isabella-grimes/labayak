@@ -12,6 +12,8 @@ import { Alert } from '@/components/atoms/Alert/Alert';
 import { LabeledInput } from '@/components/cells/LabeledInput/LabeledInput';
 import { login, transferCart } from '@/lib/data/customer';
 import { toast } from '@/lib/helpers/toast';
+import { IS_AGENTS_SITE } from '@/lib/site';
+import { useT } from '@/i18n/I18nProvider';
 
 import { LoginFormData, loginFormSchema } from './schema';
 
@@ -51,14 +53,14 @@ const Form = () => {
     const res = await login(formData);
 
     if (res.success) {
-      router.push('/user');
+      router.push(IS_AGENTS_SITE ? '/flights' : '/user');
       await transferCart();
     } else {
       toast.error({ title: res.message || 'An error occurred. Please try again.' });
     }
 
     setIsAuthError(false);
-    router.push('/user');
+    router.push(IS_AGENTS_SITE ? '/flights' : '/user');
   };
 
   const clearApiError = () => {
@@ -146,23 +148,37 @@ const Form = () => {
           </form>
         </div>
 
-        <div className="rounded-sm border p-4">
-          <h2 className="heading-md mb-4 uppercase text-primary">
-            Don&apos;t have an account yet?
-          </h2>
-          <Link
-            href="/register"
-            data-testid="login-register-link"
-          >
-            <Button
-              variant="tonal"
-              className="mt-8 flex w-full justify-center uppercase"
+        {IS_AGENTS_SITE ? (
+          <AgentsOnlyNote />
+        ) : (
+          <div className="rounded-sm border p-4">
+            <h2 className="heading-md mb-4 uppercase text-primary">
+              Don&apos;t have an account yet?
+            </h2>
+            <Link
+              href="/register"
+              data-testid="login-register-link"
             >
-              Create account
-            </Button>
-          </Link>
-        </div>
+              <Button
+                variant="tonal"
+                className="mt-8 flex w-full justify-center uppercase"
+              >
+                Create account
+              </Button>
+            </Link>
+          </div>
+        )}
       </div>
     </main>
   );
 };
+
+function AgentsOnlyNote() {
+  const t = useT();
+  return (
+    <div className="rounded-sm border p-4" data-testid="agents-only-note">
+      <h2 className="heading-md mb-4 text-primary">{t('site.agentsOnlyTitle')}</h2>
+      <p className="label-md text-secondary">{t('site.agentsOnlyText')}</p>
+    </div>
+  );
+}

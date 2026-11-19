@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react"
 
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
+import { AddToPackageButton } from "@/components/sections/Packages/AddToPackageButton"
+import { IS_AGENTS_SITE } from "@/lib/site"
 import { useI18n } from "@/i18n/I18nProvider"
 import type { HotelSearchResult } from "@/lib/data/hotels"
 import { formatDistance, nightsBetween } from "./utils"
@@ -15,7 +17,7 @@ export function HotelResults({
   sandbox,
 }: {
   hotels: HotelSearchResult[]
-  query: { checkin: string; checkout: string; rooms: string }
+  query: { city: string; checkin: string; checkout: string; rooms: string }
   sandbox: boolean
 }) {
   const { t, formatMoney } = useI18n()
@@ -92,7 +94,9 @@ export function HotelResults({
                   )}
                 </div>
                 <p className="label-md">
-                  🕋 {t("hotels.toHaram", { distance: formatDistance(h.distance_m, t) })}
+                  {h.distance_to === "centre"
+                    ? `📍 ${t("hotels.toCentre", { distance: formatDistance(h.distance_m, t) })}`
+                    : `🕋 ${t("hotels.toHaram", { distance: formatDistance(h.distance_m, t) })}`}
                 </p>
                 <div className="flex flex-wrap gap-1.5 label-sm">
                   {h.free_cancellation && (
@@ -120,6 +124,18 @@ export function HotelResults({
                 </span>
               </div>
             </LocalizedClientLink>
+            {IS_AGENTS_SITE ? (
+              <AddToPackageButton
+                className="mt-2 justify-end"
+                item={{
+                  kind: "hotel",
+                  title: `${h.name} · ${t("hotels.nights", { n: nights })}`,
+                  provider_name: h.name,
+                  unit_cost: h.from_price,
+                  details: { hotel_id: h.id, checkin: query.checkin, checkout: query.checkout, nights },
+                }}
+              />
+            ) : null}
           </li>
         ))}
       </ul>
