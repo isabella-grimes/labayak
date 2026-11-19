@@ -7,7 +7,7 @@ import { adminApi } from "../../lib/api"
 import { PageTabs } from "../../components/page-tabs"
 
 export const config: RouteConfig = {
-  label: "Departments",
+  label: "Teams",
   icon: BuildingStorefront,
   rank: 0,
 }
@@ -29,7 +29,7 @@ function CreateDepartment({ types, onDone }: { types: DeptType[]; onDone: () => 
   const create = useMutation({
     mutationFn: () => adminApi("/admin/departments", { method: "POST", body: { ...f, last_name: f.last_name || null, phone: f.phone || null } }),
     onSuccess: () => {
-      toast.success(`${f.name} created. Send the login to the department head securely.`)
+      toast.success(`${f.name} created. Send the login to the team head securely.`)
       qc.invalidateQueries({ queryKey: ["departments"] })
       onDone()
     },
@@ -38,7 +38,7 @@ function CreateDepartment({ types, onDone }: { types: DeptType[]; onDone: () => 
   const ready = f.name.trim().length > 1 && f.first_name.trim() && /.+@.+\..+/.test(f.email) && f.password.length >= 8
   return (
     <div className="grid gap-3 px-6 py-4 md:grid-cols-3" data-testid="create-department">
-      <div className="flex flex-col gap-1"><Label size="small">Department name</Label><Input value={f.name} onChange={set("name")} placeholder="Visa Department" /></div>
+      <div className="flex flex-col gap-1"><Label size="small">Team name</Label><Input value={f.name} onChange={set("name")} placeholder="Visa Team" /></div>
       <div className="flex flex-col gap-1">
         <Label size="small">Type</Label>
         <select className={select} value={f.type} onChange={set("type")}>{types.map((t) => <option key={t.id} value={t.id}>{t.en}</option>)}</select>
@@ -48,9 +48,9 @@ function CreateDepartment({ types, onDone }: { types: DeptType[]; onDone: () => 
       <div className="flex flex-col gap-1"><Label size="small">Login email</Label><Input type="email" value={f.email} onChange={set("email")} /></div>
       <div className="flex flex-col gap-1"><Label size="small">Password (8+ characters)</Label><Input value={f.password} onChange={set("password")} autoComplete="new-password" /></div>
       <div className="flex flex-wrap items-center gap-2 md:col-span-3">
-        <Button size="small" disabled={!ready} isLoading={create.isPending} onClick={() => create.mutate()}>Create department</Button>
+        <Button size="small" disabled={!ready} isLoading={create.isPending} onClick={() => create.mutate()}>Create team</Button>
         <Button size="small" variant="secondary" onClick={onDone}>Cancel</Button>
-        <Text size="xsmall" className="min-w-0 flex-1 text-ui-fg-subtle">The head signs in to the department dashboard with this login and can invite staff under Settings → Users.</Text>
+        <Text size="xsmall" className="min-w-0 flex-1 text-ui-fg-subtle">The head signs in to the team dashboard with this login and can invite staff under Settings → Users.</Text>
       </div>
     </div>
   )
@@ -120,7 +120,7 @@ function Row({ d, types }: { d: Department; types: DeptType[] }) {
 /**
  * Labayak's departments (Hotel, Flight Ticketing, Visa, Transportation…).
  * Each has its own dashboard where it lists items, manages its agents and
- * receives the orders the admin assigns after payment. In Mercur a department
+ * receives the orders the admin assigns after payment. In Mercur a team
  * is a seller ("store"); this page replaces Mercur's Stores page.
  */
 function DepartmentList() {
@@ -133,14 +133,14 @@ function DepartmentList() {
     <Container className="divide-y p-0">
       <div className="flex flex-wrap items-start justify-between gap-4 px-6 py-4">
         <div>
-          <Heading>Departments</Heading>
+          <Heading>Teams</Heading>
           <Text size="small" className="text-ui-fg-subtle">
-            Departments list the items agents build packages from, create and look after their own agents, and complete the orders you
-            assign after payment. Set each department's type so flights and hotels are suggested to the right one. A department can be
+            Teams list the items agents build packages from, create and look after their own agents, and complete the orders you
+            assign after payment. Set each team's type so flights and hotels are suggested to the right one. A team can be
             deleted once it has no agents and no open orders.
           </Text>
         </div>
-        {!creating ? <Button size="small" onClick={() => setCreating(true)}>Create department</Button> : null}
+        {!creating ? <Button size="small" onClick={() => setCreating(true)}>Create team</Button> : null}
       </div>
       {creating && data ? <CreateDepartment types={data.types} onDone={() => setCreating(false)} /> : null}
       {isLoading ? (
@@ -151,7 +151,7 @@ function DepartmentList() {
         <Table>
           <Table.Header>
             <Table.Row>
-              <Table.HeaderCell>Department</Table.HeaderCell>
+              <Table.HeaderCell>Team</Table.HeaderCell>
               <Table.HeaderCell>Type</Table.HeaderCell>
               <Table.HeaderCell>Items</Table.HeaderCell>
               <Table.HeaderCell>Agents</Table.HeaderCell>
@@ -174,7 +174,7 @@ export default function DepartmentsPage() {
   return (
     <PageTabs
       tabs={[
-        { id: "departments", label: "Departments", Section: DepartmentList },
+        { id: "teams", label: "Teams", Section: DepartmentList },
         { id: "approvals", label: "Service approvals and documents", Section: lazy(() => import("../../sections/service-approvals")) },
       ]}
     />

@@ -112,7 +112,7 @@ export default function AdminPackagesPage() {
       <div className="px-6 py-4">
         <Heading>Packages</Heading>
         <Text size="small" className="text-ui-fg-subtle">
-          Agents build Umrah and Hajj packages from the departments' services and publish them to the customer site at their own price. As super
+          Agents build Umrah and Hajj packages from the teams' services and publish them to the customer site at their own price. As super
           admin you can feature, take down or close any package.
         </Text>
       </div>
