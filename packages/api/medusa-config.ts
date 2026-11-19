@@ -181,7 +181,8 @@ module.exports = withMercur({
       resolve: '@mercurjs/core/modules/vendor-ui',
       options: {
         appDir: dashboardAppDir('vendor'),
-        path: '/seller',
+        // The Team panel (was /seller; Caddy redirects old links).
+        path: '/team',
       }
     },
     {

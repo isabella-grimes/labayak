@@ -518,7 +518,14 @@ export type Routes = {
                 subscribe: typeof import("@medusajs/medusa/api/admin/workflows-executions/[workflow_id]/subscribe/route");
             };
         };
-        agents: typeof import("../src/api/admin/agents/route");
+        agentTopups: typeof import("../src/api/admin/agent-topups/route") & {
+            $id: typeof import("../src/api/admin/agent-topups/[id]/route");
+        };
+        agents: typeof import("../src/api/admin/agents/route") & {
+            $id: typeof import("../src/api/admin/agents/[id]/route") & {
+                wallet: typeof import("../src/api/admin/agents/[id]/wallet/route");
+            };
+        };
         assignments: typeof import("../src/api/admin/assignments/route");
         custom: typeof import("../src/api/admin/custom/route");
         departmentOrders: typeof import("../src/api/admin/department-orders/route");

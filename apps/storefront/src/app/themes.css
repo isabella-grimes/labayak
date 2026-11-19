@@ -3,9 +3,13 @@
  * bg-primary, text-primary, border, bg-action… so every page follows.
  * The theme is set on <html data-theme="light|dark"> by an inline script
  * before first paint (no flash), from the visitor's choice or their OS.
+ *
+ * Both themes are the sky seen from above: a sea of clouds in daylight
+ * (light) or moonlight (dark), drifting slowly behind the whole site. The
+ * cloud tiles are built by tools/build-sky.py.
  */
 
-/* ── Cloudy Day (light) ─ soft overcast sky: cloud white, sky blue, slate text */
+/* ── Cloudy Day (light) ─ above the clouds by day: cloud white, sky blue, slate text */
 :root,
 [data-theme="light"] {
   color-scheme: light;
@@ -31,7 +35,7 @@
   --bg-action-tertiary-pressed: rgba(23, 37, 58, 0.18);
 
   --content-primary: 23, 37, 58;          /* slate navy */
-  --content-secondary: 90, 108, 130;      /* cloud shadow grey-blue */
+  --content-secondary: 74, 92, 116;       /* cloud shadow grey-blue (4.5:1 on the cloud gaps) */
   --content-tertiary: 255, 255, 255;
   --content-action-primary: 46, 104, 168;
   --content-action-primary-hover: 37, 88, 145;
@@ -43,10 +47,13 @@
   --border-primary: 216, 227, 238;
   --border-secondary: 120, 140, 165;
   --border-action: 46, 104, 168;
+
+  --sky-base: 220, 231, 243;              /* average of the day cloud deck */
 }
 
-/* ── Night (dark) ─ true black and neutral greys, no blue cast; the gold of
- * the Labayak mark is the only accent. Text is 4.5:1 or better throughout. */
+/* ── Cloudy Night (dark) ─ above the clouds by moonlight: true black and
+ * neutral greys, no blue cast; the gold of the Labayak mark is the only
+ * accent. Text is 4.5:1 or better throughout, clouds included. */
 [data-theme="dark"] {
   color-scheme: dark;
 
@@ -120,18 +127,81 @@
   --border-warning-primary: 255, 196, 102;
   --border-warning-secondary: 94, 74, 34;
   --border-disabled: 50, 50, 50;
+
+  --sky-base: 24, 25, 28;                 /* average of the night cloud deck */
 }
 
-/* Flat black page in dark mode: no tinted glow. */
-[data-theme="dark"] body {
-  background-image: none;
+/* ── Sky from above ──────────────────────────────────────────────────────
+ * Two fixed layers behind everything: the cloud deck, and thin high cloud
+ * drifting a little faster on top for depth. They move by transform only
+ * (composited, no repaint) and stand still for reduced motion. Only the
+ * active theme's images are downloaded. */
+.labayak-sky {
+  --sky-tile: 1600px;
+  background-color: rgb(var(--sky-base));
+  isolation: isolate;
+}
+@media (max-width: 768px) {
+  .labayak-sky {
+    --sky-tile: 1100px;
+  }
+}
+.labayak-sky::before,
+.labayak-sky::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: repeat;
+  background-size: var(--sky-tile) var(--sky-tile);
+}
+.labayak-sky::before {
+  inset: 0 0 0 calc(var(--sky-tile) * -1);
+  background-image: url("./sky/clouds-day.webp");
+}
+.labayak-sky::after {
+  inset: calc(var(--sky-tile) * -1) 0 0 calc(var(--sky-tile) * -1);
+  background-image: url("./sky/wisps-day.webp");
+}
+[data-theme="dark"] .labayak-sky::before {
+  background-image: url("./sky/clouds-night.webp");
+}
+[data-theme="dark"] .labayak-sky::after {
+  background-image: url("./sky/wisps-night.webp");
+}
+@media (prefers-reduced-motion: no-preference) {
+  .labayak-sky::before {
+    animation: labayak-sky-drift 300s linear infinite;
+    will-change: transform;
+  }
+  .labayak-sky::after {
+    animation: labayak-sky-wisps 180s linear infinite;
+    will-change: transform;
+  }
+}
+@keyframes labayak-sky-drift {
+  to {
+    transform: translate3d(var(--sky-tile), 0, 0);
+  }
+}
+@keyframes labayak-sky-wisps {
+  to {
+    transform: translate3d(var(--sky-tile), var(--sky-tile), 0);
+  }
 }
 
-/* The hero keeps only a faint warm light from the gold. */
-[data-theme="dark"] .labayak-hero {
-  background:
-    radial-gradient(60% 90% at 85% 0%, rgba(var(--bg-action-primary), 0.08), transparent 60%),
-    rgb(var(--bg-secondary));
+/* Frosted panes over the sky: the header and the footer boxes. */
+.labayak-glass,
+.labayak-footer .border {
+  background-color: rgba(var(--bg-primary), 0.74);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  backdrop-filter: blur(16px) saturate(1.1);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .labayak-glass,
+  .labayak-footer .border {
+    background-color: rgba(var(--bg-primary), 0.95);
+  }
 }
 
 /* Status colours used as utility classes (badges, notices) — retuned for the
@@ -164,11 +234,12 @@
 }
 
 /* ── Marketplace homepage ─────────────────────────────────────────────── */
+/* The hero opens onto the clouds: a veil behind the text, clear sky beyond. */
 .labayak-hero {
-  background:
-    radial-gradient(60% 90% at 85% 0%, rgba(var(--bg-action-primary), 0.22), transparent 60%),
-    radial-gradient(50% 80% at 0% 100%, rgba(var(--bg-action-primary), 0.12), transparent 60%),
-    rgb(var(--bg-secondary));
+  background: linear-gradient(90deg, rgba(var(--bg-primary), 0.86) 0%, rgba(var(--bg-primary), 0.5) 50%, rgba(var(--bg-primary), 0.06) 100%);
+}
+[dir="rtl"] .labayak-hero {
+  background: linear-gradient(270deg, rgba(var(--bg-primary), 0.86) 0%, rgba(var(--bg-primary), 0.5) 50%, rgba(var(--bg-primary), 0.06) 100%);
 }
 
 /* Fade-up on scroll: transform and opacity only, no JavaScript. Browsers

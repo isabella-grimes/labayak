@@ -8,7 +8,7 @@ import { vendorApi } from "../../lib/api"
 export const config: RouteConfig = {
   label: "Notifications",
   icon: BellAlert,
-  rank: 0,
+  rank: 3,
 }
 
 type Notification = {

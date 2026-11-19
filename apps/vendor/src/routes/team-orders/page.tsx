@@ -6,7 +6,7 @@ import type { RouteConfig } from "@mercurjs/dashboard-sdk"
 import { vendorApi } from "../../lib/api"
 
 export const config: RouteConfig = {
-  label: "Orders",
+  label: "Team orders",
   icon: ListCheckbox,
   rank: 0,
 }
@@ -101,7 +101,7 @@ function OrderCard({ o }: { o: Order }) {
 }
 
 /**
- * The department's work: items of paid purchases and bookings that Labayak
+ * The team's work: items of paid purchases and bookings that Labayak
  * assigned to it. Start each one, then mark it completed.
  */
 export default function DepartmentOrdersPage() {
@@ -117,9 +117,9 @@ export default function DepartmentOrdersPage() {
   return (
     <Container className="divide-y p-0">
       <div className="px-6 py-4">
-        <Heading>Orders</Heading>
+        <Heading>Team orders</Heading>
         <Text size="small" className="text-ui-fg-subtle">
-          Work Labayak has assigned to your department after payment. Start an order when you begin, add a note (ticket or voucher
+          Work Labayak has assigned to your team after payment. Start an order when you begin, add a note (ticket or voucher
           numbers), and mark it completed when your part is done.
         </Text>
       </div>

@@ -9,12 +9,12 @@ export const config: RouteConfig = {
   rank: 4,
 }
 
-/** The departments' items (listings) and the service types they are listed under. */
+/** The teams' items (listings) and the service types they are listed under. */
 export default function ServicesPage() {
   return (
     <PageTabs
       tabs={[
-        { id: "listings", label: "Department items", Section: lazy(() => import("../../sections/service-listings")) },
+        { id: "listings", label: "Team items", Section: lazy(() => import("../../sections/service-listings")) },
         { id: "types", label: "Service types", Section: lazy(() => import("../../sections/service-types")) },
       ]}
     />
