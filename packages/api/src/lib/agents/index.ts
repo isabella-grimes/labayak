@@ -8,8 +8,8 @@ import { notify } from "../notify"
 
 /**
  * Agents (agencies) are Medusa customers with metadata.account_type "agency".
- * Each one belongs to the department that created it
- * (metadata.agency_department_id): only that department can suspend, reset
+ * Each one belongs to the team that created it
+ * (metadata.agency_department_id): only that team can suspend, reset
  * or delete it and approve its wallet top-ups. The admin only monitors.
  */
 export const DEPARTMENT_KEY = "agency_department_id"
@@ -47,7 +47,7 @@ function toRow(c: Customer): AgentRow {
   }
 }
 
-/** Every agent, or one department's agents. Agent counts are small: filtered in memory. */
+/** Every agent, or one team's agents. Agent counts are small: filtered in memory. */
 export async function listAgents(container: Container, departmentId?: string): Promise<AgentRow[]> {
   const customers = (await container.resolve(Modules.CUSTOMER).listCustomers(
     { has_account: true },
@@ -59,7 +59,7 @@ export async function listAgents(container: Container, departmentId?: string): P
     .filter((a) => departmentId === undefined || a.department_id === departmentId)
 }
 
-/** One agent, checked against the department asking (when given). */
+/** One agent, checked against the team asking (when given). */
 export async function getAgent(container: Container, id: string, departmentId?: string) {
   const c = (await container
     .resolve(Modules.CUSTOMER)
@@ -158,6 +158,13 @@ export async function setAgentStatus(container: Container, customer: Customer, s
     metadata: { ...(customer.metadata ?? {}), agency_status: status, agency_note: note, agency_reviewed_at: new Date().toISOString() },
   })
   await syncAgencyGroup(container, customer.id, status === "approved")
+}
+
+/** The admin moves an agent to another team (that team then reviews its top-ups). */
+export async function setAgentTeam(container: Container, customer: Customer, teamId: string) {
+  await container.resolve(Modules.CUSTOMER).updateCustomers(customer.id, {
+    metadata: { ...(customer.metadata ?? {}), [DEPARTMENT_KEY]: teamId },
+  })
 }
 
 export async function setAgentPassword(container: Container, customer: Customer, password: string) {

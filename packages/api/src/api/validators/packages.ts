@@ -1,3 +1,4 @@
+import { isPlaceCode } from "../../lib/places"
 import { z } from "@medusajs/framework/zod"
 
 const text = (max: number) => z.string().trim().max(max)
@@ -26,6 +27,15 @@ export const AgentUpdatePackage = z
     return_date: z.coerce.date().nullable(),
     nights_makkah: z.coerce.number().int().min(0).max(60),
     nights_madinah: z.coerce.number().int().min(0).max(60),
+    trip_type: z.enum(["umrah", "hajj"]),
+    hajj_details: z
+      .object({
+        class: z.enum(["economy", "standard", "premium", "vip"]).nullish(),
+        mina_camp: text(200).nullish(),
+        shifting: z.boolean().nullish(),
+        nights_aziziyah: z.coerce.number().int().min(0).max(30).nullish(),
+      })
+      .nullable(),
     price_per_person: z.coerce.number().positive().max(10_000_000),
     seats_total: z.coerce.number().int().min(1).max(5000),
     remove_item_id: z.string(),
@@ -98,6 +108,8 @@ export type StoreCreateBookingType = z.infer<typeof StoreCreateBooking>
 export const StoreBookingPayment = z.discriminatedUnion("action", [
   z.object({ action: z.literal("card_intent") }),
   z.object({ action: z.literal("card_confirm") }),
+  // Moyasar: the browser hands over the payment id; the server checks it with Moyasar.
+  z.object({ action: z.literal("moyasar_confirm"), payment_id: text(80).min(8) }),
   z.object({ action: z.literal("bank_transfer"), bank_name: text(120).min(2), reference: text(120).min(3) }),
   z.object({ action: z.literal("cancel") }),
 ])
@@ -121,9 +133,16 @@ export const ProviderUpdateBooking = z.object({
 })
 export type ProviderUpdateBookingType = z.infer<typeof ProviderUpdateBooking>
 
+const placeCode = (what: string) =>
+  z
+    .string()
+    .trim()
+    .toUpperCase()
+    .refine(isPlaceCode, `Choose the ${what} airport or city from the list (for example JED for Jeddah, DAC for Dhaka)`)
+
 export const StoreFlightSearch = z.object({
-  origin: z.string().trim().length(3).toUpperCase(),
-  destination: z.string().trim().length(3).toUpperCase(),
+  origin: placeCode("departure"),
+  destination: placeCode("arrival"),
   depart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   return: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   adults: z.coerce.number().int().min(1).max(9).default(1),
@@ -133,6 +152,7 @@ export const StoreFlightSearch = z.object({
   infants: z.coerce.number().int().min(0).max(9).default(0),
 }).refine((q) => q.adults + q.children + q.infants <= 9, "Up to 9 travellers per search")
   .refine((q) => q.infants <= q.adults, "Each infant needs an adult")
+  .refine((q) => q.origin !== q.destination, "Departure and arrival must be different")
 export type StoreFlightSearchType = z.infer<typeof StoreFlightSearch>
 
 export const VendorCreateServiceType = z.object({

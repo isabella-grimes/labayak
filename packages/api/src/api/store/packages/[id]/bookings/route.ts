@@ -1,3 +1,4 @@
+import { activePlugin } from "../../../../../lib/plugins"
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { notify } from "../../../../../lib/notify"
 import { labayakBankAccounts } from "../../../../../lib/bank"
@@ -22,7 +23,7 @@ export async function POST(req: AuthenticatedMedusaRequest<StoreCreateBookingTyp
   if (body.travellers > left) {
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, `Only ${left} seats are left on this package`)
   }
-  if (body.payment_method === "card" && !gatewayStatus().pp_stripe_stripe) {
+  if (body.payment_method === "card" && !gatewayStatus().pp_stripe_stripe && !(await activePlugin(req.scope, "moyasar"))) {
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Card payment isn't available at the moment")
   }
   if (body.payment_method === "bank_transfer" && !labayakBankAccounts().length) {

@@ -231,7 +231,16 @@ export type Routes = {
         payouts: typeof import("@mercurjs/core/api/admin/payouts/route") & {
             $id: typeof import("@mercurjs/core/api/admin/payouts/[id]/route");
         };
-        plugins: typeof import("@medusajs/medusa/api/admin/plugins/route");
+        plugins: typeof import("../src/api/admin/plugins/route") & {
+            $id: typeof import("../src/api/admin/plugins/[id]/route") & {
+                logs: typeof import("../src/api/admin/plugins/[id]/logs/route");
+                test: typeof import("../src/api/admin/plugins/[id]/test/route");
+            };
+            odoo: {
+                sync: typeof import("../src/api/admin/plugins/odoo/sync/route");
+            };
+            server: typeof import("../src/api/admin/plugins/server/route");
+        };
         priceLists: typeof import("@medusajs/medusa/api/admin/price-lists/route") & {
             $id: typeof import("@medusajs/medusa/api/admin/price-lists/[id]/route") & {
                 prices: typeof import("@medusajs/medusa/api/admin/price-lists/[id]/prices/route") & {
@@ -509,7 +518,14 @@ export type Routes = {
                 subscribe: typeof import("@medusajs/medusa/api/admin/workflows-executions/[workflow_id]/subscribe/route");
             };
         };
-        agents: typeof import("../src/api/admin/agents/route");
+        agentTopups: typeof import("../src/api/admin/agent-topups/route") & {
+            $id: typeof import("../src/api/admin/agent-topups/[id]/route");
+        };
+        agents: typeof import("../src/api/admin/agents/route") & {
+            $id: typeof import("../src/api/admin/agents/[id]/route") & {
+                wallet: typeof import("../src/api/admin/agents/[id]/wallet/route");
+            };
+        };
         assignments: typeof import("../src/api/admin/assignments/route");
         custom: typeof import("../src/api/admin/custom/route");
         departmentOrders: typeof import("../src/api/admin/department-orders/route");
@@ -750,6 +766,8 @@ export type Routes = {
                 bookings: typeof import("../src/api/store/packages/[id]/bookings/route");
             };
         };
+        places: typeof import("../src/api/store/places/route");
+        plugins: typeof import("../src/api/store/plugins/route");
         quoteRequests: typeof import("../src/api/store/quote-requests/route");
         serviceTypes: typeof import("../src/api/store/service-types/route");
         services: typeof import("../src/api/store/services/route");

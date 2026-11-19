@@ -36,6 +36,11 @@ export function PackageBuilder({ pkg, walletBalance }: { pkg: AgentPackage; wall
     nights_madinah: String(pkg.nights_madinah ?? 0),
     price_per_person: pkg.price_per_person == null ? "" : String(pkg.price_per_person),
     seats_total: pkg.seats_total ? String(pkg.seats_total) : "",
+    trip_type: (pkg.trip_type ?? "umrah") as "umrah" | "hajj",
+    hajj_class: pkg.hajj_details?.class ?? "standard",
+    mina_camp: pkg.hajj_details?.mina_camp ?? "",
+    shifting: pkg.hajj_details?.shifting ? "yes" : "no",
+    nights_aziziyah: String(pkg.hajj_details?.nights_aziziyah ?? 0),
   })
   const [buy, setBuy] = useState({ travellers: "", group_name: "", payment_method: "wallet" as "wallet" | "bank_transfer" })
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value })
@@ -60,6 +65,15 @@ export function PackageBuilder({ pkg, walletBalance }: { pkg: AgentPackage; wall
       return_date: f.return_date || null,
       nights_makkah: Number(f.nights_makkah) || 0,
       nights_madinah: Number(f.nights_madinah) || 0,
+      trip_type: f.trip_type,
+    }
+    if (f.trip_type === "hajj") {
+      b.hajj_details = {
+        class: f.hajj_class,
+        mina_camp: f.mina_camp.trim() || null,
+        shifting: f.shifting === "yes",
+        nights_aziziyah: f.shifting === "yes" ? Number(f.nights_aziziyah) || 0 : 0,
+      }
     }
     if (f.title.trim()) b.title = f.title.trim()
     if (f.origin_country) b.origin_country = f.origin_country
@@ -139,6 +153,45 @@ export function PackageBuilder({ pkg, walletBalance }: { pkg: AgentPackage; wall
       <section className="space-y-6">
         <div>
           <h2 className="heading-md mb-3 text-primary">{t("pk.builder.details")}</h2>
+          <fieldset className="mb-3" data-testid="trip-type">
+            <legend className="label-md mb-1">{t("pk.trip.label")}</legend>
+            <div className="flex flex-wrap gap-2">
+              {(["umrah", "hajj"] as const).map((v) => (
+                <label key={v} className={`label-md flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 ${f.trip_type === v ? "border-action bg-action-secondary font-semibold text-action" : ""}`}>
+                  <input type="radio" name="trip_type" value={v} checked={f.trip_type === v} onChange={() => setF({ ...f, trip_type: v })} className="accent-current" />
+                  {t(`pk.trip.${v}`)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {f.trip_type === "hajj" ? (
+            <div className="mb-3 grid gap-3 rounded-sm border bg-component-secondary p-3 sm:grid-cols-2" data-testid="hajj-fields">
+              <p className="label-sm text-secondary sm:col-span-2">{t("pk.hajj.builderHelp")}</p>
+              <label className="label-md space-y-1">
+                <span>{t("pk.hajj.class")}</span>
+                <select value={f.hajj_class} onChange={set("hajj_class")} className={input} data-testid="hajj-class">
+                  {(["economy", "standard", "premium", "vip"] as const).map((c) => <option key={c} value={c}>{t(`pk.hajj.classes.${c}`)}</option>)}
+                </select>
+              </label>
+              <label className="label-md space-y-1">
+                <span>{t("pk.hajj.minaCamp")}</span>
+                <input value={f.mina_camp} onChange={set("mina_camp")} maxLength={200} placeholder={t("pk.hajj.minaPlaceholder")} className={input} data-testid="hajj-mina" />
+              </label>
+              <label className="label-md space-y-1">
+                <span>{t("pk.hajj.type")}</span>
+                <select value={f.shifting} onChange={set("shifting")} className={input} data-testid="hajj-shifting">
+                  <option value="no">{t("pk.hajj.nonShifting")}</option>
+                  <option value="yes">{t("pk.hajj.shifting")}</option>
+                </select>
+              </label>
+              {f.shifting === "yes" ? (
+                <label className="label-md space-y-1">
+                  <span>{t("pk.hajj.nightsAziziyah")}</span>
+                  <input type="number" min={0} max={30} value={f.nights_aziziyah} onChange={set("nights_aziziyah")} className={input} />
+                </label>
+              ) : null}
+            </div>
+          ) : null}
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="label-md space-y-1"><span>{t("pk.builder.name")} *</span><input value={f.title} onChange={set("title")} maxLength={160} className={input} data-testid="package-title" /></label>
             <label className="label-md space-y-1"><span>{t("pk.builder.nameAr")}</span><input dir="rtl" value={f.title_ar} onChange={set("title_ar")} maxLength={160} className={input} /></label>

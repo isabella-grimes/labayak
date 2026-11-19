@@ -93,8 +93,8 @@ function AccountBanner({ status }: { status: string | null }) {
       <Text weight="plus">{pending ? "Your account is waiting for Labayak approval" : "Your account is not active"}</Text>
       <Text size="small" className="text-ui-fg-subtle">
         {pending
-          ? "Labayak activates every department. Once active you can list services and prices here."
-          : "Contact the Labayak admin to reactivate your department."}
+          ? "Labayak activates every team. Once active you can list services and prices here."
+          : "Contact the Labayak admin to reactivate your team."}
       </Text>
     </Container>
   )

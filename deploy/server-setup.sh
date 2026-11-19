@@ -8,7 +8,7 @@
 #   https://agents.DOMAIN           agents site (B2B)
 #   https://api.DOMAIN              backend API
 #   https://api.DOMAIN/dashboard    admin panel
-#   https://api.DOMAIN/seller       provider panel
+#   https://api.DOMAIN/team         Team panel (teams: hotels, flights, visa…)
 #
 # Before running: point DNS A records for DOMAIN, www, agents and api at this
 # server. Needs root, Ubuntu 22.04+, 4 GB memory or more.
@@ -86,6 +86,11 @@ if [ ! -f "$SECRETS" ]; then
     echo "SEED_SELLER_PASSWORD=$(openssl rand -hex 8)"
   } > "$SECRETS"
 fi
+# Encrypts plugin keys saved in Admin → Plugins. Added once, never changed
+# (changing it would make saved plugin keys unreadable).
+if ! grep -q '^PLUGIN_SECRETS_KEY=' "$SECRETS"; then
+  echo "PLUGIN_SECRETS_KEY=$(openssl rand -base64 32)" >> "$SECRETS"
+fi
 if [ ! -f "$KEYS" ]; then
   umask 077
   cat > "$KEYS" <<'KEYS_EOF'
@@ -142,12 +147,13 @@ setenv "$API/.env" DATABASE_URL "postgres://postgres:${POSTGRES_PASSWORD}@127.0.
 setenv "$API/.env" REDIS_URL "redis://127.0.0.1:6379"
 setenv "$API/.env" JWT_SECRET "$JWT_SECRET"
 setenv "$API/.env" COOKIE_SECRET "$COOKIE_SECRET"
+setenv "$API/.env" PLUGIN_SECRETS_KEY "$PLUGIN_SECRETS_KEY"
 setenv "$API/.env" STORE_CORS "$STORE_URL,https://www.$DOMAIN,$AGENTS_URL"
 setenv "$API/.env" ADMIN_CORS "$API_URL"
 setenv "$API/.env" VENDOR_CORS "$API_URL"
 setenv "$API/.env" AUTH_CORS "$STORE_URL,https://www.$DOMAIN,$AGENTS_URL,$API_URL"
 setenv "$API/.env" MERCUR_BACKEND_URL "$API_URL"
-setenv "$API/.env" MERCUR_VENDOR_URL "$API_URL/seller"
+setenv "$API/.env" MERCUR_VENDOR_URL "$API_URL/team"
 setenv "$API/.env" FILE_BACKEND_URL "$API_URL/static"
 # Uploads live outside the build folder, which every build empties.
 # Provider documents go to the private folder, which is never served publicly.
@@ -244,7 +250,7 @@ setenv "$SF/.env" NEXT_PUBLIC_LABAYAK_MODE "b2c"
 setenv "$SF/.env" NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY "$B2C_KEY"
 setenv "$SF/.env" NEXT_PUBLIC_BASE_URL "$STORE_URL"
 setenv "$SF/.env" NEXT_PUBLIC_OTHER_SITE_URL "$AGENTS_URL"
-setenv "$SF/.env" NEXT_PUBLIC_VENDOR_URL "$API_URL/seller/register"
+setenv "$SF/.env" NEXT_PUBLIC_VENDOR_URL "$API_URL/team/register"
 setenv "$SF/.env" REVALIDATE_SECRET "$REVALIDATE_SECRET"
 [ -n "${NEXT_PUBLIC_STRIPE_KEY:-}" ] && setenv "$SF/.env" NEXT_PUBLIC_STRIPE_KEY "$NEXT_PUBLIC_STRIPE_KEY"
 setenv "$SF/.env.agents" NEXT_PUBLIC_LABAYAK_MODE "b2b"
@@ -294,7 +300,13 @@ api.$DOMAIN {
 	encode zstd gzip
 	# Panel files have a content hash in their name, so browsers can keep them
 	# until the next deploy changes the name: repeat visits load from cache.
-	@panel_assets path /dashboard/assets/* /seller/assets/*
+	# The Team panel moved from /seller to /team: keep old links and bookmarks working.
+	@old_team_panel path /seller /seller/*
+	handle @old_team_panel {
+		uri strip_prefix /seller
+		redir * /team{uri} 308
+	}
+	@panel_assets path /dashboard/assets/* /team/assets/*
 	header @panel_assets Cache-Control "public, max-age=31536000, immutable"
 	reverse_proxy 127.0.0.1:9000
 }
@@ -316,7 +328,7 @@ Customer site    $STORE_URL
 Agents site      $AGENTS_URL
 Admin panel      $API_URL/dashboard
                  $ADMIN_EMAIL / $ADMIN_PASSWORD
-Provider panel   $API_URL/seller
+Team panel       $API_URL/team
                  demo provider: seller@mercur.dev / $SEED_SELLER_PASSWORD
 
 Keys file        $KEYS  (edit, then run server-setup.sh again)

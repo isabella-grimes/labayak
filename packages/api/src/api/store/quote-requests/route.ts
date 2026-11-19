@@ -7,6 +7,7 @@ import type { StoreCreateQuoteRequestType } from "../../validators/quote-request
 
 const view = (q: any) => ({
   id: q.id,
+  trip_type: q.trip_type ?? "umrah",
   services: q.services,
   travellers: q.travellers,
   arrival_date: q.arrival_date,

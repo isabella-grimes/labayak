@@ -23,3 +23,23 @@ export const VendorReviewTopup = z.object({
   note: z.string().trim().max(500).optional(),
 })
 export type VendorReviewTopupType = z.infer<typeof VendorReviewTopup>
+
+/** The admin creates an agent for a team (the team then looks after it). */
+export const AdminCreateAgent = VendorCreateAgent.extend({ team_id: z.string().min(1) })
+export type AdminCreateAgentType = z.infer<typeof AdminCreateAgent>
+
+export const AdminUpdateAgent = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("suspend"), note: z.string().trim().max(500).nullish() }),
+  z.object({ action: z.literal("reactivate") }),
+  z.object({ action: z.literal("password"), password: z.string().min(8).max(200) }),
+  z.object({ action: z.literal("team"), team_id: z.string().min(1) }),
+])
+export type AdminUpdateAgentType = z.infer<typeof AdminUpdateAgent>
+
+/** Manual credit or debit with a mandatory note (shows on the agent's statement). */
+export const AdminAdjustWallet = z.object({
+  type: z.enum(["credit", "debit"]),
+  amount: z.coerce.number().positive().max(10_000_000),
+  note: z.string().trim().min(3).max(500),
+})
+export type AdminAdjustWalletType = z.infer<typeof AdminAdjustWallet>

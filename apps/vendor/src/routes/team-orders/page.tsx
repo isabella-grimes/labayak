@@ -6,7 +6,7 @@ import type { RouteConfig } from "@mercurjs/dashboard-sdk"
 import { vendorApi } from "../../lib/api"
 
 export const config: RouteConfig = {
-  label: "Orders",
+  label: "Team orders",
   icon: ListCheckbox,
   rank: 0,
 }
@@ -15,6 +15,8 @@ type Order = {
   id: string
   source_type: "purchase" | "booking"
   package_title: string | null
+  trip_type?: "umrah" | "hajj"
+  hajj_year?: number | null
   agency_name: string | null
   travellers: number
   departure_date: string | null
@@ -49,7 +51,12 @@ function OrderCard({ o }: { o: Order }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <Text weight="plus">{o.package_title ?? "Package"}</Text>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge size="2xsmall" color={o.trip_type === "hajj" ? "orange" : "blue"} data-testid="order-trip">
+                {o.trip_type === "hajj" ? `Hajj${o.hajj_year ? ` ${o.hajj_year}` : ""}` : "Umrah"}
+              </Badge>
+              <Text weight="plus">{o.package_title ?? "Package"}</Text>
+            </div>
             <Badge size="2xsmall" color={color[o.status]}>{label[o.status]}</Badge>
           </div>
           <Text size="small" className="text-ui-fg-subtle">
@@ -94,7 +101,7 @@ function OrderCard({ o }: { o: Order }) {
 }
 
 /**
- * The department's work: items of paid purchases and bookings that Labayak
+ * The team's work: items of paid purchases and bookings that Labayak
  * assigned to it. Start each one, then mark it completed.
  */
 export default function DepartmentOrdersPage() {
@@ -110,9 +117,9 @@ export default function DepartmentOrdersPage() {
   return (
     <Container className="divide-y p-0">
       <div className="px-6 py-4">
-        <Heading>Orders</Heading>
+        <Heading>Team orders</Heading>
         <Text size="small" className="text-ui-fg-subtle">
-          Work Labayak has assigned to your department after payment. Start an order when you begin, add a note (ticket or voucher
+          Work Labayak has assigned to your team after payment. Start an order when you begin, add a note (ticket or voucher
           numbers), and mark it completed when your part is done.
         </Text>
       </div>

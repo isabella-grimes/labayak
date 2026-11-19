@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react"
 import { useI18n } from "@/i18n/I18nProvider"
 import { Button } from "@/components/atoms/Button/Button"
 import { Counter } from "@/components/atoms/Counter/Counter"
-import { AIRPORTS } from "@/lib/countries"
+import { PlaceInput } from "@/components/molecules/PlaceInput/PlaceInput"
 import { searchFlights, type Flight } from "@/lib/data/packages"
 import { AddToPackageButton } from "./AddToPackageButton"
 
@@ -25,6 +25,10 @@ export function FlightSearch() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
+    if (!q.origin || !q.destination) {
+      setError(t("places.pickFromList"))
+      return
+    }
     start(async () => {
       const r = await searchFlights({
         origin: q.origin.trim().toUpperCase(),
@@ -46,19 +50,24 @@ export function FlightSearch() {
   return (
     <>
       <form onSubmit={submit} className="grid gap-3 rounded-sm border bg-component-secondary p-4 sm:grid-cols-2 lg:grid-cols-6" data-testid="flight-form">
-        <datalist id="airports">
-          {AIRPORTS.map(([code, city]) => (
-            <option key={code} value={code}>{city}</option>
-          ))}
-        </datalist>
-        <label className="label-md space-y-1">
-          <span>{t("pk.flights.from")}</span>
-          <input list="airports" required minLength={3} maxLength={3} placeholder="LHE" value={q.origin} onChange={(e) => setQ({ ...q, origin: e.target.value })} className={`${input} uppercase`} dir="ltr" />
-        </label>
-        <label className="label-md space-y-1">
-          <span>{t("pk.flights.to")}</span>
-          <input list="airports" required minLength={3} maxLength={3} value={q.destination} onChange={(e) => setQ({ ...q, destination: e.target.value })} className={`${input} uppercase`} dir="ltr" />
-        </label>
+        <PlaceInput
+          label={t("pk.flights.from")}
+          purpose="flights"
+          required
+          value={q.origin}
+          onChange={(origin) => setQ((v) => ({ ...v, origin }))}
+          placeholder={t("places.flightsPlaceholder")}
+          testId="flight-origin"
+        />
+        <PlaceInput
+          label={t("pk.flights.to")}
+          purpose="flights"
+          required
+          value={q.destination}
+          onChange={(destination) => setQ((v) => ({ ...v, destination }))}
+          placeholder={t("places.flightsPlaceholder")}
+          testId="flight-destination"
+        />
         <label className="label-md space-y-1">
           <span>{t("pk.flights.depart")}</span>
           <input type="date" required min={today} value={q.depart} onChange={(e) => setQ({ ...q, depart: e.target.value })} className={input} />

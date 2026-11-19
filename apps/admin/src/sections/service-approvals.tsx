@@ -257,10 +257,10 @@ export default function ServiceProvidersPage() {
   return (
     <Container className="divide-y p-0">
       <div className="px-6 py-4">
-        <Heading>Department approvals</Heading>
+        <Heading>Team approvals</Heading>
         <Text size="small" className="text-ui-fg-subtle">
-          Approve the types of service each department may list, and check its licences and documents. Set a "valid until" date when
-          you approve: after it, the department's services of that type stop showing until its documents are renewed. Freeze stops
+          Approve the types of service each team may list, and check its licences and documents. Set a "valid until" date when
+          you approve: after it, the team's services of that type stop showing until its documents are renewed. Freeze stops
           them straight away.
         </Text>
       </div>

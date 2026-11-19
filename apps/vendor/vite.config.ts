@@ -23,6 +23,9 @@ export default defineConfig(({ mode }) => {
       react(),
       mercurDashboardPlugin({
         medusaConfigPath: '../../packages/api/medusa-config.ts',
+        // Team panel: name and Labayak's gold mark on the login screen and in the sidebar (public/labayak-icon.png).
+        name: 'Labayak',
+        logo: '/team/labayak-icon.png',
         ...(backendUrl ? { backendUrl } : {}),
       }),
     ],

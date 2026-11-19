@@ -18,6 +18,7 @@ type QuoteRequest = {
   email: string
   phone: string | null
   company_name: string | null
+  trip_type?: "umrah" | "hajj"
   services: string[]
   listing_id: string | null
   travellers: number
@@ -63,6 +64,7 @@ function Row({ q }: { q: QuoteRequest }) {
       <Table.Cell>
         <div className="flex max-w-sm flex-col gap-1 py-2">
           <div className="flex flex-wrap gap-1">
+            <Badge size="2xsmall" color={q.trip_type === "hajj" ? "orange" : "blue"}>{q.trip_type === "hajj" ? "Hajj" : "Umrah"}</Badge>
             {q.services.map((s) => <Badge key={s} size="2xsmall">{s}</Badge>)}
           </div>
           <Text size="xsmall" className="text-ui-fg-subtle">

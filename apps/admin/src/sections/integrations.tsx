@@ -1,15 +1,7 @@
 import { useEffect, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Badge, Button, Checkbox, Container, Heading, Input, Label, Switch, Table, Text, toast } from "@medusajs/ui"
-import { PuzzleSolid } from "@medusajs/icons"
-import type { RouteConfig } from "@mercurjs/dashboard-sdk"
-import { adminApi } from "../../lib/api"
-
-export const config: RouteConfig = {
-  label: "Integrations",
-  icon: PuzzleSolid,
-  rank: 7,
-}
+import { adminApi } from "../lib/api"
 
 type Integrations = {
   hotels: {

@@ -9,6 +9,7 @@ import { useMessagingLayout } from "../../hooks/use-messaging-layout"
 
 export const config: RouteConfig = {
   label: "Messages",
+  rank: 4,
   icon: ChatBubbleLeftRight,
 }
 
