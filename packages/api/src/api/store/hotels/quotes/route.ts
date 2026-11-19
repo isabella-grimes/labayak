@@ -63,7 +63,7 @@ export async function POST(
     status: "quoted",
     hotel_id: prebook.hotelId,
     hotel_name: hotel?.name ?? prebook.hotelId,
-    city: hotel?.city ?? null,
+    city: hotel?.city ?? hotel?.city_name ?? null,
     hotel_address: hotel?.address ?? null,
     hotel_photo: hotel?.images?.[0]?.url ?? null,
     checkin: prebook.checkin,

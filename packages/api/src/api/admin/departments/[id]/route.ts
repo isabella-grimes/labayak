@@ -7,11 +7,11 @@ import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../../
 import type { AdminUpdateDepartmentType } from "../../../validators/departments"
 import { sellerService } from "../route"
 
-/** POST /admin/departments/:id { name?, type? } — rename a department or change its type. */
+/** POST /admin/departments/:id { name?, type? } — rename a team or change its type. */
 export async function POST(req: AuthenticatedMedusaRequest<AdminUpdateDepartmentType>, res: MedusaResponse) {
   const svc = sellerService(req)
   const [seller] = await svc.listSellers({ id: req.params.id })
-  if (!seller) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Department not found")
+  if (!seller) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Team not found")
   const { name, type } = req.validatedBody
   const [updated] = await svc.updateSellers([
     {
@@ -24,29 +24,29 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminUpdateDepartment
 }
 
 /**
- * DELETE /admin/departments/:id — only when the department has no agents and
+ * DELETE /admin/departments/:id — only when the team has no agents and
  * no open orders. Its services leave the marketplace and the logins of staff
- * who belong to no other department are removed. Past orders keep its name.
+ * who belong to no other team are removed. Past orders keep its name.
  */
 export async function DELETE(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const svc = sellerService(req)
   const [seller] = await svc.listSellers({ id: req.params.id })
-  if (!seller) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Department not found")
+  if (!seller) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Team not found")
   const [agents, open] = await Promise.all([
     listAgents(req.scope, seller.id),
     pkgService(req).listDepartmentOrders({ seller_id: seller.id, status: ["assigned", "in_progress"] }, { select: ["id"], take: 1 }),
   ])
   const reasons: string[] = []
-  if (agents.length) reasons.push(`it still has ${agents.length} agent(s); the department must delete them first`)
+  if (agents.length) reasons.push(`it still has ${agents.length} agent(s); the team must delete them first`)
   if (open.length) reasons.push("it has orders not yet completed")
-  if (reasons.length) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, `This department can't be deleted yet: ${reasons.join("; ")}.`)
+  if (reasons.length) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, `This team can't be deleted yet: ${reasons.join("; ")}.`)
 
   // Take its services off the marketplace.
   const catalog: ProviderCatalogModuleService = req.scope.resolve(PROVIDER_CATALOG_MODULE)
   const listings = await catalog.listServiceListings({ seller_id: seller.id }, { select: ["id"], take: 10000 })
   if (listings.length) await catalog.updateServiceListings(listings.map((l) => ({ id: l.id, is_active: false })))
 
-  // Staff logins that belong only to this department go with it.
+  // Staff logins that belong only to this team go with it.
   const links: any[] = await svc.listSellerMembers({ seller_id: seller.id }, { relations: ["member"] })
   await deleteSellersWorkflow(req.scope).run({ input: { ids: [seller.id] } })
   const auth = req.scope.resolve(Modules.AUTH)
@@ -58,5 +58,5 @@ export async function DELETE(req: AuthenticatedMedusaRequest, res: MedusaRespons
     if (authIds.length) await auth.deleteAuthIdentities(authIds)
     await svc.softDeleteMembers([link.member_id]).catch(() => undefined)
   }
-  res.json({ id: seller.id, object: "department", deleted: true })
+  res.json({ id: seller.id, object: "team", deleted: true })
 }

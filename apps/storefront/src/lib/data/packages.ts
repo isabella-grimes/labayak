@@ -31,6 +31,9 @@ export type AgentPackage = {
   return_date: string | null;
   nights_makkah: number;
   nights_madinah: number;
+  trip_type: TripType;
+  hajj_year: number | null;
+  hajj_details: HajjDetails | null;
   price_per_person: number | null;
   seats_total: number;
   seats_sold: number;
@@ -48,6 +51,12 @@ export type AgentPackage = {
   provider_note: string | null;
 };
 
+export type TripType = 'umrah' | 'hajj';
+export type HajjClass = 'economy' | 'standard' | 'premium' | 'vip';
+export type HajjDetails = { class?: HajjClass | null; mina_camp?: string | null; shifting?: boolean | null; nights_aziziyah?: number | null };
+// Expected Hajj days (Umm al-Qura), confirmed by the moon sighting.
+export type HajjSeason = { year: number; hijri: number; start: string; arafah: string; end: string };
+
 export type PublicPackage = {
   id: string;
   title: string;
@@ -61,6 +70,10 @@ export type PublicPackage = {
   return_date: string | null;
   nights_makkah: number;
   nights_madinah: number;
+  trip_type: TripType;
+  hajj_year: number | null;
+  hajj_details: HajjDetails | null;
+  hajj_season: HajjSeason | null;
   price_per_person: number;
   currency_code: string;
   seats_left: number;
@@ -254,10 +267,10 @@ export async function getAgentDashboard() {
   return api<AgentDashboard>('/store/agent/dashboard', { auth: true });
 }
 
-export async function listPackages(params: { country?: string; city?: string; q?: string; sort?: string } = {}) {
+export async function listPackages(params: { type?: string; country?: string; city?: string; q?: string; sort?: string } = {}) {
   const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]);
-  const r = await api<{ packages: PublicPackage[]; count: number; origins: Record<string, string[]> }>(`/store/packages?${qs}`, { auth: false });
-  return r.ok ? r.data : { packages: [], count: 0, origins: {} };
+  const r = await api<{ packages: PublicPackage[]; count: number; origins: Record<string, string[]>; types: Record<TripType, number> }>(`/store/packages?${qs}`, { auth: false });
+  return r.ok ? r.data : { packages: [], count: 0, origins: {}, types: { umrah: 0, hajj: 0 } };
 }
 
 export async function getPackage(id: string) {

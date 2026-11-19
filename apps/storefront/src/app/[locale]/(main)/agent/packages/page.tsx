@@ -6,6 +6,7 @@ import { listAgentPackages } from "@/lib/data/packages"
 import { countryName } from "@/lib/countries"
 import { money } from "@/components/sections/Marketplace/shared"
 import { DeletePackageButton, UnpublishButton } from "@/components/sections/Packages/AgentRows"
+import { TripBadge } from "@/components/sections/Packages/Hajj"
 
 export const metadata: Metadata = { title: "My packages" }
 
@@ -50,7 +51,8 @@ async function Content() {
             <li key={p.id} className="rounded-sm border bg-component p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="heading-sm text-primary">{(lang === "ar" && p.title_ar) || p.title || t("pk.mine.status.draft")}</p>
+                  <TripBadge type={p.trip_type ?? "umrah"} year={p.hajj_year} t={t} />
+                  <p className="heading-sm mt-1 text-primary">{(lang === "ar" && p.title_ar) || p.title || t("pk.mine.status.draft")}</p>
                   <p className="label-sm text-secondary">
                     {[p.origin_country ? [p.origin_city, countryName(p.origin_country, lang)].filter(Boolean).join(", ") : null, p.departure_date ? `${day(p.departure_date)} → ${day(p.return_date)}` : null].filter(Boolean).join(" · ")}
                   </p>

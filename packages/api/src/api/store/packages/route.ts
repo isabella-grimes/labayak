@@ -2,16 +2,17 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { isBookable, pkgService, publicPackage } from "../../../lib/packages"
 
 /**
- * GET /store/packages?country=pk&city=lahore&q=&sort=price|date|featured
+ * GET /store/packages?type=umrah|hajj&country=pk&city=lahore&q=&sort=price|date|featured
  * Published packages customers can book, searched by where they live.
  */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
-  const { country, city, q, sort } = req.query as Record<string, string | undefined>
+  const { country, city, q, sort, type } = req.query as Record<string, string | undefined>
   const rows = await pkgService(req).listUmrahPackages({ status: "published" }, { take: 2000 })
   const needle = (q ?? "").trim().toLowerCase()
   const cityNeedle = (city ?? "").trim().toLowerCase()
   const bookable = rows.filter((p) => isBookable(p))
   const list = bookable
+    .filter((p) => !type || (p.trip_type ?? "umrah") === type)
     .filter((p) => !country || p.origin_country === country.toLowerCase())
     .filter((p) => !cityNeedle || (p.origin_city ?? "").toLowerCase().includes(cityNeedle))
     .filter((p) => !needle || [p.title, p.title_ar, p.description, p.agency_name].some((v) => (v ?? "").toLowerCase().includes(needle)))
@@ -29,5 +30,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     origins[p.origin_country] ??= []
     if (p.origin_city && !origins[p.origin_country].includes(p.origin_city)) origins[p.origin_country].push(p.origin_city)
   }
-  res.json({ packages: list, count: list.length, origins })
+  // How many of each trip type are on sale, for the Umrah / Hajj tabs.
+  const types = { umrah: bookable.filter((p) => (p.trip_type ?? "umrah") === "umrah").length, hajj: bookable.filter((p) => p.trip_type === "hajj").length }
+  res.json({ packages: list, count: list.length, origins, types })
 }

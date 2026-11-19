@@ -7,7 +7,7 @@ import { listDepartments } from "../lib/departments"
  * One-off: agents created before departments owned them have no department.
  * Give them all to one department (by id, exact name or type):
  *
- *   bunx medusa exec ./src/scripts/assign-agents-to-department.ts "Hotel Department"
+ *   bunx medusa exec ./src/scripts/assign-agents-to-department.ts "Hotel Team"
  *
  * Run it without an argument to list the departments and the agents without one.
  */

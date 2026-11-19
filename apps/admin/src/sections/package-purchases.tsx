@@ -24,9 +24,9 @@ const payColor = { unpaid: "grey", submitted: "orange", confirmed: "green", reje
 const payLabel = { unpaid: "Not paid yet", submitted: "To confirm", confirmed: "Paid", rejected: "Sent back" } as const
 const stLabel = {
   pending: "Waiting for payment",
-  paid: "Paid: assign to departments",
-  assigned: "With departments",
-  in_progress: "Departments working",
+  paid: "Paid: assign to teams",
+  assigned: "With teams",
+  in_progress: "Teams working",
   completed: "Completed",
   cancelled: "Cancelled",
 } as const
@@ -37,7 +37,7 @@ function Row({ p }: { p: Purchase }) {
   const act = useMutation({
     mutationFn: (action: string) => adminApi(`/admin/package-purchases/${p.id}`, { method: "POST", body: { action, note: note || null } }),
     onSuccess: (_d, action) => {
-      toast.success(action === "confirm_payment" ? "Transfer confirmed: assign the work in the “Assign to departments” tab" : action === "cancel" ? "Purchase cancelled" : "Sent back to the agency")
+      toast.success(action === "confirm_payment" ? "Transfer confirmed: assign the work in the “Assign to teams” tab" : action === "cancel" ? "Purchase cancelled" : "Sent back to the agency")
       setNote("")
       qc.invalidateQueries({ queryKey: ["admin-purchases"] })
     },
@@ -105,7 +105,7 @@ export default function PackagePurchasesPage() {
         <Heading>Package purchases</Heading>
         <Text size="small" className="text-ui-fg-subtle">
           Agents buy packages for their own groups. Wallet payments are paid at once; bank transfers wait for you to confirm. Paid
-          purchases then go to the “Assign to departments” tab.
+          purchases then go to the “Assign to teams” tab.
         </Text>
       </div>
       <div className="px-6 py-3">

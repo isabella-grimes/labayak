@@ -2,6 +2,7 @@ import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedL
 import { countryName } from "@/lib/countries"
 import type { PublicPackage } from "@/lib/data/packages"
 import { money, pick, type T } from "@/components/sections/Marketplace/shared"
+import { TripBadge } from "./Hajj"
 
 export const fmtDay = (v: string | null, lang: string) =>
   v ? new Date(v).toLocaleDateString(lang === "ar" ? "ar-SA-u-ca-gregory" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"
@@ -11,13 +12,17 @@ export function PackageCard({ p, lang, t }: { p: PublicPackage; lang: string; t:
   return (
     <article className="lift flex h-full min-w-0 flex-col rounded-sm border bg-component p-5" data-testid="package-card">
       <div className="mb-2 flex flex-wrap items-center gap-2">
+        <TripBadge type={p.trip_type} year={p.hajj_season?.year ?? p.hajj_year} hijri={p.hajj_season?.hijri} t={t} />
         {p.featured ? <span className="label-sm rounded-full bg-action px-2 py-0.5 font-semibold text-action-on-primary">{t("pk.list.featured")}</span> : null}
         <span className="label-sm text-secondary">{t("pk.list.from", { place })}</span>
       </div>
       <h3 className="heading-sm text-primary">{pick(lang, p.title, p.title_ar)}</h3>
       {p.agency_name ? <p className="label-sm text-secondary">{t("pk.list.by", { agency: p.agency_name })}</p> : null}
       <p className="label-md mt-2 text-primary">{fmtDay(p.departure_date, lang)} → {fmtDay(p.return_date, lang)}</p>
-      <p className="label-sm text-secondary">{t("pk.list.nights", { m: p.nights_makkah, d: p.nights_madinah })}</p>
+      <p className="label-sm text-secondary">
+        {t("pk.list.nights", { m: p.nights_makkah, d: p.nights_madinah })}
+        {p.trip_type === "hajj" && p.hajj_details?.class ? ` · ${t(`pk.hajj.classes.${p.hajj_details.class}`)}` : ""}
+      </p>
       <ul className="label-sm mt-3 space-y-1 text-secondary">
         {p.includes.slice(0, 4).map((i, n) => (
           <li key={n} className="truncate">✓ {pick(lang, i.title, i.title_ar)}</li>

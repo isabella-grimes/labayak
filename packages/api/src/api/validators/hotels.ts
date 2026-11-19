@@ -1,3 +1,4 @@
+import { resolveHotelCity } from "../../lib/places"
 import { z } from "@medusajs/framework/zod"
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
@@ -44,7 +45,11 @@ const stay = z
 
 export const StoreHotelSearch = z
   .object({
-    city: z.enum(["makkah", "madinah"]),
+    /** makkah, madinah, or any airport / city code (JED, DAC, LON …). */
+    city: z
+      .string()
+      .trim()
+      .refine((v) => resolveHotelCity(v) !== null, "Choose a city from the list (for example Makkah, JED for Jeddah, DAC for Dhaka)"),
     lang: z.enum(["ar", "en"]).optional(),
   })
   .and(stay)
