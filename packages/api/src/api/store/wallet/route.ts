@@ -1,3 +1,4 @@
+import { labayakBankAccounts } from "../../../lib/bank"
 import type {
   AuthenticatedMedusaRequest,
   MedusaResponse,
@@ -31,22 +32,8 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
       pending_amount: pending.reduce((sum, p) => sum + Number(p.amount), 0),
     },
     transactions,
-    bank_accounts: bankAccounts(),
+    bank_accounts: labayakBankAccounts(),
   })
 }
 
 /** Bank accounts agencies can transfer to, configured with LABAYAK_BANK_* env vars. */
-function bankAccounts() {
-  const name = process.env.LABAYAK_BANK_NAME
-  if (!name) {
-    return []
-  }
-  return [
-    {
-      bank_name: name,
-      account_name: process.env.LABAYAK_BANK_ACCOUNT_NAME ?? "",
-      iban: process.env.LABAYAK_BANK_IBAN ?? "",
-      account_number: process.env.LABAYAK_BANK_ACCOUNT_NUMBER ?? "",
-    },
-  ]
-}

@@ -9,6 +9,8 @@ import { redirect } from "next/navigation"
 import { format } from "date-fns"
 import { retrieveOrderGroup } from "@/lib/data/orders"
 import { OrderDetailsSection } from "@/components/sections/OrderDetailsSection/OrderDetailsSection"
+import { OrderBankTransfer } from "@/components/sections/OrderBankTransfer/OrderBankTransfer"
+import { getOrderTransfer } from "@/lib/data/order-transfer"
 
 export default function UserPage(props: {
   params: Promise<{ id: string }>
@@ -31,6 +33,7 @@ async function UserPageContent({
   const orderGroup = (await retrieveOrderGroup(id)) as any
 
   if (!user) return redirect("/login")
+  const transfer = orderGroup?.id ? await getOrderTransfer(orderGroup.id) : null
 
   return (
     <main className="container">
@@ -57,6 +60,13 @@ async function UserPageContent({
               </span>
             </p>
           </div>
+          {transfer ? (
+            <OrderBankTransfer
+              orderGroupId={orderGroup.id}
+              transfer={transfer.transfer!}
+              bankAccounts={transfer.bank_accounts}
+            />
+          ) : null}
           <OrderDetailsSection orderGroup={orderGroup} />
         </div>
       </div>

@@ -60,7 +60,9 @@ export async function signup(formData: FormData) {
     email: formData.get('email') as string,
     first_name: formData.get('first_name') as string,
     last_name: formData.get('last_name') as string,
-    phone: formData.get('phone') as string
+    phone: formData.get('phone') as string,
+    // Agents site only; the backend marks the account as an agency itself.
+    ...(formData.get('company_name') ? { company_name: formData.get('company_name') as string } : {})
   };
 
   try {

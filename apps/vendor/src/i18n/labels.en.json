@@ -1,0 +1,173 @@
+{
+  "general": {
+    "store": "Team"
+  },
+  "app": {
+    "search": {
+      "description": "Search your entire team, including orders, products, customers, and more."
+    },
+    "keyboardShortcuts": {
+      "settings": {
+        "goToStore": "Team"
+      }
+    },
+    "menus": {
+      "store": {
+        "label": "Team",
+        "storeSettings": "Team settings",
+        "editStore": "Edit Team",
+        "switchStore": "Switch team"
+      }
+    },
+    "nav": {
+      "main": {
+        "store": "Team",
+        "storeSettings": "Team settings"
+      }
+    }
+  },
+  "seller": {
+    "domain": "Team"
+  },
+  "offers": {
+    "fields": {
+      "store": "Team",
+      "leadtimeHint": "Business days you need before you ship this offer. Leave empty to use your team default.",
+      "storeDefault": "Team default"
+    },
+    "validation": {
+      "noCurrencies": "No regions are assigned to your team yet, so no currencies are available for pricing."
+    }
+  },
+  "giftCards": {
+    "createGiftCardHint": "Manually create a gift card that can be used as a payment method in your team."
+  },
+  "stockLocations": {
+    "list": {
+      "description": "Manage your team's stock locations and shipping options."
+    }
+  },
+  "users": {
+    "inviteUserHint": "Invite a new user to your team."
+  },
+  "store": {
+    "domain": "Team",
+    "manageYourStoresDetails": "Manage your team's details",
+    "editStore": "Edit team",
+    "handleTooltip": "The handle becomes the URL slug for your team. Leave empty to auto-generate from the name.",
+    "profileCompletion": {
+      "title": "Complete team profile",
+      "steps": {
+        "storeDetails": "Add team details"
+      }
+    },
+    "alert": {
+      "pendingApproval": {
+        "title": "Team request",
+        "description": "Team request has been submitted successfully. Once the Admin reviews it, you'll receive a notification in your panel."
+      },
+      "suspended": {
+        "title": "Your team has been suspended",
+        "description": "Your team has been suspended by the platform administrator. Please contact support for more information."
+      },
+      "terminated": {
+        "title": "Your team has been terminated",
+        "description": "Your team has been permanently terminated by the platform administrator. Please contact support for more information."
+      }
+    },
+    "removeCurrencyWarning_one": "You are about to remove {{count}} currency from your team. Ensure that you have removed all prices using the currency before proceeding.",
+    "removeCurrencyWarning_other": "You are about to remove {{count}} currencies from your team. Ensure that you have removed all prices using the currencies before proceeding.",
+    "removeLocaleWarning_one": "You are about to remove {{count}} locale from your team. Any translation using this locale will be removed.",
+    "removeLocaleWarning_other": "You are about to remove {{count}} locales from your team. Any translation using these locales will be removed.",
+    "currencyAlreadyAdded": "The currency has already been added to your team.",
+    "localeAlreadyAdded": "The locale has already been added to your team.",
+    "address": {
+      "edit": {
+        "description": "Update the address for your team."
+      }
+    },
+    "paymentDetails": {
+      "edit": {
+        "description": "Update the payment details for your team."
+      }
+    },
+    "professionalDetails": {
+      "edit": {
+        "description": "Update the company details for your team."
+      }
+    },
+    "timeOff": {
+      "empty": {
+        "message": "This team doesn't have scheduled time off"
+      },
+      "create": {
+        "description": "Schedule a time off period for your team."
+      },
+      "fields": {
+        "lastDayHint": "Leave empty to keep the team closed indefinitely"
+      }
+    },
+    "toast": {
+      "update": "Team successfully updated",
+      "currenciesRemoved": "Removed currencies from the team successfully",
+      "localesRemoved": "Removed locales from the team successfully"
+    }
+  },
+  "storeSelect": {
+    "title": "Select a team",
+    "subtitle": "Choose a team to continue.",
+    "addNewStore": "Add new team"
+  },
+  "login": {
+    "hint": "Log in to your team account.",
+    "notSellerYet": "Don't have a team yet? <0>Create an account</0>"
+  },
+  "register": {
+    "hint": "Enter your details and create a password to set up your team account."
+  },
+  "onboarding": {
+    "storeSetup": {
+      "title": "Setup your team",
+      "subtitle": "Specify the details of your team",
+      "storeName": "Team name",
+      "storeNamePlaceholder": "My Team",
+      "storeEmail": "Team email",
+      "storeEmailHint": "Public contact email for your team",
+      "currencyHint": "Cannot be changed after team is created",
+      "descriptionPlaceholder": "A description of your team"
+    },
+    "detailsSetup": {
+      "professionalSubtitle": "Professional team information",
+      "isProfessional": "Professional team"
+    },
+    "submitted": {
+      "description": "Your team account has been created and is pending approval. We'll notify you at {{email}} once your team is reviewed.",
+      "hint": "In the meantime, you can select your team and complete your setup."
+    },
+    "wizard": {
+      "steps": {
+        "store": "Team Details"
+      },
+      "store": {
+        "title": "Enter your team details",
+        "handleTooltip": "The handle becomes the URL slug for your team. Use lowercase letters, numbers and hyphens.",
+        "handlePlaceholder": "my-team",
+        "currencyHint": "Cannot be changed after team is created"
+      },
+      "company": {
+        "subtitle": "Professional team information"
+      },
+      "preview": {
+        "description": "Your all-in-one team portal for managing your team, products, orders, and payouts."
+      }
+    }
+  },
+  "permissions": {
+    "resources": {
+      "seller": "Team",
+      "seller_member": "Team Member",
+      "store": "Team",
+      "store_locale": "Team Locale"
+    }
+  }
+}

@@ -1,12 +1,7 @@
-import type {
-  AuthenticatedMedusaRequest,
-  MedusaResponse,
-} from "@medusajs/framework/http"
+import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { WALLET_MODULE, WalletModuleService } from "../../../../../modules/wallet"
-import { adjustWalletWorkflow } from "../../../../../workflows/wallet"
-import type { AdminAdjustWalletType } from "../../../../validators/wallet"
 
-/** One agency's wallet with its statement. */
+/** One agent's wallet with its statement (read-only: the admin monitors, the agent's department approves top-ups). */
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const walletService: WalletModuleService = req.scope.resolve(WALLET_MODULE)
   const [wallet] = await walletService.listWallets({
@@ -19,21 +14,4 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
       )
     : []
   res.json({ wallet: wallet ?? null, transactions })
-}
-
-/** Manual credit or debit with a mandatory note (shows on the agency's statement). */
-export async function POST(
-  req: AuthenticatedMedusaRequest<AdminAdjustWalletType>,
-  res: MedusaResponse
-) {
-  const { result } = await adjustWalletWorkflow(req.scope).run({
-    input: {
-      customer_id: req.params.customer_id,
-      type: req.validatedBody.type,
-      amount: req.validatedBody.amount,
-      note: req.validatedBody.note,
-      created_by: req.auth_context.actor_id,
-    },
-  })
-  res.json(result)
 }

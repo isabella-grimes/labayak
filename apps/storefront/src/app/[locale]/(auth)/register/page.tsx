@@ -4,6 +4,7 @@ import { RegisterForm } from '@/components/molecules/RegisterForm/RegisterForm';
 import { retrieveCustomer } from "@/lib/data/customer"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
+import { IS_AGENTS_SITE } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "Register",
@@ -19,6 +20,7 @@ export default function RegisterPage() {
 }
 
 async function RegisterPageContent() {
+  if (IS_AGENTS_SITE) redirect("/login")
   const user = await retrieveCustomer()
 
   if (user) {

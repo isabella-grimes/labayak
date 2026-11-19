@@ -411,6 +411,22 @@
           "enumItems": [],
           "mappedType": "boolean"
         },
+        "channel": {
+          "name": "channel",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'b2b'",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "wallet_transaction_id": {
           "name": "wallet_transaction_id",
           "type": "text",

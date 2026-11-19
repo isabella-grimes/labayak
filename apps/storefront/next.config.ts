@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // The agents site (B2B) builds from the same code into its own folder, so
+  // both sites can run side by side (see the *:agents scripts).
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   cacheComponents: true,
   partialPrefetching: true,
   output: "standalone",

@@ -27,7 +27,9 @@ export const registerFormSchema = z.object({
     .string()
     .min(6, 'Please enter phone number')
     .regex(/^\+?\d+$/, { message: 'Mobile phone must contain digits only' })
-    .max(20, 'Phone number must contain up to 20 characters')
+    .max(20, 'Phone number must contain up to 20 characters'),
+  // Required on the agents site only (checked in the form).
+  companyName: z.string().max(120).optional()
 });
 
 export type RegisterFormData = z.infer<typeof registerFormSchema>;

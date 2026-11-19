@@ -44,6 +44,8 @@ const HotelBooking = model
     supplier_booking_id: model.text().nullable(),
     hotel_confirmation_code: model.text().nullable(),
     sandbox: model.boolean().default(true),
+    // Which site booked it: "b2b" (agents) or "b2c" (customers).
+    channel: model.text().default("b2b"),
 
     wallet_transaction_id: model.text().nullable(),
     refund_amount: model.bigNumber().nullable(),

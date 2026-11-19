@@ -3,9 +3,13 @@
  * bg-primary, text-primary, border, bg-action… so every page follows.
  * The theme is set on <html data-theme="light|dark"> by an inline script
  * before first paint (no flash), from the visitor's choice or their OS.
+ *
+ * Both themes are the sky seen from above: a sea of clouds in daylight
+ * (light) or moonlight (dark), drifting slowly behind the whole site. The
+ * cloud tiles are built by tools/build-sky.py.
  */
 
-/* ── Cloudy Day (light) ─ soft overcast sky: cloud white, sky blue, slate text */
+/* ── Cloudy Day (light) ─ above the clouds by day: cloud white, sky blue, slate text */
 :root,
 [data-theme="light"] {
   color-scheme: light;
@@ -31,7 +35,7 @@
   --bg-action-tertiary-pressed: rgba(23, 37, 58, 0.18);
 
   --content-primary: 23, 37, 58;          /* slate navy */
-  --content-secondary: 90, 108, 130;      /* cloud shadow grey-blue */
+  --content-secondary: 74, 92, 116;       /* cloud shadow grey-blue (4.5:1 on the cloud gaps) */
   --content-tertiary: 255, 255, 255;
   --content-action-primary: 46, 104, 168;
   --content-action-primary-hover: 37, 88, 145;
@@ -43,101 +47,171 @@
   --border-primary: 216, 227, 238;
   --border-secondary: 120, 140, 165;
   --border-action: 46, 104, 168;
+
+  --sky-base: 220, 231, 243;              /* average of the day cloud deck */
 }
 
-/* ── Storm Night (dark) ─ from the lightning-over-the-sea photo:
- * indigo storm sky, lightning lavender, lighthouse green, dark sea. */
+/* ── Cloudy Night (dark) ─ above the clouds by moonlight: true black and
+ * neutral greys, no blue cast; the gold of the Labayak mark is the only
+ * accent. Text is 4.5:1 or better throughout, clouds included. */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-primary: 22, 19, 44;               /* night storm sky */
-  --bg-secondary: 30, 26, 58;
-  --bg-tertiary: 238, 235, 255;           /* inverse: lightning white */
-  --bg-component-primary: 36, 31, 70;     /* cloud mass */
-  --bg-component-primary-hover: 46, 40, 88;
-  --bg-component-primary-pressed: 56, 49, 104;
-  --bg-component-secondary: 41, 36, 78;
-  --bg-component-secondary-hover: 52, 46, 96;
-  --bg-component-secondary-pressed: 64, 57, 112;
+  --bg-primary: 10, 10, 10;               /* page */
+  --bg-secondary: 17, 17, 17;             /* bands, panels */
+  --bg-tertiary: 240, 240, 240;           /* inverse */
+  --bg-component-primary: 24, 24, 24;     /* cards, fields */
+  --bg-component-primary-hover: 32, 32, 32;
+  --bg-component-primary-pressed: 40, 40, 40;
+  --bg-component-secondary: 28, 28, 28;
+  --bg-component-secondary-hover: 36, 36, 36;
+  --bg-component-secondary-pressed: 44, 44, 44;
 
-  --bg-action-primary: 185, 166, 255;     /* lightning lavender */
-  --bg-action-primary-hover: 205, 192, 255;
-  --bg-action-primary-pressed: 160, 138, 240;
-  --bg-action-secondary: rgba(238, 235, 255, 0.06);
-  --bg-action-secondary-hover: rgba(238, 235, 255, 0.12);
-  --bg-action-secondary-pressed: rgba(238, 235, 255, 0.2);
-  --bg-action-tertiary: rgba(238, 235, 255, 0.06);
-  --bg-action-tertiary-hover: rgba(238, 235, 255, 0.12);
-  --bg-action-tertiary-pressed: rgba(238, 235, 255, 0.2);
+  --bg-action-primary: 212, 175, 90;      /* Labayak gold */
+  --bg-action-primary-hover: 226, 194, 118;
+  --bg-action-primary-pressed: 190, 152, 68;
+  --bg-action-secondary: rgba(255, 255, 255, 0.06);
+  --bg-action-secondary-hover: rgba(255, 255, 255, 0.1);
+  --bg-action-secondary-pressed: rgba(255, 255, 255, 0.16);
+  --bg-action-tertiary: rgba(255, 255, 255, 0.06);
+  --bg-action-tertiary-hover: rgba(255, 255, 255, 0.1);
+  --bg-action-tertiary-pressed: rgba(255, 255, 255, 0.16);
 
-  --bg-positive-primary: 62, 230, 160;    /* lighthouse green */
-  --bg-positive-primary-hover: 92, 238, 178;
-  --bg-positive-primary-pressed: 40, 200, 136;
-  --bg-positive-secondary: 18, 60, 52;
-  --bg-positive-secondary-hover: 24, 76, 66;
-  --bg-positive-secondary-pressed: 30, 92, 80;
+  --bg-positive-primary: 62, 214, 150;
+  --bg-positive-primary-hover: 92, 226, 170;
+  --bg-positive-primary-pressed: 40, 190, 128;
+  --bg-positive-secondary: 14, 46, 34;
+  --bg-positive-secondary-hover: 18, 58, 43;
+  --bg-positive-secondary-pressed: 22, 70, 52;
   --bg-negative-primary: 255, 120, 130;
   --bg-negative-primary-hover: 255, 146, 154;
   --bg-negative-primary-pressed: 230, 96, 108;
-  --bg-negative-secondary: 72, 24, 40;
-  --bg-negative-secondary-hover: 88, 30, 48;
-  --bg-negative-secondary-pressed: 104, 36, 56;
-  --bg-warning-primary: 255, 196, 102;    /* lighthouse lamp */
+  --bg-negative-secondary: 60, 20, 24;
+  --bg-negative-secondary-hover: 74, 26, 30;
+  --bg-negative-secondary-pressed: 88, 32, 37;
+  --bg-warning-primary: 255, 196, 102;
   --bg-warning-primary-hover: 255, 210, 136;
   --bg-warning-primary-pressed: 236, 176, 80;
-  --bg-warning-secondary: 66, 50, 22;
-  --bg-warning-secondary-hover: 80, 62, 28;
-  --bg-warning-secondary-pressed: 94, 74, 34;
-  --bg-disabled: 52, 47, 88;
+  --bg-warning-secondary: 56, 42, 18;
+  --bg-warning-secondary-hover: 70, 53, 23;
+  --bg-warning-secondary-pressed: 84, 64, 28;
+  --bg-disabled: 38, 38, 38;
 
-  --content-primary: 238, 235, 255;       /* lightning white */
-  --content-secondary: 168, 161, 207;     /* storm haze */
-  --content-tertiary: 22, 19, 44;
-  --content-action-primary: 185, 166, 255;
-  --content-action-primary-hover: 205, 192, 255;
-  --content-action-primary-pressed: 160, 138, 240;
-  --content-action-on-primary: 22, 19, 44;
-  --content-action-on-secondary: 238, 235, 255;
-  --content-action-on-tertiary: 22, 19, 44;
-  --content-positive-primary: 110, 240, 190;
-  --content-positive-on-primary: 10, 40, 32;
-  --content-positive-on-secondary: 110, 240, 190;
+  --content-primary: 237, 237, 237;
+  --content-secondary: 163, 163, 163;
+  --content-tertiary: 10, 10, 10;
+  --content-action-primary: 222, 188, 110;
+  --content-action-primary-hover: 236, 206, 140;
+  --content-action-primary-pressed: 200, 165, 85;
+  --content-action-on-primary: 10, 10, 10;
+  --content-action-on-secondary: 237, 237, 237;
+  --content-action-on-tertiary: 10, 10, 10;
+  --content-positive-primary: 110, 230, 180;
+  --content-positive-on-primary: 6, 32, 22;
+  --content-positive-on-secondary: 110, 230, 180;
   --content-negative-primary: 255, 150, 158;
   --content-negative-on-primary: 40, 10, 16;
   --content-negative-on-secondary: 255, 170, 176;
   --content-warning-primary: 255, 210, 136;
   --content-warning-on-primary: 50, 34, 8;
   --content-warning-on-secondary: 255, 210, 136;
-  --content-disabled: 110, 104, 150;
+  --content-disabled: 105, 105, 105;
 
-  --border-primary: 57, 51, 104;
-  --border-secondary: 120, 112, 180;
-  --border-action: 185, 166, 255;
+  --border-primary: 38, 38, 38;
+  --border-secondary: 82, 82, 82;
+  --border-action: 212, 175, 90;
   --border-negative-primary: 255, 120, 130;
-  --border-negative-secondary: 110, 40, 58;
-  --border-positive-primary: 62, 230, 160;
-  --border-positive-secondary: 30, 92, 80;
+  --border-negative-secondary: 100, 36, 44;
+  --border-positive-primary: 62, 214, 150;
+  --border-positive-secondary: 22, 80, 58;
   --border-warning-primary: 255, 196, 102;
   --border-warning-secondary: 94, 74, 34;
-  --border-disabled: 72, 66, 112;
+  --border-disabled: 50, 50, 50;
+
+  --sky-base: 24, 25, 28;                 /* average of the night cloud deck */
 }
 
-/* A faint storm glow behind the page in dark mode. */
-[data-theme="dark"] body {
-  background-image:
-    radial-gradient(1200px 500px at 15% -10%, rgba(120, 100, 220, 0.18), transparent 60%),
-    radial-gradient(900px 400px at 85% -20%, rgba(62, 230, 160, 0.07), transparent 60%);
-  background-attachment: fixed;
+/* ── Sky from above ──────────────────────────────────────────────────────
+ * Two fixed layers behind everything: the cloud deck, and thin high cloud
+ * drifting a little faster on top for depth. They move by transform only
+ * (composited, no repaint) and stand still for reduced motion. Only the
+ * active theme's images are downloaded. */
+.labayak-sky {
+  --sky-tile: 1600px;
+  background-color: rgb(var(--sky-base));
+  isolation: isolate;
+}
+@media (max-width: 768px) {
+  .labayak-sky {
+    --sky-tile: 1100px;
+  }
+}
+.labayak-sky::before,
+.labayak-sky::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: repeat;
+  background-size: var(--sky-tile) var(--sky-tile);
+}
+.labayak-sky::before {
+  inset: 0 0 0 calc(var(--sky-tile) * -1);
+  background-image: url("./sky/clouds-day.webp");
+}
+.labayak-sky::after {
+  inset: calc(var(--sky-tile) * -1) 0 0 calc(var(--sky-tile) * -1);
+  background-image: url("./sky/wisps-day.webp");
+}
+[data-theme="dark"] .labayak-sky::before {
+  background-image: url("./sky/clouds-night.webp");
+}
+[data-theme="dark"] .labayak-sky::after {
+  background-image: url("./sky/wisps-night.webp");
+}
+@media (prefers-reduced-motion: no-preference) {
+  .labayak-sky::before {
+    animation: labayak-sky-drift 300s linear infinite;
+    will-change: transform;
+  }
+  .labayak-sky::after {
+    animation: labayak-sky-wisps 180s linear infinite;
+    will-change: transform;
+  }
+}
+@keyframes labayak-sky-drift {
+  to {
+    transform: translate3d(var(--sky-tile), 0, 0);
+  }
+}
+@keyframes labayak-sky-wisps {
+  to {
+    transform: translate3d(var(--sky-tile), var(--sky-tile), 0);
+  }
+}
+
+/* Frosted panes over the sky: the header and the footer boxes. */
+.labayak-glass,
+.labayak-footer .border {
+  background-color: rgba(var(--bg-primary), 0.74);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  backdrop-filter: blur(16px) saturate(1.1);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .labayak-glass,
+  .labayak-footer .border {
+    background-color: rgba(var(--bg-primary), 0.95);
+  }
 }
 
 /* Status colours used as utility classes (badges, notices) — retuned for the
  * dark palette so they stay readable instead of glowing light boxes. */
 [data-theme="dark"] .bg-white { background-color: rgb(var(--bg-component-primary)); }
 [data-theme="dark"] .bg-black { background-color: rgba(0, 0, 0, 0.6); }
-[data-theme="dark"] .bg-emerald-50 { background-color: rgba(62, 230, 160, 0.1); }
-[data-theme="dark"] .border-emerald-200 { border-color: rgba(62, 230, 160, 0.3); }
+[data-theme="dark"] .bg-emerald-50 { background-color: rgba(62, 214, 150, 0.1); }
+[data-theme="dark"] .border-emerald-200 { border-color: rgba(62, 214, 150, 0.3); }
 [data-theme="dark"] .text-emerald-700,
-[data-theme="dark"] .text-emerald-800 { color: rgb(110, 240, 190); }
+[data-theme="dark"] .text-emerald-800 { color: rgb(110, 230, 180); }
 [data-theme="dark"] .bg-emerald-700 { background-color: rgb(30, 150, 110); }
 [data-theme="dark"] .bg-amber-50 { background-color: rgba(255, 196, 102, 0.1); }
 [data-theme="dark"] .border-amber-200 { border-color: rgba(255, 196, 102, 0.3); }
@@ -158,3 +232,44 @@
     transition: background-color 250ms ease, color 250ms ease, border-color 250ms ease !important;
   }
 }
+
+/* ── Marketplace homepage ─────────────────────────────────────────────── */
+/* The hero opens onto the clouds: a veil behind the text, clear sky beyond. */
+.labayak-hero {
+  background: linear-gradient(90deg, rgba(var(--bg-primary), 0.86) 0%, rgba(var(--bg-primary), 0.5) 50%, rgba(var(--bg-primary), 0.06) 100%);
+}
+[dir="rtl"] .labayak-hero {
+  background: linear-gradient(270deg, rgba(var(--bg-primary), 0.86) 0%, rgba(var(--bg-primary), 0.5) 50%, rgba(var(--bg-primary), 0.06) 100%);
+}
+
+/* Fade-up on scroll: transform and opacity only, no JavaScript. Browsers
+ * without scroll timelines simply show the content. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: labayak-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+  .lift {
+    transition: transform 0.2s ease;
+  }
+  .lift:hover {
+    transform: translateY(-3px);
+  }
+}
+@keyframes labayak-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Info toasts: neutral in dark mode. */
+[data-theme="dark"] .bg-blue-100 { background-color: rgb(var(--bg-component-secondary)); }
+[data-theme="dark"] .text-blue-900 { color: rgb(var(--content-primary)); }

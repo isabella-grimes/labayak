@@ -1,3 +1,4 @@
+import { settings } from "../settings"
 /** Holy sites used as the centre of Umrah hotel searches. */
 export const CITIES = {
   makkah: { latitude: 21.4225, longitude: 39.8262, radius: 3000 },
@@ -5,12 +6,23 @@ export const CITIES = {
 } as const
 export type CityKey = keyof typeof CITIES
 
-export const markupPercent = () => {
-  const v = Number(process.env.HOTEL_MARKUP_PERCENT ?? 8)
-  return Number.isFinite(v) && v >= 0 && v <= 100 ? v : 8
+/**
+ * Labayak's margin on hotels, per site: agencies (b2b) get trade prices,
+ * the public site (b2c) a retail markup.
+ */
+export const markupPercent = (mode: "b2b" | "b2c" = "b2b") => {
+  // Set in Admin → Integrations; otherwise the server's .env, then the default.
+  const saved = mode === "b2c" ? settings().hotels.markup_b2c : settings().hotels.markup_b2b
+  if (saved !== null) return saved
+  const [raw, fallback] =
+    mode === "b2c"
+      ? [process.env.HOTEL_MARKUP_PERCENT_B2C, 15]
+      : [process.env.HOTEL_MARKUP_PERCENT, 8]
+  const v = Number(raw ?? fallback)
+  return Number.isFinite(v) && v >= 0 && v <= 100 ? v : fallback
 }
 
-/** Agency price = LiteAPI net price + Labayak markup, rounded to halalas. */
+/** Buyer price = LiteAPI net price + Labayak markup, rounded to halalas. */
 export const sellPrice = (net: number, pct = markupPercent()) =>
   Math.round(net * (1 + pct / 100) * 100) / 100
 
