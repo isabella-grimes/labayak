@@ -1,4 +1,5 @@
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
+import { allowedPaymentProviders, DEFAULT_SETTINGS } from "../settings"
 
 /**
  * Labayak runs two storefronts on one backend:
@@ -12,11 +13,13 @@ export type ChannelMode = "b2b" | "b2c"
 
 export const AGENCY_GROUP_NAME = "Agencies"
 
-/** Payment providers each site may use. Checked again at cart completion. */
-export const PAYMENT_PROVIDERS_BY_MODE: Record<ChannelMode, string[]> = {
-  b2b: ["pp_wallet_wallet"],
-  b2c: ["pp_wallet_wallet", "pp_stripe_stripe", "pp_tabby_tabby", "pp_tamara_tamara", "pp_bank_transfer_bank_transfer"],
-}
+/**
+ * Payment providers each site may use, as set in Admin → Integrations
+ * (defaults: agents site wallet only; customer site everything).
+ * Checked again at cart completion.
+ */
+export const PAYMENT_PROVIDERS_BY_MODE: Record<ChannelMode, string[]> = DEFAULT_SETTINGS.payments
+export { allowedPaymentProviders }
 
 const cache = new Map<string, { mode: ChannelMode; at: number }>()
 

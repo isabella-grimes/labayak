@@ -18,7 +18,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
     city: q.city,
     checkin: q.checkin,
     checkout: q.checkout,
-    occupancies: q.rooms.map((adults) => ({ adults })),
+    occupancies: q.rooms.map((r) => (r.children.length ? { adults: r.adults, children: r.children } : { adults: r.adults })),
     language: q.lang,
     markup: markupPercent(await getRequestMode(req as any)),
   })

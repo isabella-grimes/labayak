@@ -6,6 +6,7 @@ import { LocaleProvider } from "@/components/providers/Locale/LocaleProvider"
 import { listCountryCodes } from "@/lib/data/regions"
 import { I18nProvider } from "@/i18n/I18nProvider"
 import { getLang } from "@/i18n/server"
+import { PluginScripts } from "@/components/providers/PluginScripts/PluginScripts"
 
 const DEFAULT_REGION = process.env.NEXT_PUBLIC_DEFAULT_REGION || "us"
 
@@ -32,6 +33,7 @@ export default async function LocaleLayout({
         <LanguageBoundary>
           {children}
           <CartDrawer />
+          <PluginScripts />
         </LanguageBoundary>
       </Suspense>
     </LocaleProvider>

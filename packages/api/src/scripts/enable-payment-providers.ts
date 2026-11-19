@@ -1,9 +1,9 @@
 import type { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { updateRegionsWorkflow } from "@medusajs/medusa/core-flows"
-import { PAYMENT_PROVIDERS_BY_MODE } from "../lib/channels"
+import { PAYMENT_METHODS } from "../lib/settings"
 
-const ALL_LABAYAK_PROVIDERS = [...new Set(Object.values(PAYMENT_PROVIDERS_BY_MODE).flat())]
+const ALL_LABAYAK_PROVIDERS = PAYMENT_METHODS.map((m) => m.id) as string[]
 
 /**
  * Turns on every configured Labayak payment method (wallet, bank transfer, and
