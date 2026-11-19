@@ -10,7 +10,10 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminUpdatePackageTyp
   const { action } = req.validatedBody
   const update: Record<string, unknown> = { id: p.id }
   if (action === "publish") {
-    if (!["submitted", "accepted", "unpublished"].includes(p.status)) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This package can't be published")
+    // Only a package the agency already priced (cost per seat fixed) can go back on the site.
+    if (p.status !== "unpublished" || p.cost_per_seat == null) {
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Only a package the agency has published before can be put back on the site")
+    }
     Object.assign(update, { status: "published", published_at: new Date() })
   } else if (action === "unpublish") {
     Object.assign(update, { status: "unpublished", featured: false })

@@ -27,6 +27,5 @@
   },
   "include": [
     "vite.config.ts",
-    "mercur.config.ts"
-  ]
+    "mercur.config.ts", "../../tools/*.ts"]
 }

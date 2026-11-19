@@ -1,3 +1,4 @@
+import { HajjFacts, TripBadge } from "@/components/sections/Packages/Hajj"
 import { Suspense } from "react"
 import { notFound } from "next/navigation"
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
@@ -31,6 +32,7 @@ async function Content({ params }: { params: Params }) {
     <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
       <section data-testid="package-detail">
         <p className="label-md text-secondary">{t("pk.detail.from")} {[p.origin_city, countryName(p.origin_country, lang)].filter(Boolean).join(", ")}</p>
+        <div className="mt-1"><TripBadge type={p.trip_type} year={p.hajj_season?.year ?? p.hajj_year} hijri={p.hajj_season?.hijri} t={t} /></div>
         <h1 className="heading-xl text-primary">{pick(lang, p.title, p.title_ar)}</h1>
         {p.agency_name ? <p className="label-md text-secondary">{t("pk.list.by", { agency: p.agency_name })}</p> : null}
         <dl className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -38,6 +40,7 @@ async function Content({ params }: { params: Params }) {
           <div className="rounded-sm bg-component-secondary p-4"><dt className="label-sm text-secondary">{t("pk.detail.returns")}</dt><dd className="label-md font-semibold text-primary">{fmtDay(p.return_date, lang)}</dd></div>
           <div className="rounded-sm bg-component-secondary p-4"><dt className="label-sm text-secondary">{t("pk.detail.dates")}</dt><dd className="label-md font-semibold text-primary">{t("pk.list.nights", { m: p.nights_makkah, d: p.nights_madinah })}</dd></div>
         </dl>
+        {p.trip_type === "hajj" ? <HajjFacts details={p.hajj_details} season={p.hajj_season} t={t} lang={lang} /> : null}
         {pick(lang, p.description, p.description_ar) ? <p className="label-md mt-5 whitespace-pre-line text-primary">{pick(lang, p.description, p.description_ar)}</p> : null}
         <h2 className="heading-md mb-3 mt-8 text-primary">{t("pk.detail.includes")}</h2>
         <ul className="space-y-2">

@@ -2,6 +2,7 @@ import { Suspense } from "react"
 import {
   ClosingCta,
   FeaturedPackages,
+  HajjBand,
   HowItWorks,
   MarketplaceHero,
   MarketplacePreview,
@@ -143,6 +144,7 @@ export default async function Home({
       </Suspense>
       <Suspense fallback={null}>
         <FeaturedPackages />
+        <HajjBand />
       </Suspense>
       <Suspense fallback={null}>
         <StatsBar />

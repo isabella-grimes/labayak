@@ -31,6 +31,9 @@ export type AgentPackage = {
   return_date: string | null;
   nights_makkah: number;
   nights_madinah: number;
+  trip_type: TripType;
+  hajj_year: number | null;
+  hajj_details: HajjDetails | null;
   price_per_person: number | null;
   seats_total: number;
   seats_sold: number;
@@ -39,10 +42,20 @@ export type AgentPackage = {
   lead_provider_name?: string | null;
   items: PackageItem[];
   cost_reference: number;
+  // Departments' prices: per traveller, and fixed for the whole group.
+  cost: { per_person: number; fixed: number };
+  // Fixed when the package was published (cost of one seat).
+  cost_per_seat: number | null;
   status: 'draft' | 'submitted' | 'accepted' | 'rejected' | 'published' | 'unpublished' | 'closed';
   featured: boolean;
   provider_note: string | null;
 };
+
+export type TripType = 'umrah' | 'hajj';
+export type HajjClass = 'economy' | 'standard' | 'premium' | 'vip';
+export type HajjDetails = { class?: HajjClass | null; mina_camp?: string | null; shifting?: boolean | null; nights_aziziyah?: number | null };
+// Expected Hajj days (Umm al-Qura), confirmed by the moon sighting.
+export type HajjSeason = { year: number; hijri: number; start: string; arafah: string; end: string };
 
 export type PublicPackage = {
   id: string;
@@ -57,6 +70,10 @@ export type PublicPackage = {
   return_date: string | null;
   nights_makkah: number;
   nights_madinah: number;
+  trip_type: TripType;
+  hajj_year: number | null;
+  hajj_details: HajjDetails | null;
+  hajj_season: HajjSeason | null;
   price_per_person: number;
   currency_code: string;
   seats_left: number;
@@ -80,7 +97,7 @@ export type PackageBooking = {
   payment_method: 'card' | 'bank_transfer';
   payment_status: 'unpaid' | 'submitted' | 'confirmed' | 'rejected';
   payment_reference: string | null;
-  status: 'pending' | 'confirmed' | 'documents' | 'with_provider' | 'completed' | 'cancelled';
+  status: 'pending' | 'confirmed' | 'assigned' | 'in_progress' | 'documents' | 'with_provider' | 'completed' | 'cancelled';
   admin_note: string | null;
   agent_note?: string | null;
   created_at: string;
@@ -169,22 +186,91 @@ export async function deleteAgentPackage(id: string) {
   return r;
 }
 
+export type AgentSale = {
+  id: string;
+  package_title: string | null;
+  lead_name: string;
+  email: string | null;
+  phone: string | null;
+  nationality: string | null;
+  travellers: number;
+  price_per_person: number;
+  total: number;
+  agency_profit: number | null;
+  profit_credited: boolean;
+  currency_code: string;
+  payment_method: 'card' | 'bank_transfer';
+  payment_status: 'unpaid' | 'submitted' | 'confirmed' | 'rejected';
+  status: string;
+  confirmed_at: string | null;
+  created_at: string;
+};
+
 export async function listAgentBookings() {
-  return api<{ bookings: PackageBooking[] }>('/store/agent/bookings', { auth: true });
+  return api<{ bookings: AgentSale[] }>('/store/agent/bookings', { auth: true });
 }
 
-export async function updateAgentBooking(id: string, status: 'documents' | 'with_provider', agent_note?: string) {
-  const r = await api(`/store/agent/bookings/${id}`, { method: 'POST', body: { status, agent_note: agent_note || undefined }, auth: true });
-  revalidatePath('/[locale]/agent/bookings', 'page');
+export type AgentPurchase = {
+  id: string;
+  package_id: string;
+  package_title: string | null;
+  agency_name: string | null;
+  items: PackageItem[];
+  travellers: number;
+  group_name: string | null;
+  departure_date: string | null;
+  return_date: string | null;
+  cost_total: number;
+  currency_code: string;
+  payment_method: 'wallet' | 'bank_transfer';
+  payment_status: 'unpaid' | 'submitted' | 'confirmed' | 'rejected';
+  payment_reference: string | null;
+  bank_name: string | null;
+  status: 'pending' | 'paid' | 'assigned' | 'in_progress' | 'completed' | 'cancelled';
+  admin_note: string | null;
+  paid_at: string | null;
+  created_at: string;
+};
+
+export type BankAccount = { bank_name: string; account_name: string; iban: string; account_number: string };
+
+export async function purchasePackage(id: string, body: { travellers: number; payment_method: 'wallet' | 'bank_transfer'; group_name?: string | null }) {
+  const r = await api<{ purchase: AgentPurchase; bank_accounts: BankAccount[] }>(`/store/agent/packages/${id}/purchase`, { method: 'POST', body, auth: true });
+  if (r.ok) {
+    revalidatePath('/[locale]/agent', 'layout');
+  }
   return r;
 }
 
-/* ── Customers ────────────────────────────────────────────────────────── */
+export async function listAgentPurchases() {
+  return api<{ purchases: AgentPurchase[] }>('/store/agent/purchases', { auth: true });
+}
 
-export async function listPackages(params: { country?: string; city?: string; q?: string; sort?: string } = {}) {
+export async function getAgentPurchase(id: string) {
+  return api<{ purchase: AgentPurchase; bank_accounts: BankAccount[]; progress: { id: string; status: string; items: string[] }[] }>(`/store/agent/purchases/${id}`, { auth: true });
+}
+
+export async function purchaseAction(id: string, body: { action: 'bank_transfer'; bank_name: string; reference: string } | { action: 'cancel' }) {
+  const r = await api<{ purchase: AgentPurchase }>(`/store/agent/purchases/${id}`, { method: 'POST', body, auth: true });
+  if (r.ok) revalidatePath('/[locale]/agent', 'layout');
+  return r;
+}
+
+export type AgentDashboard = {
+  wallet_balance: number;
+  sales: { bookings: number; travellers: number; revenue: number; profit: number; awaiting_payment: number; by_month: { month: string; sales: number; revenue: number; profit: number }[] };
+  purchases: { count: number; travellers: number; spent: number; awaiting_payment: number };
+  packages: { draft: number; published: number; unpublished: number; seats_sold: number };
+};
+
+export async function getAgentDashboard() {
+  return api<AgentDashboard>('/store/agent/dashboard', { auth: true });
+}
+
+export async function listPackages(params: { type?: string; country?: string; city?: string; q?: string; sort?: string } = {}) {
   const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]);
-  const r = await api<{ packages: PublicPackage[]; count: number; origins: Record<string, string[]> }>(`/store/packages?${qs}`, { auth: false });
-  return r.ok ? r.data : { packages: [], count: 0, origins: {} };
+  const r = await api<{ packages: PublicPackage[]; count: number; origins: Record<string, string[]>; types: Record<TripType, number> }>(`/store/packages?${qs}`, { auth: false });
+  return r.ok ? r.data : { packages: [], count: 0, origins: {}, types: { umrah: 0, hajj: 0 } };
 }
 
 export async function getPackage(id: string) {
@@ -206,7 +292,7 @@ export async function listMyBookings() {
   return r.ok ? r.data.bookings : null;
 }
 
-export async function bookingAction(id: string, body: { action: 'card_intent' } | { action: 'card_confirm' } | { action: 'cancel' } | { action: 'bank_transfer'; bank_name: string; reference: string }) {
+export async function bookingAction(id: string, body: { action: 'card_intent' } | { action: 'card_confirm' } | { action: 'moyasar_confirm'; payment_id: string } | { action: 'cancel' } | { action: 'bank_transfer'; bank_name: string; reference: string }) {
   const r = await api<{ booking?: PackageBooking; client_secret?: string }>(`/store/package-bookings/${id}`, { method: 'POST', body, auth: true });
   if (r.ok && body.action !== 'card_intent') revalidatePath('/[locale]/packages/bookings/[id]', 'page');
   return r;

@@ -1,20 +1,19 @@
 import { defineNavigationConfig } from "@mercurjs/dashboard-sdk"
 
 /**
- * Labayak sells Umrah services and packages, not shop products, so the
- * built-in product catalogue pages are hidden from the sidebar.
+ * Labayak's own pages come first. Every built-in admin page is shown: products, offers, inventory, orders,
+ * customers, promotions, payouts, commissions and all settings, alongside
+ * Labayak's own pages (Teams, Agents, Sales & Orders, Services…).
+ *
+ * Mercur's sellers list is relabelled "Team accounts": it is the same set of
+ * teams as Labayak's Teams page, with Mercur's own account tools.
  */
+const builtIn = ["orders", "products", "inventory", "customers", "promotions", "price-lists", "payouts"] as const
+
 export default defineNavigationConfig({
+  groups: [{ id: "marketplace", label: "Marketplace tools" }],
   items: [
-    { id: "products", hidden: true },
-    { id: "offers", hidden: true },
-    { id: "collections", hidden: true },
-    { id: "categories", hidden: true },
-    { id: "inventory", hidden: true },
-    { id: "reservations", hidden: true },
-    { id: "price-lists", hidden: true },
-    { id: "promotions", hidden: true },
-    { id: "campaigns", hidden: true },
-    { id: "reviews", hidden: true },
+    ...builtIn.map((id) => ({ id, group: "marketplace" as const })),
+    { id: "stores", label: "Team accounts", group: "marketplace" as const },
   ],
 })

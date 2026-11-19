@@ -41,6 +41,7 @@
     "@mercurjs/core": "2.4.1",
     "@mercurjs/types": "2.4.1",
     "http-proxy-middleware": "3.0.7",
+    "ioredis": "^5",
     "nodemailer": "^7"
   },
   "devDependencies": {

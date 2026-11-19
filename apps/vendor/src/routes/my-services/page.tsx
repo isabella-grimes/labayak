@@ -93,8 +93,8 @@ function AccountBanner({ status }: { status: string | null }) {
       <Text weight="plus">{pending ? "Your account is waiting for Labayak approval" : "Your account is not active"}</Text>
       <Text size="small" className="text-ui-fg-subtle">
         {pending
-          ? "Our team reviews every provider. Once approved you can list services and fees here."
-          : "Contact Labayak support to reactivate your provider account."}
+          ? "Labayak activates every team. Once active you can list services and prices here."
+          : "Contact the Labayak admin to reactivate your team."}
       </Text>
     </Container>
   )
@@ -518,7 +518,7 @@ function ListingsSection({ types, accountOpen }: { types: ProviderType[]; accoun
                         variant="transparent"
                         className="text-ui-fg-error"
                         onClick={() => {
-                          if (window.confirm(`Remove "${l.title}"? Agencies will no longer see it.`)) remove.mutate(l.id)
+                          if (window.confirm(`Remove "${l.title}"? Agents will no longer see it.`)) remove.mutate(l.id)
                         }}
                       >
                         Remove

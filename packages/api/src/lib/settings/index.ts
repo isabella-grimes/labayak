@@ -1,4 +1,5 @@
 import { PLATFORM_SETTING_MODULE, PlatformSettingModuleService } from "../../modules/platform-setting"
+import { decryptSecret, encryptSecret, isEncrypted } from "../plugins/crypto"
 
 /**
  * Integration settings the admin controls from the panel (Admin → Integrations),
@@ -62,7 +63,8 @@ function normalise(raw: any): IntegrationSettings {
   return {
     hotels: {
       enabled: raw?.hotels?.enabled ?? d.hotels.enabled,
-      api_key: typeof raw?.hotels?.api_key === "string" && raw.hotels.api_key.trim() ? raw.hotels.api_key.trim() : null,
+      // Stored encrypted (like plugin keys); older plain values still read.
+      api_key: typeof raw?.hotels?.api_key === "string" && raw.hotels.api_key.trim() ? decryptSecret(raw.hotels.api_key.trim()) : null,
       markup_b2b: pct(raw?.hotels?.markup_b2b),
       markup_b2c: pct(raw?.hotels?.markup_b2c),
     },
@@ -102,7 +104,8 @@ export const settings = () => snapshot
 
 export async function saveSettings(container: Container, next: unknown, adminId?: string) {
   const svc: PlatformSettingModuleService = container.resolve(PLATFORM_SETTING_MODULE)
-  const value = normalise(next)
+  const plain = normalise(next)
+  const value = { ...plain, hotels: { ...plain.hotels, api_key: plain.hotels.api_key && !isEncrypted(plain.hotels.api_key) ? encryptSecret(plain.hotels.api_key) : plain.hotels.api_key } }
   const [row] = await svc.listPlatformSettings({ key: KEY })
   if (row) {
     await svc.updatePlatformSettings({ id: row.id, value: value as any, updated_by: adminId ?? null })

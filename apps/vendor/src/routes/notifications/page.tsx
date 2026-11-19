@@ -8,7 +8,7 @@ import { vendorApi } from "../../lib/api"
 export const config: RouteConfig = {
   label: "Notifications",
   icon: BellAlert,
-  rank: 0,
+  rank: 3,
 }
 
 type Notification = {
@@ -61,7 +61,7 @@ export default function NotificationsPage() {
             <Heading>Notifications</Heading>
             {data?.unread ? <Badge size="2xsmall" color="blue">{data.unread} new</Badge> : null}
           </div>
-          <Text size="small" className="text-ui-fg-subtle">Package requests, bookings, approvals and reminders. Each one is also sent to your email.</Text>
+          <Text size="small" className="text-ui-fg-subtle">New orders, approvals, messages and reminders. Each one is also sent to your email.</Text>
         </div>
         {data?.unread ? (
           <Button size="small" variant="secondary" isLoading={read.isPending} onClick={() => read.mutate(undefined)}>
@@ -74,7 +74,7 @@ export default function NotificationsPage() {
       ) : error ? (
         <Text className="px-6 py-4 text-ui-fg-error">{(error as Error).message}</Text>
       ) : list.length === 0 ? (
-        <Text className="px-6 py-6 text-ui-fg-subtle">Nothing yet. New package requests and bookings will show up here.</Text>
+        <Text className="px-6 py-6 text-ui-fg-subtle">Nothing yet. New orders and messages will show up here.</Text>
       ) : (
         list.map((n) => (
           <button

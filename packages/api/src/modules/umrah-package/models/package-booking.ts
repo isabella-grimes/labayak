@@ -1,10 +1,10 @@
 import { model } from "@medusajs/framework/utils"
 
 /**
- * A customer's booking of a published package. The customer pays the
- * platform (card or bank transfer); an admin confirms the payment; the
- * agency then handles the customer's documents and hands over to the lead
- * provider, who completes it.
+ * A customer's booking of an agency's published package. The customer pays
+ * Labayak (card or bank transfer); an admin confirms the payment, which
+ * credits the agency's profit to its wallet; the admin then assigns the work
+ * to the departments (department_order), who complete it.
  */
 const PackageBooking = model
   .define("package_booking", {
@@ -22,6 +22,12 @@ const PackageBooking = model
     notes: model.text().nullable(),
     price_per_person: model.bigNumber(),
     total: model.bigNumber(),
+    // Departments' cost for these travellers (cost per seat x travellers) and
+    // the agency's profit, credited to its wallet when the payment is confirmed.
+    cost_total: model.bigNumber().nullable(),
+    agency_profit: model.bigNumber().nullable(),
+    profit_credited_at: model.dateTime().nullable(),
+    profit_transaction_id: model.text().nullable(),
     currency_code: model.text().default("sar"),
     payment_method: model.enum(["card", "bank_transfer"]),
     // unpaid → submitted (card charged, or transfer reference sent) → confirmed by admin | rejected
@@ -29,8 +35,11 @@ const PackageBooking = model
     payment_reference: model.text().nullable(),
     bank_name: model.text().nullable(),
     paid_at: model.dateTime().nullable(),
-    // pending → confirmed (payment verified) → documents (agency) → with_provider → completed | cancelled
-    status: model.enum(["pending", "confirmed", "documents", "with_provider", "completed", "cancelled"]).default("pending"),
+    // pending → confirmed (payment verified) → assigned (to departments) → in_progress → completed | cancelled
+    // (documents / with_provider are from the earlier flow)
+    status: model
+      .enum(["pending", "confirmed", "assigned", "in_progress", "documents", "with_provider", "completed", "cancelled"])
+      .default("pending"),
     admin_note: model.text().nullable(),
     agent_note: model.text().nullable(),
     provider_note: model.text().nullable(),

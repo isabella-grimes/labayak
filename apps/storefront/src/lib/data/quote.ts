@@ -9,6 +9,7 @@ export type QuoteFormState = { ok: boolean; error?: string } | null;
 
 export type MyQuoteRequest = {
   id: string;
+  trip_type?: 'umrah' | 'hajj';
   services: string[];
   travellers: number;
   status: 'new' | 'in_progress' | 'quoted' | 'closed';
@@ -33,6 +34,7 @@ export async function submitQuoteRequest(_prev: QuoteFormState, formData: FormDa
     name: text('name'),
     email: text('email'),
     services,
+    trip_type: text('trip_type') === 'hajj' ? 'hajj' : 'umrah',
     travellers: Number(text('travellers')) || 1
   };
   for (const k of ['phone', 'company_name', 'arrival_date', 'departure_date', 'nationality', 'notes', 'listing_id']) {
