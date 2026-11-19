@@ -15,6 +15,8 @@ const WalletTransaction = model.define("wallet_transaction", {
     "refund",
     "adjustment",
     "reversal",
+    "package_purchase",
+    "sales_profit",
   ]),
   amount: model.bigNumber(),
   balance_after: model.bigNumber(),

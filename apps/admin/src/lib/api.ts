@@ -21,6 +21,29 @@ export async function adminApi<T = any>(
   return json as T
 }
 
+/**
+ * Opens a signed-in download (e.g. a provider document) in a new tab. A
+ * plain link can't send the sign-in, so the file is fetched and shown from
+ * memory. The tab is opened first so pop-up blockers allow it.
+ */
+export async function openPrivateFile(path: string) {
+  const tab = window.open("", "_blank")
+  try {
+    const res = await fetch(`${__BACKEND_URL__}${path}`, { credentials: "omit", headers: { ...((await getAuthHeaders()) as Record<string, string>) } })
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}))
+      throw new Error(json?.message ?? `Could not open the file (${res.status})`)
+    }
+    const url = URL.createObjectURL(await res.blob())
+    if (tab) tab.location.href = url
+    else window.location.assign(url)
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (e) {
+    tab?.close()
+    throw e
+  }
+}
+
 export const formatSar = (amount: number | string) =>
   new Intl.NumberFormat("en-SA", {
     style: "currency",

@@ -21,5 +21,16 @@ export const AdminUpdateIntegrations = z.object({
     })
     .partial()
     .optional(),
+  email: z
+    .object({
+      enabled: z.boolean(),
+      from_name: z.string().trim().max(80).nullable(),
+      admin_email: z.string().trim().email().nullable().or(z.literal("").transform(() => null)),
+    })
+    .partial()
+    .optional(),
 })
 export type AdminUpdateIntegrationsType = z.infer<typeof AdminUpdateIntegrations>
+
+export const AdminTestEmail = z.object({ to: z.string().trim().email() })
+export type AdminTestEmailType = z.infer<typeof AdminTestEmail>

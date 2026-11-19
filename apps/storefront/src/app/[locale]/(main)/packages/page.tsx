@@ -7,11 +7,11 @@ import { listPackages } from "@/lib/data/packages"
 import { PackageCard } from "@/components/sections/Packages/PackageCard"
 
 export const metadata: Metadata = {
-  title: "Umrah packages",
-  description: "Compare Umrah packages from approved agencies for where you live, and book online.",
+  title: "Umrah and Hajj packages",
+  description: "Compare Umrah and Hajj packages from approved agencies for where you live, and book online.",
 }
 
-type Search = Promise<{ country?: string; city?: string; sort?: string }>
+type Search = Promise<{ type?: string; country?: string; city?: string; sort?: string }>
 
 export default function PackagesPage({ searchParams }: { searchParams: Search }) {
   return (
@@ -25,7 +25,18 @@ export default function PackagesPage({ searchParams }: { searchParams: Search })
 
 async function Content({ searchParams }: { searchParams: Search }) {
   const { country, city, sort } = await searchParams
-  const [{ t, lang }, { packages, count, origins }] = await Promise.all([getT(), listPackages({ country, city, sort })])
+  const raw = (await searchParams).type
+  const type = raw === "hajj" || raw === "umrah" ? raw : undefined
+  const [{ t, lang }, { packages, count, origins, types }] = await Promise.all([getT(), listPackages({ type, country, city, sort })])
+  const tabHref = (v?: string) => {
+    const q = new URLSearchParams(Object.entries({ type: v, country, city, sort }).filter(([, x]) => x) as [string, string][])
+    return `/packages${q.toString() ? `?${q}` : ""}`
+  }
+  const tabs: [string | undefined, string][] = [
+    [undefined, t("pk.trip.all", { n: (types?.umrah ?? 0) + (types?.hajj ?? 0) })],
+    ["umrah", t("pk.trip.umrahCount", { n: types?.umrah ?? 0 })],
+    ["hajj", t("pk.trip.hajjCount", { n: types?.hajj ?? 0 })],
+  ]
   const input = "w-full rounded-sm border bg-component px-3 py-2 label-md"
   // Countries that have packages first, then the rest.
   const withPackages = Object.keys(origins)
@@ -34,9 +45,22 @@ async function Content({ searchParams }: { searchParams: Search }) {
 
   return (
     <>
-      <h1 className="heading-xl text-primary">{t("pk.list.title")}</h1>
-      <p className="label-md mt-1 text-secondary">{t("pk.list.intro")}</p>
-      <form method="get" action="" className="mt-6 grid gap-3 rounded-sm border bg-component-secondary p-4 sm:grid-cols-4" role="search" data-testid="package-search">
+      <h1 className="heading-xl text-primary">{t(type === "hajj" ? "pk.list.titleHajj" : type === "umrah" ? "pk.list.titleUmrah" : "pk.list.title")}</h1>
+      <p className="label-md mt-1 text-secondary">{t(type === "hajj" ? "pk.list.introHajj" : "pk.list.intro")}</p>
+      <nav aria-label={t("pk.trip.label")} className="mt-5 flex flex-wrap gap-2" data-testid="trip-tabs">
+        {tabs.map(([v, label]) => (
+          <LocalizedClientLink
+            key={label}
+            href={tabHref(v)}
+            aria-current={v === type ? "page" : undefined}
+            className={`label-md rounded-full border px-4 py-2 ${v === type ? "border-action bg-action-secondary font-semibold text-action" : "text-primary hover:bg-component-hover"}`}
+          >
+            {label}
+          </LocalizedClientLink>
+        ))}
+      </nav>
+      <form method="get" action="" className="mt-4 grid gap-3 rounded-sm border bg-component-secondary p-4 sm:grid-cols-4" role="search" data-testid="package-search">
+        {type ? <input type="hidden" name="type" value={type} /> : null}
         <label className="label-md space-y-1">
           <span>{t("pk.list.country")}</span>
           <select name="country" defaultValue={country ?? ""} className={input}>

@@ -18,6 +18,8 @@ export type HotelSearchResult = {
   address: string | null;
   photo: string | null;
   distance_m: number;
+  /** distance_m is to the Haram (Makkah, Madinah) or the city centre. */
+  distance_to?: 'haram' | 'centre';
   from_price: number;
   currency: string;
   offers_count: number;
@@ -54,6 +56,7 @@ export type HotelDetails = {
   review_count: number | null;
   address: string | null;
   city: HotelCity | null;
+  city_name?: string | null;
   distance_m: number | null;
   description: string;
   important_information: string;
@@ -68,7 +71,8 @@ export type HotelBooking = {
   status: 'quoted' | 'confirmed' | 'failed' | 'cancelled';
   hotel_id: string;
   hotel_name: string;
-  city: HotelCity | null;
+  /** makkah / madinah, or the city's name elsewhere. */
+  city: string | null;
   hotel_address: string | null;
   hotel_photo: string | null;
   checkin: string;
@@ -119,7 +123,8 @@ async function hotelsFetch<T>(path: string, init: RequestInit = {}): Promise<Res
 }
 
 export async function searchHotels(params: {
-  city: HotelCity;
+  /** makkah, madinah, or an airport / city code. */
+  city: string;
   checkin: string;
   checkout: string;
   rooms: string;

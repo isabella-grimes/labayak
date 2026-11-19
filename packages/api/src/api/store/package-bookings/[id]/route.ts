@@ -1,6 +1,9 @@
+import { activePlugin, logPlugin } from "../../../../lib/plugins"
+import { fetchMoyasarPayment, moyasarPaid, type MoyasarPayment } from "../../../../lib/plugins/moyasar"
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { notify } from "../../../../lib/notify"
 import { MedusaError } from "@medusajs/framework/utils"
-import { bookingView, pkgService } from "../../../../lib/packages"
+import { customerBookingView as bookingView, pkgService } from "../../../../lib/packages"
 import { labayakBankAccounts } from "../../../../lib/bank"
 import type { StoreBookingPaymentType } from "../../../validators/packages"
 
@@ -39,6 +42,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
  * POST /store/package-bookings/:id — pay for a booking, or cancel it.
  *   card_intent    start a Stripe card payment (returns the client secret)
  *   card_confirm   after the card form succeeds: checked with Stripe, never trusted from the browser
+ *   moyasar_confirm  after Moyasar's form (mada, cards, Apple Pay, STC Pay): checked with Moyasar
  *   bank_transfer  "I've sent the money", with the transfer reference
  * Either way the booking then waits for an admin to confirm the payment.
  */
@@ -54,6 +58,7 @@ export async function POST(req: AuthenticatedMedusaRequest<StoreBookingPaymentTy
     const updated = await svc.updatePackageBookings({ id: b.id, status: "cancelled" } as any)
     const [p] = await svc.listUmrahPackages({ id: b.package_id })
     if (p) await svc.updateUmrahPackages({ id: p.id, seats_sold: Math.max(0, p.seats_sold - b.travellers) })
+    notify.bookingCancelled(req.scope, updated as any)
     return res.json({ booking: view(updated) })
   }
 
@@ -61,6 +66,26 @@ export async function POST(req: AuthenticatedMedusaRequest<StoreBookingPaymentTy
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This booking's payment has already been sent")
   }
   const amount = String(Math.round(Number(b.total) * 100))
+
+  if (body.action === "moyasar_confirm") {
+    const cfg = await activePlugin(req.scope, "moyasar")
+    if (!cfg) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Card payments with Moyasar are not switched on")
+    let payment: MoyasarPayment
+    try {
+      payment = await fetchMoyasarPayment(cfg, body.payment_id)
+    } catch (e) {
+      await logPlugin(req.scope, { plugin_id: "moyasar", event: "payment_check", status: "error", ref: b.id, message: (e as Error).message, external_id: body.payment_id })
+      throw new MedusaError(MedusaError.Types.UNEXPECTED_STATE, "We couldn't check the payment with Moyasar. Try again in a moment.")
+    }
+    if (!moyasarPaid(payment, Number(amount), b.currency_code, b.id)) {
+      await logPlugin(req.scope, { plugin_id: "moyasar", event: "payment_check", status: "error", ref: b.id, message: `Not accepted: ${["paid", "captured"].includes(payment.status) ? `paid ${(payment.amount / 100).toFixed(2)} ${payment.currency} for ${payment.metadata?.booking_id ?? "no booking"}, expected ${(Number(amount) / 100).toFixed(2)} ${b.currency_code.toUpperCase()} for ${b.id}` : payment.status}${payment.source?.message ? ` (${payment.source.message})` : ""}`, external_id: payment.id })
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, payment.source?.message ? `The payment didn't go through: ${payment.source.message}` : "The payment has not gone through")
+    }
+    const updated = await svc.updatePackageBookings({ id: b.id, payment_method: "card", payment_reference: payment.id, payment_status: "submitted", paid_at: new Date(), admin_note: null } as any)
+    await logPlugin(req.scope, { plugin_id: "moyasar", event: "payment_check", status: "ok", ref: b.id, message: `Paid ${(payment.amount / 100).toFixed(2)} ${payment.currency} by ${payment.source?.company || payment.source?.type || "card"}`, external_id: payment.id })
+    notify.paymentSubmitted(req.scope, updated as any)
+    return res.json({ booking: view(updated) })
+  }
 
   if (body.action === "card_intent") {
     const pi = await stripe("/payment_intents", {
@@ -84,6 +109,7 @@ export async function POST(req: AuthenticatedMedusaRequest<StoreBookingPaymentTy
       throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "The card payment has not gone through")
     }
     const updated = await svc.updatePackageBookings({ id: b.id, payment_status: "submitted", paid_at: new Date(), admin_note: null } as any)
+    notify.paymentSubmitted(req.scope, updated as any)
     return res.json({ booking: view(updated) })
   }
 
@@ -97,5 +123,6 @@ export async function POST(req: AuthenticatedMedusaRequest<StoreBookingPaymentTy
     paid_at: new Date(),
     admin_note: null,
   } as any)
+  notify.paymentSubmitted(req.scope, updated as any)
   res.json({ booking: view(updated) })
 }

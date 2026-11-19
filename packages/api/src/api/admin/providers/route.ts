@@ -55,7 +55,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
           service_type: d.service_type_id ? typeById.get(d.service_type_id)?.name ?? null : null,
           licence_number: d.licence_number,
           expires_on: d.expires_on,
-          file_url: d.file_url,
+          has_file: Boolean(d.file_key || d.file_url),
           file_name: d.file_name,
           note: d.note,
           status: d.status,

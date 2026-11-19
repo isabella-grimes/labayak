@@ -17,7 +17,7 @@ import {
 } from "@medusajs/ui"
 import { SquaresPlus } from "@medusajs/icons"
 import type { RouteConfig } from "@mercurjs/dashboard-sdk"
-import { formatSar, PRICING_UNIT_LABELS, vendorApi, type ServiceTypeField } from "../../lib/api"
+import { formatSar, openPrivateFile, PRICING_UNIT_LABELS, vendorApi, type ServiceTypeField } from "../../lib/api"
 
 export const config: RouteConfig = {
   label: "My Services",
@@ -93,8 +93,8 @@ function AccountBanner({ status }: { status: string | null }) {
       <Text weight="plus">{pending ? "Your account is waiting for Labayak approval" : "Your account is not active"}</Text>
       <Text size="small" className="text-ui-fg-subtle">
         {pending
-          ? "Our team reviews every provider. Once approved you can list services and fees here."
-          : "Contact Labayak support to reactivate your provider account."}
+          ? "Labayak activates every team. Once active you can list services and prices here."
+          : "Contact the Labayak admin to reactivate your team."}
       </Text>
     </Container>
   )
@@ -518,7 +518,7 @@ function ListingsSection({ types, accountOpen }: { types: ProviderType[]; accoun
                         variant="transparent"
                         className="text-ui-fg-error"
                         onClick={() => {
-                          if (window.confirm(`Remove "${l.title}"? Agencies will no longer see it.`)) remove.mutate(l.id)
+                          if (window.confirm(`Remove "${l.title}"? Agents will no longer see it.`)) remove.mutate(l.id)
                         }}
                       >
                         Remove
@@ -547,7 +547,7 @@ type ProviderDocument = {
   title: string
   licence_number: string | null
   expires_on: string | null
-  file_url: string | null
+  has_file: boolean
   file_name: string | null
   note: string | null
   status: "submitted" | "accepted" | "rejected"
@@ -585,10 +585,10 @@ function DocumentsSection({ types }: { types: ProviderType[] }) {
 
   const send = useMutation({
     mutationFn: async () => {
-      let uploaded: { url: string; name: string } | null = null
+      let uploaded: { key: string; name: string } | null = null
       if (file) {
         if (file.size > 5 * 1024 * 1024) throw new Error("The file must be smaller than 5 MB")
-        const r = await vendorApi<{ file: { url: string; name: string } }>("/vendor/provider/documents/upload", {
+        const r = await vendorApi<{ file: { key: string; name: string } }>("/vendor/provider/documents/upload", {
           method: "POST",
           body: { filename: file.name, mime_type: file.type, content: await fileToBase64(file) },
         })
@@ -602,7 +602,7 @@ function DocumentsSection({ types }: { types: ProviderType[] }) {
           licence_number: form.licence_number || null,
           expires_on: form.expires_on || null,
           note: form.note || null,
-          file_url: uploaded?.url ?? null,
+          file_key: uploaded?.key ?? null,
           file_name: uploaded?.name ?? null,
         },
       })
@@ -692,10 +692,14 @@ function DocumentsSection({ types }: { types: ProviderType[] }) {
                     <Text size="xsmall" className="text-ui-fg-subtle">
                       {[d.licence_number ? `Licence ${d.licence_number}` : null, d.expires_on ? `expires ${day(d.expires_on)}` : null].filter(Boolean).join(" · ")}
                     </Text>
-                    {d.file_url ? (
-                      <a href={d.file_url} target="_blank" rel="noreferrer" className="text-ui-fg-interactive txt-compact-xsmall underline">
+                    {d.has_file ? (
+                      <button
+                        type="button"
+                        onClick={() => openPrivateFile(`/vendor/provider/documents/${d.id}/file`).catch((e: Error) => toast.error(e.message))}
+                        className="text-ui-fg-interactive txt-compact-xsmall text-start underline"
+                      >
                         {d.file_name || "Open file"}
-                      </a>
+                      </button>
                     ) : null}
                     {d.status === "rejected" && d.admin_note ? <Text size="xsmall" className="text-ui-fg-error">Note from Labayak: {d.admin_note}</Text> : null}
                   </div>

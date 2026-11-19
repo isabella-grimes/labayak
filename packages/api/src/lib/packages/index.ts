@@ -1,9 +1,11 @@
+import { hajjDays, hajjSeasonFor } from "../hajj"
 import type { MedusaRequest } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { assertApprovedAgency } from "../channels"
 import { approvalState } from "../provider-catalog/status"
 import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../modules/provider-catalog"
 import { UMRAH_PACKAGE_MODULE, UmrahPackageModuleService } from "../../modules/umrah-package"
+import { applyWalletTransaction } from "../../workflows/wallet/utils/apply-transaction"
 
 export type PackageItem = {
   id: string
@@ -71,6 +73,38 @@ export async function itemFromListing(req: MedusaRequest, listingId: string): Pr
 }
 
 const num = (v: unknown) => (v == null ? null : Number(v))
+const round2 = (n: number) => Math.round(n * 100) / 100
+
+/**
+ * Whether an item's price is per traveller (flights, per-person services) or
+ * a fixed amount for the whole group (hotel rooms as searched, vehicles,
+ * per-group services, other costs).
+ */
+export const isPerPerson = (i: PackageItem) =>
+  i.kind === "flight" || (i.kind === "service" && (i.pricing_unit ?? "per_person") === "per_person")
+
+export function costSplit(items: PackageItem[]) {
+  let perPerson = 0
+  let fixed = 0
+  for (const i of items) {
+    const c = Number(i.unit_cost) || 0
+    if (isPerPerson(i)) perPerson += c
+    else fixed += c
+  }
+  return { per_person: round2(perPerson), fixed: round2(fixed) }
+}
+
+/** What the departments' services cost for a group of this size. */
+export const costFor = (items: PackageItem[], travellers: number) => {
+  const c = costSplit(items)
+  return round2(c.per_person * travellers + c.fixed)
+}
+
+/** Cost per seat of a published package: fixed costs shared over its seats. */
+export const costPerSeat = (items: PackageItem[], seats: number) => {
+  const c = costSplit(items)
+  return round2(c.per_person + c.fixed / Math.max(1, seats))
+}
 
 /** Full view for the agency, lead provider and admin (includes costs). */
 export const fullPackage = (p: any) => ({
@@ -78,8 +112,18 @@ export const fullPackage = (p: any) => ({
   price_per_person: num(p.price_per_person),
   items: (p.items ?? []) as PackageItem[],
   cost_reference: ((p.items ?? []) as PackageItem[]).reduce((s, i) => s + (Number(i.unit_cost) || 0), 0),
+  cost: costSplit((p.items ?? []) as PackageItem[]),
+  cost_per_seat: num(p.cost_per_seat),
   seats_left: Math.max(0, (p.seats_total ?? 0) - (p.seats_sold ?? 0)),
 })
+
+/** Expected Hajj days for a Hajj package's season (Umm al-Qura, subject to the moon sighting). */
+function hajjSeasonView(departure: Date | string | null) {
+  const season = hajjSeasonFor(departure)
+  if (!season) return null
+  const d = hajjDays(season)
+  return { year: season.year, hijri: season.hijri, start: d.start.toISOString(), arafah: d.arafah.toISOString(), end: d.end.toISOString() }
+}
 
 /** What customers see: no supplier costs, no internal notes. */
 export const publicPackage = (p: any) => ({
@@ -95,6 +139,10 @@ export const publicPackage = (p: any) => ({
   return_date: p.return_date,
   nights_makkah: p.nights_makkah,
   nights_madinah: p.nights_madinah,
+  trip_type: p.trip_type ?? "umrah",
+  hajj_year: p.hajj_year ?? null,
+  hajj_details: p.trip_type === "hajj" ? p.hajj_details ?? {} : null,
+  hajj_season: p.trip_type === "hajj" ? hajjSeasonView(p.departure_date) : null,
   price_per_person: num(p.price_per_person),
   currency_code: p.currency_code,
   seats_left: Math.max(0, (p.seats_total ?? 0) - (p.seats_sold ?? 0)),
@@ -109,7 +157,21 @@ export const publicPackage = (p: any) => ({
   })),
 })
 
-export const bookingView = (b: any) => ({ ...b, price_per_person: num(b.price_per_person), total: num(b.total) })
+export const bookingView = (b: any) => ({
+  ...b,
+  price_per_person: num(b.price_per_person),
+  total: num(b.total),
+  cost_total: num(b.cost_total),
+  agency_profit: num(b.agency_profit),
+})
+
+/** What a customer sees of their booking: no costs or profit. */
+export const customerBookingView = (b: any) => {
+  const { cost_total, agency_profit, profit_transaction_id, profit_credited_at, ...rest } = bookingView(b)
+  return rest
+}
+
+export const purchaseView = (p: any) => ({ ...p, cost_total: num(p.cost_total) })
 
 /** A package customers can book right now. */
 export const isBookable = (p: any, now = new Date()) =>
@@ -130,4 +192,48 @@ export async function activeProviderIds(req: MedusaRequest) {
   const catalog: ProviderCatalogModuleService = req.scope.resolve(PROVIDER_CATALOG_MODULE)
   const approvals = await catalog.listProviderServiceTypes({ status: "approved" }, { take: 10000 })
   return new Set(approvals.filter((a) => approvalState(a) === "approved").map((a) => a.seller_id))
+}
+
+/**
+ * Credits the agency's profit on a paid customer booking to its wallet.
+ * Runs once per booking (profit_credited_at), through the wallet's single
+ * money path. Returns the updated booking.
+ */
+export async function creditAgencyProfit(container: { resolve: (k: string) => any }, booking: any, by: string) {
+  const svc: UmrahPackageModuleService = container.resolve(UMRAH_PACKAGE_MODULE)
+  const profit = Number(booking.agency_profit ?? 0)
+  if (booking.profit_credited_at || !(profit > 0) || !booking.agency_customer_id) return booking
+  const tx = await applyWalletTransaction(container as any, {
+    customer_id: booking.agency_customer_id,
+    type: "credit",
+    reason: "sales_profit",
+    amount: profit,
+    currency_code: booking.currency_code,
+    reference: booking.id,
+    note: `Profit on ${booking.package_title ?? "package"}: ${booking.travellers} traveller(s)`,
+    created_by: by,
+  })
+  return svc.updatePackageBookings({ id: booking.id, profit_credited_at: new Date(), profit_transaction_id: tx.transaction_id } as any)
+}
+
+/**
+ * After a department order changes: a purchase or booking is "in progress"
+ * once any department has started, and "completed" once all have finished.
+ * Returns the new status if it changed.
+ */
+export async function rollUpSource(container: { resolve: (k: string) => any }, sourceType: "purchase" | "booking", sourceId: string) {
+  const svc: UmrahPackageModuleService = container.resolve(UMRAH_PACKAGE_MODULE)
+  const orders = (await svc.listDepartmentOrders({ source_type: sourceType, source_id: sourceId })).filter((o) => o.status !== "cancelled")
+  if (!orders.length) return null
+  const next = orders.every((o) => o.status === "completed") ? "completed" : orders.some((o) => o.status !== "assigned") ? "in_progress" : "assigned"
+  if (sourceType === "purchase") {
+    const p = await svc.retrievePackagePurchase(sourceId)
+    if (p.status === next || p.status === "cancelled") return null
+    await svc.updatePackagePurchases({ id: sourceId, status: next } as any)
+  } else {
+    const b = await svc.retrievePackageBooking(sourceId)
+    if (b.status === next || b.status === "cancelled") return null
+    await svc.updatePackageBookings({ id: sourceId, status: next } as any)
+  }
+  return next
 }

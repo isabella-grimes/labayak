@@ -1,4 +1,5 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { notify } from "../../../../../lib/notify"
 import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../../../../modules/provider-catalog"
 import type { AdminFreezeProviderType } from "../../../../validators/provider-catalog"
 
@@ -22,5 +23,6 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminFreezeProviderTy
       })) as any
     )
   }
+  if (links.some((l) => l.frozen !== frozen)) notify.providerFrozen(req.scope, req.params.seller_id, frozen, reason)
   res.json({ seller_id: req.params.seller_id, frozen, service_types: links.length })
 }

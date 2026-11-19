@@ -1,0 +1,159 @@
+{
+  "general": {
+    "store": "فريق"
+  },
+  "app": {
+    "search": {
+      "description": "ابحث في فريقك بالكامل، بما في ذلك الطلبات، المنتجات، العملاء، والمزيد."
+    },
+    "keyboardShortcuts": {
+      "settings": {
+        "goToStore": "الفريق"
+      }
+    },
+    "menus": {
+      "store": {
+        "label": "الفريق",
+        "storeSettings": "إعدادات الفريق"
+      }
+    },
+    "nav": {
+      "main": {
+        "store": "الفريق",
+        "storeSettings": "إعدادات الفريق"
+      }
+    }
+  },
+  "giftCards": {
+    "createGiftCardHint": "إنشاء بطاقة هدايا يدويًا يمكن استخدامها كوسيلة دفع في فريقك."
+  },
+  "stockLocations": {
+    "list": {
+      "description": "إدارة مواقع المخزون وخيارات الشحن لفريقك."
+    },
+    "shippingOptions": {
+      "fields": {
+        "enableInStore": {
+          "label": "تمكين في الفريق"
+        }
+      }
+    }
+  },
+  "users": {
+    "list": {
+      "empty": {
+        "description": "لا يوجد مستخدمين في هذا الفريق."
+      }
+    },
+    "inviteUserHint": "دعوة مستخدم جديد إلى فريقك."
+  },
+  "store": {
+    "domain": "الفريق",
+    "manageYourStoresDetails": "إدارة تفاصيل فريقك",
+    "editStore": "تحرير الفريق",
+    "removeCurrencyWarning_one": "أنت على وشك إزالة {{count}} عملة من فريقك. تأكد من إزالة جميع الأسعار التي تستخدم العملة قبل المتابعة.",
+    "removeCurrencyWarning_other": "أنت على وشك إزالة {{count}} عملات من فريقك. تأكد من إزالة جميع الأسعار التي تستخدم العملات قبل المتابعة.",
+    "currencyAlreadyAdded": "تمت إضافة العملة بالفعل إلى فريقك.",
+    "edit": {
+      "header": "تحرير الفريق"
+    },
+    "toast": {
+      "update": "تم تحديث الفريق بنجاح",
+      "currenciesRemoved": "تمت إزالة العملات من الفريق بنجاح",
+      "localesRemoved": "تمت إزالة اللغات المحلية من الفريق بنجاح"
+    },
+    "handleTooltip": "يصبح المُعرّف مسار عنوان URL لفريقك. اتركه فارغًا لإنشائه تلقائيًا من الاسم.",
+    "profileCompletion": {
+      "title": "أكمل ملف الفريق",
+      "steps": {
+        "storeDetails": "أضف تفاصيل الفريق"
+      }
+    },
+    "alert": {
+      "pendingApproval": {
+        "title": "طلب فريق",
+        "description": "تم تقديم طلب الفريق بنجاح. بمجرد مراجعته من قبل المسؤول، ستتلقى إشعارًا في لوحتك."
+      },
+      "suspended": {
+        "title": "تم تعليق فريقك",
+        "description": "تم تعليق فريقك من قبل مسؤول المنصة. يرجى الاتصال بالدعم لمزيد من المعلومات."
+      },
+      "terminated": {
+        "title": "تم إنهاء فريقك",
+        "description": "تم إنهاء فريقك نهائيًا من قبل مسؤول المنصة. يرجى الاتصال بالدعم لمزيد من المعلومات."
+      }
+    },
+    "removeLocaleWarning_other": "أنت على وشك إزالة {{count}} لغات محلية من فريقك. ستتم إزالة أي ترجمة تستخدم هذه اللغات المحلية.",
+    "address": {
+      "edit": {
+        "description": "تحديث عنوان فريقك."
+      }
+    },
+    "paymentDetails": {
+      "edit": {
+        "description": "تحديث تفاصيل الدفع لفريقك."
+      }
+    },
+    "timeOff": {
+      "empty": {
+        "message": "لا يملك هذا الفريق إجازة مجدولة"
+      },
+      "create": {
+        "description": "جدولة فترة إجازة لفريقك."
+      },
+      "fields": {
+        "lastDayHint": "اتركه فارغًا لإبقاء الفريق مغلقًا إلى أجل غير مسمى"
+      }
+    }
+  },
+  "login": {
+    "notSellerYet": "ليس لديك فريق بعد؟ <0>أنشئ حسابًا</0>"
+  },
+  "seller": {
+    "domain": "فريق"
+  },
+  "storeSelect": {
+    "title": "اختر فريقًا",
+    "subtitle": "اختر فريقًا للمتابعة.",
+    "addNewStore": "إضافة فريق جديد"
+  },
+  "register": {
+    "hint": "أدخل بياناتك وأنشئ كلمة مرور لإعداد حساب فريقك."
+  },
+  "onboarding": {
+    "storeSetup": {
+      "title": "إعداد فريقك",
+      "subtitle": "حدد تفاصيل فريقك",
+      "storeName": "اسم الفريق",
+      "storeNamePlaceholder": "فريقي",
+      "storeEmail": "البريد الإلكتروني للفريق",
+      "storeEmailHint": "بريد إلكتروني عام للتواصل مع فريقك",
+      "currencyHint": "لا يمكن تغييره بعد إنشاء الفريق",
+      "descriptionPlaceholder": "وصف لفريقك"
+    },
+    "detailsSetup": {
+      "professionalSubtitle": "معلومات الفريق الاحترافي",
+      "isProfessional": "فريق احترافي"
+    },
+    "submitted": {
+      "description": "تم إنشاء حساب فريقك وهو في انتظار الموافقة. سنُعلمك على {{email}} بمجرد مراجعة فريقك.",
+      "hint": "في هذه الأثناء، يمكنك اختيار فريقك وإكمال إعداده."
+    },
+    "wizard": {
+      "steps": {
+        "store": "تفاصيل الفريق"
+      },
+      "store": {
+        "title": "أدخل تفاصيل فريقك",
+        "handleTooltip": "يصبح المُعرّف مسار عنوان URL لفريقك. اتركه فارغًا لإنشائه تلقائيًا من الاسم.",
+        "currencyHint": "لا يمكن تغييره بعد إنشاء الفريق"
+      },
+      "company": {
+        "subtitle": "معلومات الفريق الاحترافي"
+      },
+      "preview": {
+        "description": "بوابة الفريق الشاملة لإدارة فريقك ومنتجاتك وطلباتك ومدفوعاتك."
+      }
+    }
+  }
+}

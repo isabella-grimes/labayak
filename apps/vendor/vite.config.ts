@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { createRequire } from 'node:module'
+import { trimDashboardLocales } from '../../tools/vite-trim-dashboard-locales'
 
 // createRequire (not a static import): the plugin's ESM build can't dynamic-require
 // medusa-config.ts, so it silently falls back to base "/" and 404s panel assets.
@@ -17,9 +18,14 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
+      // English and Arabic only: the other 27 languages were ~7 MB of every first load.
+      trimDashboardLocales(['en', 'ar']),
       react(),
       mercurDashboardPlugin({
         medusaConfigPath: '../../packages/api/medusa-config.ts',
+        // Team panel: name and Labayak's gold mark on the login screen and in the sidebar (public/labayak-icon.png).
+        name: 'Labayak',
+        logo: '/team/labayak-icon.png',
         ...(backendUrl ? { backendUrl } : {}),
       }),
     ],

@@ -2,6 +2,7 @@ import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/frame
 import { MedusaError } from "@medusajs/framework/utils"
 import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../../../../../modules/provider-catalog"
 import { approvalState, endOfDay } from "../../../../../../lib/provider-catalog/status"
+import { notify } from "../../../../../../lib/notify"
 import type { AdminReviewProviderTypeType } from "../../../../../validators/provider-catalog"
 
 /** POST /admin/providers/:seller_id/service-types/:id — approve or reject a provider's
@@ -34,5 +35,12 @@ export async function POST(
     update.frozen_reason = body.frozen ? body.frozen_reason ?? null : null
   }
   const updated = await svc.updateProviderServiceTypes(update as any)
+  const [type] = await svc.listServiceTypes({ id: link.service_type_id })
+  notify.serviceTypeChanged(req.scope, link.seller_id, type?.name ?? "Service type", {
+    status: body.status && body.status !== link.status ? body.status : undefined,
+    frozen: body.frozen !== undefined && body.frozen !== link.frozen ? body.frozen : undefined,
+    valid_until: body.valid_until !== undefined ? (updated.valid_until as any) : undefined,
+    note: body.status ? body.admin_note ?? null : body.frozen ? body.frozen_reason ?? null : null,
+  })
   res.json({ provider_service_type: { ...updated, state: approvalState(updated) } })
 }

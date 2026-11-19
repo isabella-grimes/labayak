@@ -1,24 +1,16 @@
-import { IS_AGENTS_SITE } from "@/lib/site"
 import { LogoMark } from "./LogoMark"
 
 /**
- * Labayak logo: the gold mark (public/labayak-mark.png) with the wordmark in
- * text, so the name follows the light and dark themes and stays sharp.
+ * Labayak logo: the gold mark (public/labayak-mark.png, turning slowly on
+ * scroll) next to the gold Arabic wordmark لبَّيك (public/labayak-wordmark.png).
+ * Both are gold on transparent, so they read on the light and dark themes.
  */
 export function LabayakLogo({ className }: { className?: string }) {
   return (
-    // The wordmark is Latin: keep it left-to-right on Arabic pages too.
-    <span className={`inline-flex items-center gap-2 ${className ?? ""}`} dir="ltr" role="img" aria-label="Labayak">
+    <span className={`inline-flex items-center gap-2.5 ${className ?? ""}`} dir="ltr" role="img" aria-label="Labayak">
       <LogoMark />
-      <span className="flex flex-col whitespace-nowrap leading-none">
-        <span className="text-[17px] font-bold tracking-[0.18em] text-primary">LABAYAK</span>
-        <span
-          className="mt-1 text-[10px] font-normal tracking-normal text-secondary"
-          style={{ fontFamily: '"IBM Plex Sans Arabic", "Funnel Display", Arial, sans-serif' }}
-        >
-          {IS_AGENTS_SITE ? "لبيك · Umrah B2B" : "لبيك · Umrah"}
-        </span>
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/labayak-wordmark.png" alt="" width={94} height={30} className="h-[30px] w-auto" decoding="async" data-testid="logo-wordmark" />
     </span>
   )
 }
