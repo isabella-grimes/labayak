@@ -54,7 +54,7 @@ async function HotelContent({ params, searchParams }: { params: Params; searchPa
   const { hotel, offers } = res.data
   const nights = nightsBetween(stay.checkin, stay.checkout)
   const roomCount = stay.rooms.split(",").length
-  const back = new URLSearchParams({ city: hotel.city ?? "makkah", ...stay }).toString()
+  const back = new URLSearchParams({ city: one(sp.city) ?? hotel.city ?? "makkah", ...stay }).toString()
   const description = htmlToText(hotel.description)
 
   return (
@@ -76,7 +76,9 @@ async function HotelContent({ params, searchParams }: { params: Params; searchPa
               {hotel.review_count ? t("hotels.reviews", { count: hotel.review_count.toLocaleString() }) : ""}
             </span>
           )}
-          <span>🕋 {t("hotels.toHaram", { distance: formatDistance(hotel.distance_m, t) })}</span>
+          {hotel.distance_m != null && (
+            <span>🕋 {t("hotels.toHaram", { distance: formatDistance(hotel.distance_m, t) })}</span>
+          )}
           {hotel.address && <span>{hotel.address}</span>}
         </div>
       </header>

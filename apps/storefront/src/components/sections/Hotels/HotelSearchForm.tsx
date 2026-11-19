@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation"
 import { useLocale } from "@/components/providers/Locale/LocaleProvider"
 import { useI18n } from "@/i18n/I18nProvider"
 import { Counter } from "@/components/atoms/Counter/Counter"
+import { PlaceInput } from "@/components/molecules/PlaceInput/PlaceInput"
 import { defaultStay } from "./utils"
 
 export type HotelQuery = {
-  city: "makkah" | "madinah"
+  /** makkah, madinah, or an airport / city code (JED, DAC …). */
+  city: string
   checkin: string
   checkout: string
   rooms: string
@@ -45,7 +47,8 @@ export function HotelSearchForm({ initial }: { initial?: Partial<HotelQuery> }) 
   const locale = useLocale()
   const defaults = defaultStay()
 
-  const [city, setCity] = useState<HotelQuery["city"]>(initial?.city ?? "makkah")
+  const [city, setCity] = useState<string>(initial?.city ?? "makkah")
+  const [error, setError] = useState(false)
   const [checkin, setCheckin] = useState(initial?.checkin ?? defaults.checkin)
   const [checkout, setCheckout] = useState(initial?.checkout ?? defaults.checkout)
   const [rooms, setRooms] = useState<Room[]>(parseRooms(initial?.rooms ?? defaults.rooms))
@@ -56,6 +59,10 @@ export function HotelSearchForm({ initial }: { initial?: Partial<HotelQuery> }) 
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (!city) {
+      setError(true)
+      return
+    }
     const q = new URLSearchParams({ city, checkin, checkout, rooms: formatRooms(rooms) })
     router.push(`/${locale}/hotels?${q}`)
   }
@@ -63,18 +70,26 @@ export function HotelSearchForm({ initial }: { initial?: Partial<HotelQuery> }) 
   return (
     <form onSubmit={submit} className="rounded-sm border p-4 md:p-5 grid gap-4" data-testid="hotel-search-form">
       <div className="grid gap-4 sm:grid-cols-3">
-        <label className="flex flex-col gap-1 label-md">
-          {t("hotels.city")}
-          <select
+        <div className="grid gap-1">
+          <PlaceInput
+            label={t("hotels.city")}
+            purpose="hotels"
+            required
             value={city}
-            onChange={(e) => setCity(e.target.value as HotelQuery["city"])}
-            className={input}
-            name="city"
-          >
-            <option value="makkah">{t("hotels.makkah")}</option>
-            <option value="madinah">{t("hotels.madinah")}</option>
-          </select>
-        </label>
+            onChange={(code) => {
+              setCity(code)
+              setError(false)
+            }}
+            placeholder={t("places.hotelsPlaceholder")}
+            testId="hotel-city"
+            inputClassName="bg-primary"
+          />
+          {error && (
+            <p className="label-sm text-red-700" role="alert">
+              {t("places.pickFromList")}
+            </p>
+          )}
+        </div>
         <label className="flex flex-col gap-1 label-md">
           {t("hotels.checkin")}
           <input
