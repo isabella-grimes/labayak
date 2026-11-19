@@ -59,7 +59,7 @@ export async function listMarketplaceServices(params: { type?: string; q?: strin
   return get<{ services: MarketplaceService[]; count: number }>(`/store/services?${qs}`, { services: [], count: 0 });
 }
 
-export const vendorSignupUrl = () => process.env.NEXT_PUBLIC_VENDOR_URL || 'http://localhost:7001/seller/register';
+export const vendorSignupUrl = () => process.env.NEXT_PUBLIC_VENDOR_URL || 'http://localhost:7001/team/register';
 
 export type SiteConfig = { payment_providers: string[] | null; hotels_enabled: boolean; flights_enabled: boolean };
 

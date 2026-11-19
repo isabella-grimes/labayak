@@ -17,7 +17,7 @@ export function HotelResults({
   sandbox,
 }: {
   hotels: HotelSearchResult[]
-  query: { checkin: string; checkout: string; rooms: string }
+  query: { city: string; checkin: string; checkout: string; rooms: string }
   sandbox: boolean
 }) {
   const { t, formatMoney } = useI18n()
@@ -94,7 +94,9 @@ export function HotelResults({
                   )}
                 </div>
                 <p className="label-md">
-                  🕋 {t("hotels.toHaram", { distance: formatDistance(h.distance_m, t) })}
+                  {h.distance_to === "centre"
+                    ? `📍 ${t("hotels.toCentre", { distance: formatDistance(h.distance_m, t) })}`
+                    : `🕋 ${t("hotels.toHaram", { distance: formatDistance(h.distance_m, t) })}`}
                 </p>
                 <div className="flex flex-wrap gap-1.5 label-sm">
                   {h.free_cancellation && (

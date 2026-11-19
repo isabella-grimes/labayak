@@ -1,0 +1,48 @@
+{
+  "inventory": {
+    "item": {
+      "deleteDescription": "You are about to delete an inventory item. This may affect Store inventory records. Before proceeding, make sure the Team has confirmed this change to avoid inconsistencies."
+    },
+    "level": {
+      "deleteDescription": "You're about to delete inventory level from {{location}}. This will delete stock and reservations for this location and can't be undone. Before proceeding, make sure the Team has confirmed this change to avoid inconsistencies."
+    },
+    "reservation": {
+      "storeLocationWarning": "You're modifying a reservation at a Store Location. Please confirm it with the Team to avoid data inconsistencies.",
+      "deleteDescription": "You are about to delete a reservation. This may affect Store inventory records. Before proceeding, make sure the Team has confirmed this change to avoid inconsistencies."
+    },
+    "stock": {
+      "confirmDescription": "You are about to edit stock levels in Stores locations. Before making changes to stock levels, please confirm them with the Teams to avoid data inconsistencies or misunderstandings.",
+      "editQuantityWarning": "You are editing Store location quantity. Before making changes to stock levels, please confirm them with the Team to avoid data inconsistencies or misunderstandings."
+    }
+  },
+  "reservations": {
+    "delete": {
+      "description": "You are about to delete a reservation. This may affect your Store inventory records. Before proceeding, make sure the Team has confirmed this change to avoid inconsistencies."
+    }
+  },
+  "attributes": {
+    "deletePossibleValue": {
+      "inUseMessage": "Value {{value}} can't be deleted because it's currently used by one or more Teams in their product variants. To edit it, ask the Teams to update their products first."
+    },
+    "delete": {
+      "inUseMessage": "Attribute {{name}} can't be deleted because it's currently used by one or more Teams in their product variants. To delete it, ask the Teams to update their products first."
+    }
+  },
+  "stores": {
+    "members": {
+      "invite": {
+        "noVendorUrl": "Team URL is not configured on the backend (MERCUR_VENDOR_URL)"
+      }
+    },
+    "request": {
+      "noteLabel": "Notes for team"
+    },
+    "regions": {
+      "empty": {
+        "message": "Assign regions so the team can price offers and shipping in them."
+      },
+      "alreadyAssigned": "This region is already assigned to the team.",
+      "removeWarning": "You are about to remove the region {{name}} from this team. The team will no longer be able to price offers or shipping in it."
+    }
+  }
+}

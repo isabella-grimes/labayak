@@ -11,13 +11,13 @@ export const config: RouteConfig = {
 
 /**
  * Everything that is sold, in one place: confirm payments, assign paid work to
- * departments and follow it, and monitor agents' purchases and customer sales.
+ * teams and follow it, and monitor agents' purchases and customer sales.
  */
 export default function SalesOrdersPage() {
   return (
     <PageTabs
       tabs={[
-        { id: "assign", label: "Assign to departments", Section: lazy(() => import("../../sections/assign-orders")) },
+        { id: "assign", label: "Assign to teams", Section: lazy(() => import("../../sections/assign-orders")) },
         { id: "bookings", label: "Customer bookings", Section: lazy(() => import("../../sections/package-bookings")) },
         { id: "purchases", label: "Agent purchases", Section: lazy(() => import("../../sections/package-purchases")) },
         { id: "hotels", label: "Hotel bookings", Section: lazy(() => import("../../sections/hotel-bookings")) },

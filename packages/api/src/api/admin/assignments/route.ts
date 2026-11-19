@@ -6,9 +6,9 @@ import { pkgService, type PackageItem } from "../../../lib/packages"
 import type { AdminAssignType } from "../../validators/packages"
 
 /**
- * GET /admin/assignments — paid work waiting to be given to departments:
+ * GET /admin/assignments — paid work waiting to be given to teams:
  * direct purchases (paid) and customer bookings (payment confirmed). Each
- * item comes with the department Labayak suggests.
+ * item comes with the team Labayak suggests.
  */
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const svc = pkgService(req)
@@ -57,8 +57,8 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
 
 /**
  * POST /admin/assignments { source_type, source_id, assignments: [{ item_id, seller_id }] }
- * Gives every item of a paid purchase or booking to a department. Items for
- * the same department become one department order.
+ * Gives every item of a paid purchase or booking to a team. Items for
+ * the same team become one team order.
  */
 export async function POST(req: AuthenticatedMedusaRequest<AdminAssignType>, res: MedusaResponse) {
   const svc = pkgService(req)
@@ -103,9 +103,9 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminAssignType>, res
 
   const chosen = new Map(assignments.map((a) => [a.item_id, a.seller_id]))
   const missing = items.filter((i) => !chosen.has(i.id))
-  if (missing.length) throw new MedusaError(MedusaError.Types.INVALID_DATA, `Choose a department for: ${missing.map((i) => i.title).join(", ")}`)
+  if (missing.length) throw new MedusaError(MedusaError.Types.INVALID_DATA, `Choose a team for: ${missing.map((i) => i.title).join(", ")}`)
   for (const sellerId of chosen.values()) {
-    if (!open.has(sellerId)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "One of the chosen departments isn't active")
+    if (!open.has(sellerId)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "One of the chosen teams isn't active")
   }
   const bySeller = new Map<string, PackageItem[]>()
   for (const i of items) bySeller.set(chosen.get(i.id)!, [...(bySeller.get(chosen.get(i.id)!) ?? []), i])

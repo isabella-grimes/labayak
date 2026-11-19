@@ -9,7 +9,7 @@ export async function Footer() {
   const { t } = await getT()
 
   return (
-    <footer className="bg-primary container" data-testid="footer">
+    <footer className="labayak-footer container" data-testid="footer">
       <div className="grid grid-cols-1 lg:grid-cols-3">
         <div className="p-6 border rounded-sm" data-testid="footer-customer-services">
           <h2 className="heading-sm text-primary mb-3 uppercase">

@@ -29,9 +29,9 @@ const payColor = { unpaid: "grey", submitted: "orange", confirmed: "green", reje
 const payLabel = { unpaid: "Not paid yet", submitted: "To confirm", confirmed: "Confirmed", rejected: "Sent back" } as const
 const stLabel = {
   pending: "Pending",
-  confirmed: "Paid: assign to departments",
-  assigned: "With departments",
-  in_progress: "Departments working",
+  confirmed: "Paid: assign to teams",
+  assigned: "With teams",
+  in_progress: "Teams working",
   documents: "Agency: documents",
   with_provider: "With the provider",
   completed: "Completed",
@@ -44,7 +44,7 @@ function Row({ b }: { b: Booking }) {
   const act = useMutation({
     mutationFn: (action: string) => adminApi(`/admin/package-bookings/${b.id}`, { method: "POST", body: { action, note: note || null } }),
     onSuccess: (_d, action) => {
-      toast.success(action === "confirm_payment" ? "Payment confirmed: the agency's profit is in its wallet. Assign the work in the “Assign to departments” tab." : "Saved")
+      toast.success(action === "confirm_payment" ? "Payment confirmed: the agency's profit is in its wallet. Assign the work in the “Assign to teams” tab." : "Saved")
       setNote("")
       qc.invalidateQueries({ queryKey: ["admin-package-bookings"] })
     },
@@ -127,7 +127,7 @@ export default function AdminPackageBookingsPage() {
         <Heading>Package bookings</Heading>
         <Text size="small" className="text-ui-fg-subtle">
           Customers pay Labayak for agencies' packages by card or bank transfer. Check the money arrived, then confirm: the agency's profit
-          (its price minus the departments' cost) goes to its wallet at once, and the booking moves to the “Assign to departments” tab for the departments.
+          (its price minus the teams' cost) goes to its wallet at once, and the booking moves to the “Assign to teams” tab for the teams.
         </Text>
       </div>
       <div className="px-6 py-3">

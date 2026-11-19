@@ -1,4 +1,5 @@
 import { AdminCreateDepartment, AdminUpdateDepartment } from "./validators/departments"
+import { StorePlaceSearch } from "./validators/places"
 import { storeMessagingMiddlewares } from "./store/messages/middlewares"
 import { vendorMessagingMiddlewares } from "./vendor/messages/middlewares"
 import { adminMessagingMiddlewares } from "./admin/messages/middlewares"
@@ -18,7 +19,7 @@ import {
   StoreHotelSearch,
 } from "./validators/hotels"
 import { AdminReviewOrderTransfer, StoreSubmitOrderTransfer } from "./validators/order-transfer"
-import { VendorCreateAgent, VendorReviewTopup, VendorUpdateAgent } from "./validators/agencies"
+import { VendorCreateAgent, VendorReviewTopup, VendorUpdateAgent, AdminCreateAgent, AdminUpdateAgent, AdminAdjustWallet } from "./validators/agencies"
 import { AdminUpdateIntegrations, AdminTestEmail } from "./validators/integrations"
 import {
   AdminReviewBooking,
@@ -65,6 +66,7 @@ export default defineMiddlewares({
     })),
     { matcher: "/store/agent/packages/draft/items", method: ["POST"], middlewares: [validateAndTransformBody(AgentAddItem)] },
     { matcher: "/store/agent/packages/:id", method: ["POST"], middlewares: [validateAndTransformBody(AgentUpdatePackage)] },
+    { matcher: "/store/places", method: ["GET"], middlewares: [validateAndTransformQuery(StorePlaceSearch as any, {})] },
     { matcher: "/store/flights/search", method: ["POST"], middlewares: [validateAndTransformBody(StoreFlightSearch)] },
     { matcher: "/store/packages/:id/bookings", method: ["POST"], middlewares: [validateAndTransformBody(StoreCreateBooking)] },
     { matcher: "/store/package-bookings/:id", method: ["POST"], middlewares: [validateAndTransformBody(StoreBookingPayment)] },
@@ -75,13 +77,13 @@ export default defineMiddlewares({
     { matcher: "/admin/assignments", method: ["POST"], middlewares: [validateAndTransformBody(AdminAssign)] },
     { matcher: "/admin/departments", method: ["POST"], middlewares: [validateAndTransformBody(AdminCreateDepartment)] },
     { matcher: "/admin/departments/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpdateDepartment)] },
-    // Departments are created by the admin: nobody can open a new provider store.
+    // Teams are created by the admin: nobody can open a new provider store.
     {
       matcher: "/vendor/sellers",
       method: ["POST"],
       middlewares: [
         (_req: any, res: any) =>
-          res.status(403).json({ type: "not_allowed", message: "Departments are created by the Labayak admin. Ask your admin for an invitation." }),
+          res.status(403).json({ type: "not_allowed", message: "Teams are created by the Labayak admin. Ask your admin for an invitation." }),
       ],
     },
     { matcher: "/vendor/service-types", method: ["POST"], middlewares: [validateAndTransformBody(VendorCreateServiceType)] },
@@ -134,7 +136,11 @@ export default defineMiddlewares({
     { matcher: "/admin/plugins/odoo/sync", method: ["POST"], middlewares: [validateAndTransformBody(AdminSyncAccounting)] },
     { matcher: "/admin/plugins/:id/test", method: ["POST"], middlewares: [validateAndTransformBody(AdminTestPlugin)] },
     { matcher: "/admin/plugins/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminSavePlugin)] },
-    // Agents belong to the department that created them; the admin only monitors.
+    // Agents belong to the team that created them; the admin can manage any agent too.
+    { matcher: "/admin/agents", method: ["POST"], middlewares: [validateAndTransformBody(AdminCreateAgent)] },
+    { matcher: "/admin/agents/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpdateAgent)] },
+    { matcher: "/admin/agents/:id/wallet", method: ["POST"], middlewares: [validateAndTransformBody(AdminAdjustWallet)] },
+    { matcher: "/admin/agent-topups/:id", method: ["POST"], middlewares: [validateAndTransformBody(VendorReviewTopup)] },
     { matcher: "/vendor/agents", method: ["POST"], middlewares: [validateAndTransformBody(VendorCreateAgent)] },
     { matcher: "/vendor/agents/:id", method: ["POST"], middlewares: [validateAndTransformBody(VendorUpdateAgent)] },
     { matcher: "/vendor/agent-topups/:id", method: ["POST"], middlewares: [validateAndTransformBody(VendorReviewTopup)] },

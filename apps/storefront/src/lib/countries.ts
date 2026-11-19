@@ -46,13 +46,3 @@ export const countryName = (code: string | null | undefined, lang: string) => {
   const c = COUNTRIES.find((x) => x.code === (code ?? "").toLowerCase())
   return c ? (lang === "ar" ? c.ar : c.en) : (code ?? "").toUpperCase()
 }
-
-/** Airports agencies search most (IATA code, city). Any other code can be typed. */
-export const AIRPORTS: [string, string][] = [
-  ["JED", "Jeddah"], ["MED", "Madinah"], ["RUH", "Riyadh"], ["DMM", "Dammam"], ["TIF", "Taif"],
-  ["LHE", "Lahore"], ["KHI", "Karachi"], ["ISB", "Islamabad"], ["CGK", "Jakarta"], ["SUB", "Surabaya"],
-  ["DEL", "Delhi"], ["BOM", "Mumbai"], ["HYD", "Hyderabad"], ["DAC", "Dhaka"], ["CAI", "Cairo"],
-  ["IST", "Istanbul"], ["KUL", "Kuala Lumpur"], ["LOS", "Lagos"], ["KAN", "Kano"], ["ALG", "Algiers"],
-  ["CMN", "Casablanca"], ["AMM", "Amman"], ["BGW", "Baghdad"], ["DXB", "Dubai"], ["KWI", "Kuwait"],
-  ["DOH", "Doha"], ["LHR", "London"], ["CDG", "Paris"], ["JFK", "New York"], ["TUN", "Tunis"],
-]

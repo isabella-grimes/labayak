@@ -10,11 +10,13 @@ type TypeOption = { handle: string; name: string }
 export function QuoteForm({
   types,
   preselected,
+  trip = "umrah",
   listing,
   defaults,
 }: {
   types: TypeOption[]
   preselected: string[]
+  trip?: "umrah" | "hajj"
   listing?: { id: string; label: string } | null
   defaults: { name: string; email: string; phone: string; company: string }
 }) {
@@ -52,6 +54,18 @@ export function QuoteForm({
           <input type="hidden" name="listing_id" value={listing.id} />
         </div>
       ) : null}
+
+      <fieldset className="sm:col-span-2" data-testid="quote-trip">
+        <legend className="label-md mb-2">{t("pk.trip.label")}</legend>
+        <div className="flex flex-wrap gap-2">
+          {(["umrah", "hajj"] as const).map((v) => (
+            <label key={v} className="label-md flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 has-[:checked]:border-action has-[:checked]:bg-action-secondary has-[:checked]:font-semibold has-[:checked]:text-action">
+              <input type="radio" name="trip_type" value={v} defaultChecked={v === trip} className="accent-current" />
+              {t(`pk.trip.${v}`)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <fieldset className="sm:col-span-2">
         <legend className="label-md mb-2">{t("mp.quote.services")} *</legend>

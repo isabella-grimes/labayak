@@ -47,7 +47,7 @@ export function serverPlugins(container: Container) {
       name: "Messages",
       source: "Mercur block",
       active: true,
-      summary: "Agent ↔ department chat with content filters and admin oversight (Admin → Messages).",
+      summary: "Agent ↔ team chat with content filters and admin oversight (Admin → Messages).",
       how: "Installed. Needs REDIS_URL.",
     },
     {
@@ -56,7 +56,7 @@ export function serverPlugins(container: Container) {
       source: "Mercur block",
       active: false,
       summary:
-        "Not installed because they don't fit Labayak today: product import/export, wishlist, Algolia and Meilisearch search work on shop products (Labayak sells services and packages); requests reviews product and category requests; vendor-chat needs a paid TalkJS account; vendor-notifications targets an older panel (Labayak's departments have their own Notifications page).",
+        "Not installed because they don't fit Labayak today: product import/export, wishlist, Algolia and Meilisearch search work on shop products (Labayak sells services and packages); requests reviews product and category requests; vendor-chat needs a paid TalkJS account; vendor-notifications targets an older panel (Labayak's teams have their own Notifications page).",
       how: "Re-check with `bunx @mercurjs/cli search` when Mercur adds blocks.",
     },
   ]

@@ -13,6 +13,8 @@ const QuoteRequest = model
     email: model.text(),
     phone: model.text().nullable(),
     company_name: model.text().nullable(),
+    // Umrah or Hajj.
+    trip_type: model.enum(["umrah", "hajj"]).default("umrah"),
     // Service type handles the buyer ticked, e.g. ["visa", "hotel"].
     services: model.json(),
     // A specific marketplace listing the request started from, if any.

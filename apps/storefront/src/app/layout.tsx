@@ -89,7 +89,7 @@ export default function RootLayout({
           href="https://api.mercurjs.com"
         />
       </head>
-      <body className="relative bg-primary text-secondary antialiased">
+      <body className="labayak-sky relative text-secondary antialiased">
         <Providers cartPromise={cartPromise}>{children}</Providers>
         <Toaster position="top-center" />
       </body>

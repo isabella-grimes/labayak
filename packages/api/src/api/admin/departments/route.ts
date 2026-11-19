@@ -35,7 +35,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
 
 /**
  * POST /admin/departments { name, type, email, password, first_name, … }
- * Creates a department with its head's login to the department dashboard.
+ * Creates a team with its head's login to the team dashboard.
  * The head can invite more staff in Settings → Users.
  */
 export async function POST(req: AuthenticatedMedusaRequest<AdminCreateDepartmentType>, res: MedusaResponse) {
@@ -57,7 +57,7 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminCreateDepartment
           email: body.email,
           phone: body.phone ?? undefined,
           currency_code: "sar",
-          description: `${body.name}: a Labayak department.`,
+          description: `${body.name}: a Labayak team.`,
           metadata: { department_type: body.type, is_department: true, created_by: req.auth_context.actor_id },
         },
       } as any,

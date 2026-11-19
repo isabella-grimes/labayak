@@ -7,6 +7,9 @@ import type { PackageItem } from "../packages"
  * own dashboard (the provider panel), staff (Settings → Users), services and
  * the orders the admin assigns to it. The type is kept in the seller's
  * metadata (department_type).
+ *
+ * Every interface calls them Teams (the Team panel lives at /team); the code
+ * and stored data keep the name "department".
  */
 export const DEPARTMENT_TYPES = [
   { id: "hotel", en: "Hotels", ar: "الفنادق" },
@@ -15,6 +18,7 @@ export const DEPARTMENT_TYPES = [
   { id: "transport", en: "Transportation", ar: "النقل" },
   { id: "catering", en: "Catering", ar: "الإعاشة" },
   { id: "ziyarat", en: "Ziyarat and guides", ar: "الزيارات والمرشدون" },
+  { id: "hajj", en: "Hajj and Mashair (Mina, Arafat, Muzdalifah)", ar: "الحج والمشاعر (منى وعرفات ومزدلفة)" },
   { id: "other", en: "Other services", ar: "خدمات أخرى" },
 ] as const
 export type DepartmentType = (typeof DEPARTMENT_TYPES)[number]["id"]
