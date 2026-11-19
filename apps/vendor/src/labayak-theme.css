@@ -120,5 +120,5 @@ body::after {
 
 /* Login screen: the night sky in dark mode. */
 .dark img[src$="onboarding/illustration.svg"] {
-  content: url("/seller/onboarding/illustration-night.svg");
+  content: url("/team/onboarding/illustration-night.svg");
 }

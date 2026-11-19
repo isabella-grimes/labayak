@@ -25,7 +25,7 @@ const env = (k: string, d: string) => (process.env[k] || d).replace(/\/$/, "")
 export const urls = () => ({
   store: env("LABAYAK_STORE_URL", "http://localhost:3000"),
   agents: env("LABAYAK_AGENTS_URL", "http://localhost:3001"),
-  provider: env("MERCUR_VENDOR_URL", "http://localhost:7001/seller"),
+  provider: env("MERCUR_VENDOR_URL", "http://localhost:7001/team"),
   admin: env("LABAYAK_ADMIN_URL", "http://localhost:7000/dashboard"),
 })
 
@@ -240,7 +240,7 @@ export const notify = {
     })
   },
 
-  /** The admin confirmed a customer's payment: profit to the agency, work to the departments. */
+  /** The admin confirmed a customer's payment: profit to the agency, work to the teams. */
   paymentConfirmed(container: Container, b: Booking & { agency_profit?: number | string | null }) {
     quietly(container, "payment confirmed", async () => {
       trackEvent(container, "payment_confirmed", b.email, { booking_id: b.id, agency_id: b.agency_customer_id, total: Number(b.total), agency_profit: Number(b.agency_profit ?? 0) })
@@ -437,22 +437,22 @@ export const notify = {
     quietly(container, "purchase paid", async () => {
       trackEvent(container, "purchase_paid", p.agency_customer_id, { purchase_id: p.id, travellers: p.travellers, total: Number(p.cost_total), payment_method: p.payment_method })
       queueAccounting(container, "purchase", p.id)
-      text(container, { audience: "agents", phone: await customerPhone(container, p.agency_customer_id), event: "purchase_paid", ref: p.id, en: `your purchase ${ref(p.id)} (${p.travellers} traveller(s), ${sar(p.cost_total)}) is paid. Our departments will start on it.`, ar: `تم دفع مشترياتك ${ref(p.id)} (${p.travellers} مسافر، ${sar(p.cost_total)}). ستبدأ أقسامنا العمل عليها.` })
+      text(container, { audience: "agents", phone: await customerPhone(container, p.agency_customer_id), event: "purchase_paid", ref: p.id, en: `your purchase ${ref(p.id)} (${p.travellers} traveller(s), ${sar(p.cost_total)}) is paid. Our teams will start on it.`, ar: `تم دفع مشترياتك ${ref(p.id)} (${p.travellers} مسافر، ${sar(p.cost_total)}). ستبدأ فرقنا العمل عليها.` })
       const link = { url: `${urls().agents}/agent/dashboard` }
       await send(container, {
         to: await customerEmail(container, p.agency_customer_id),
         subject: `Purchase paid: ${p.package_title ?? "package"} (${ref(p.id)})`,
         subject_ar: "تم دفع قيمة الشراء",
-        en: { heading: "Your purchase is paid", lines: [`Labayak received ${sar(p.cost_total)} for “${p.package_title ?? "your package"}” (${p.travellers} travellers). Our departments will start on it once it is assigned.`], button: { ...link, label: "Open my dashboard" } },
-        ar: { heading: "تم دفع قيمة الشراء", lines: [`استلمت لبيك ${sar(p.cost_total)} لباقة «${p.package_title ?? "باقتك"}» (${p.travellers} مسافر). ستبدأ أقسامنا العمل عليها بعد توزيعها.`], button: { ...link, label: "افتح لوحتي" } },
+        en: { heading: "Your purchase is paid", lines: [`Labayak received ${sar(p.cost_total)} for “${p.package_title ?? "your package"}” (${p.travellers} travellers). Our teams will start on it once it is assigned.`], button: { ...link, label: "Open my dashboard" } },
+        ar: { heading: "تم دفع قيمة الشراء", lines: [`استلمت لبيك ${sar(p.cost_total)} لباقة «${p.package_title ?? "باقتك"}» (${p.travellers} مسافر). ستبدأ فرقنا العمل عليها بعد توزيعها.`], button: { ...link, label: "افتح لوحتي" } },
       })
       const s = await loadSettings(container)
       await send(container, {
         to: s.email.admin_email,
         subject: `Paid purchase to assign: ${p.package_title ?? ""} (${ref(p.id)})`,
         subject_ar: "شراء مدفوع بانتظار التوزيع",
-        en: { heading: "A paid purchase is waiting to be assigned", lines: [`${p.agency_name ?? "An agency"} paid ${sar(p.cost_total)} for ${p.travellers} travellers. Assign the work to the departments.`], button: { url: `${urls().admin}/sales-orders?tab=assign`, label: "Assign orders" } },
-        ar: { heading: "شراء مدفوع بانتظار التوزيع", lines: [`دفعت ${p.agency_name ?? "وكالة"} ${sar(p.cost_total)} لعدد ${p.travellers} مسافر. وزّع العمل على الأقسام.`], button: { url: `${urls().admin}/sales-orders?tab=assign`, label: "توزيع الطلبات" } },
+        en: { heading: "A paid purchase is waiting to be assigned", lines: [`${p.agency_name ?? "An agency"} paid ${sar(p.cost_total)} for ${p.travellers} travellers. Assign the work to the teams.`], button: { url: `${urls().admin}/sales-orders?tab=assign`, label: "Assign orders" } },
+        ar: { heading: "شراء مدفوع بانتظار التوزيع", lines: [`دفعت ${p.agency_name ?? "وكالة"} ${sar(p.cost_total)} لعدد ${p.travellers} مسافر. وزّع العمل على الفرق.`], button: { url: `${urls().admin}/sales-orders?tab=assign`, label: "توزيع الطلبات" } },
       })
     })
   },
@@ -497,34 +497,34 @@ export const notify = {
     )
   },
 
-  /** The admin assigned work to a department. */
+  /** The admin assigned work to a team. */
   departmentAssigned(container: Container, o: DeptOrder) {
-    quietly(container, "department assigned", () =>
+    quietly(container, "team assigned", () =>
       notifyProvider(container, o.seller_id, {
         kind: "department_order",
         title: `New order: ${o.package_title ?? "package"} (${o.travellers} travellers)`,
         title_ar: `طلب جديد: ${o.package_title ?? "باقة"} (${o.travellers} مسافر)`,
         body: `Labayak assigned you: ${(o.items ?? []).map((i) => i.title).join(", ")}.${o.departure_date ? ` Departure ${new Date(o.departure_date).toISOString().slice(0, 10)}.` : ""}`,
         body_ar: `أسندت لبيك إليك: ${(o.items ?? []).map((i) => i.title).join("، ")}.${o.departure_date ? ` المغادرة ${new Date(o.departure_date).toISOString().slice(0, 10)}.` : ""}`,
-        link: "/department-orders",
+        link: "/team-orders",
       })
     )
   },
 
   departmentOrderCancelled(container: Container, o: DeptOrder) {
-    quietly(container, "department order cancelled", () =>
+    quietly(container, "team order cancelled", () =>
       notifyProvider(container, o.seller_id, {
         kind: "department_order",
         title: `Order cancelled: ${o.package_title ?? "package"}`,
         title_ar: `أُلغي الطلب: ${o.package_title ?? "باقة"}`,
         body: "Labayak cancelled this order. Stop any work that has not been done yet.",
         body_ar: "ألغت لبيك هذا الطلب. أوقف أي عمل لم يُنجز بعد.",
-        link: "/department-orders",
+        link: "/team-orders",
       })
     )
   },
 
-  /** A purchase or booking moved on because a department started or finished. */
+  /** A purchase or booking moved on because a team started or finished. */
   sourceProgress(container: Container, sourceType: "purchase" | "booking", sourceId: string, status: string) {
     quietly(container, "progress", async () => {
       const svc = container.resolve(UMRAH_PACKAGE_MODULE)
@@ -545,13 +545,13 @@ export const notify = {
       const p = await svc.retrievePackagePurchase(sourceId)
       const link = { url: `${urls().agents}/agent/dashboard` }
       const done = status === "completed"
-      text(container, { audience: "agents", phone: await customerPhone(container, p.agency_customer_id), event: done ? "purchase_completed" : "purchase_in_progress", ref: p.id, en: done ? `all departments have completed your purchase ${ref(p.id)}.` : `our departments have started on your purchase ${ref(p.id)}.`, ar: done ? `أكملت جميع الأقسام مشترياتك ${ref(p.id)}.` : `بدأت أقسامنا العمل على مشترياتك ${ref(p.id)}.` })
+      text(container, { audience: "agents", phone: await customerPhone(container, p.agency_customer_id), event: done ? "purchase_completed" : "purchase_in_progress", ref: p.id, en: done ? `all teams have completed your purchase ${ref(p.id)}.` : `our teams have started on your purchase ${ref(p.id)}.`, ar: done ? `أكملت جميع الفرق مشترياتك ${ref(p.id)}.` : `بدأت فرقنا العمل على مشترياتك ${ref(p.id)}.` })
       await send(container, {
         to: await customerEmail(container, p.agency_customer_id),
         subject: `${done ? "Purchase completed" : "Work started"}: ${p.package_title ?? "package"} (${ref(p.id)})`,
         subject_ar: done ? "اكتمل الشراء" : "بدأ العمل على الشراء",
-        en: { heading: done ? "Everything is ready" : "Work has started", lines: [done ? `All departments have completed “${p.package_title ?? "your package"}”.` : `Our departments have started on “${p.package_title ?? "your package"}”.`], button: { ...link, label: "Open my dashboard" } },
-        ar: { heading: done ? "كل شيء جاهز" : "بدأ العمل", lines: [done ? `أكملت جميع الأقسام «${p.package_title ?? "باقتك"}».` : `بدأت أقسامنا العمل على «${p.package_title ?? "باقتك"}».`], button: { ...link, label: "افتح لوحتي" } },
+        en: { heading: done ? "Everything is ready" : "Work has started", lines: [done ? `All teams have completed “${p.package_title ?? "your package"}”.` : `Our teams have started on “${p.package_title ?? "your package"}”.`], button: { ...link, label: "Open my dashboard" } },
+        ar: { heading: done ? "كل شيء جاهز" : "بدأ العمل", lines: [done ? `أكملت جميع الفرق «${p.package_title ?? "باقتك"}».` : `بدأت فرقنا العمل على «${p.package_title ?? "باقتك"}».`], button: { ...link, label: "افتح لوحتي" } },
       })
     })
   },
@@ -585,7 +585,7 @@ export const notify = {
     })
   },
 
-  /** An agent says it sent a bank transfer: its department checks it. */
+  /** An agent says it sent a bank transfer: its team checks it. */
   topupSent(container: Container, t: { departmentId: string | null; agency: string; amount: number; reference: string; bank: string }) {
     quietly(container, "top-up sent", () =>
       notifyProvider(container, t.departmentId, {
@@ -599,7 +599,7 @@ export const notify = {
     )
   },
 
-  /** The department approved or rejected an agent's top-up. */
+  /** The team approved or rejected an agent's top-up. */
   topupReviewed(container: Container, t: { email: string; phone?: string | null; amount: number; approved: boolean; note: string | null }) {
     quietly(container, "top-up reviewed", () => {
       if (t.approved) trackEvent(container, "topup_approved", t.email, { amount: t.amount })

@@ -54,7 +54,7 @@ function WorkCard({ w, departments }: { w: Work; departments: Dept[] }) {
         },
       }),
     onSuccess: () => {
-      toast.success("Assigned: the departments have been notified")
+      toast.success("Assigned: the teams have been notified")
       qc.invalidateQueries({ queryKey: ["assignments"] })
       qc.invalidateQueries({ queryKey: ["department-orders"] })
     },
@@ -83,7 +83,7 @@ function WorkCard({ w, departments }: { w: Work; departments: Dept[] }) {
             <Badge size="2xsmall" color="grey">{kindLabel[i.kind] ?? i.kind}</Badge>
             <Text size="small">{i.title}{i.provider_name ? <span className="text-ui-fg-subtle"> · {i.provider_name}</span> : null}</Text>
             <select className={select} value={choice[i.id]} onChange={(e) => setChoice({ ...choice, [i.id]: e.target.value })} data-testid="assign-select">
-              <option value="">Choose a department</option>
+              <option value="">Choose a team</option>
               {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </div>
@@ -93,7 +93,7 @@ function WorkCard({ w, departments }: { w: Work; departments: Dept[] }) {
       <div className="flex flex-wrap items-center gap-2">
         <Input size="small" className="w-80" placeholder="Note for the departments (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
         <Button size="small" disabled={!ready} isLoading={assign.isPending} onClick={() => assign.mutate()} data-testid="assign">
-          Assign to departments
+          Assign to teams
         </Button>
       </div>
     </div>
@@ -128,7 +128,7 @@ function Progress() {
         <Table>
           <Table.Header>
             <Table.Row>
-              <Table.HeaderCell>Department</Table.HeaderCell>
+              <Table.HeaderCell>Team</Table.HeaderCell>
               <Table.HeaderCell>Work</Table.HeaderCell>
               <Table.HeaderCell>Status</Table.HeaderCell>
             </Table.Row>
@@ -156,9 +156,9 @@ function Progress() {
 
 /**
  * After a payment is confirmed (an agency's purchase, or a customer's
- * booking), the admin gives each item to a department. Labayak suggests the
+ * booking), the admin gives each item to a team. Labayak suggests the
  * department: the one that lists the service, or the flight and hotel
- * departments for GraceLink Travel flights and hotels.
+ * teams for GraceLink Travel flights and hotels.
  */
 export default function AssignOrdersPage() {
   const [view, setView] = useState("queue")
@@ -172,14 +172,14 @@ export default function AssignOrdersPage() {
         <div>
           <Heading>Assign orders</Heading>
           <Text size="small" className="text-ui-fg-subtle">
-            Paid purchases and bookings wait here. Check the suggested department for each item, then assign: each department gets its
+            Paid purchases and bookings wait here. Check the suggested team for each item, then assign: each team gets its
             part in its dashboard and by email.
           </Text>
         </div>
         <Tabs value={view} onValueChange={setView}>
           <Tabs.List>
             <Tabs.Trigger value="queue">To assign{data?.work.length ? ` (${data.work.length})` : ""}</Tabs.Trigger>
-            <Tabs.Trigger value="progress">Department progress</Tabs.Trigger>
+            <Tabs.Trigger value="progress">Team progress</Tabs.Trigger>
           </Tabs.List>
         </Tabs>
       </div>

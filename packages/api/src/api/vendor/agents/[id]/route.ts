@@ -5,7 +5,7 @@ import type { VendorUpdateAgentType } from "../../../validators/agencies"
 
 const sellerOf = (req: AuthenticatedMedusaRequest) => (req as any).seller_context!.seller_id as string
 
-/** GET /vendor/agents/:id — one of this department's agents: stats, wallet statement and top-ups. */
+/** GET /vendor/agents/:id — one of this team's agents: stats, wallet statement and top-ups. */
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const { row } = await getAgent(req.scope, req.params.id, sellerOf(req))
   const wallet: WalletModuleService = req.scope.resolve(WALLET_MODULE)

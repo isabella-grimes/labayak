@@ -297,7 +297,7 @@ export default function AgentsPage() {
         <div>
           <Heading>Agents</Heading>
           <Text size="small" className="text-ui-fg-subtle">
-            The agencies your department looks after. Create their logins, approve their wallet top-ups, and suspend or delete them. Agents buy from every Labayak department.
+            The agencies your team looks after. Create their logins, approve their wallet top-ups, and suspend or delete them. Agents buy from every Labayak team.
           </Text>
         </div>
         {!adding && (
