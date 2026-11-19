@@ -1,12 +1,14 @@
 /*
  * Labayak palettes for the Mercur/Medusa panels. The panels already switch
  * light/dark (user menu → Theme); this recolours both modes to match the
- * storefront: Cloudy Day (light) and Night (dark: true black, neutral greys,
- * Labayak gold as the only accent).
+ * storefront: Cloudy Day (light) and Cloudy Night (dark: true black, neutral
+ * greys, Labayak gold as the only accent). Behind both, the sky from above:
+ * a slowly drifting sea of clouds (tiles from tools/build-sky.py). Page
+ * backgrounds are see-through so the clouds show; cards stay solid.
  */
 :root {
   --bg-base: rgba(255, 255, 255, 1);
-  --bg-subtle: rgba(244, 248, 252, 1);
+  --bg-subtle: rgba(244, 248, 252, 0.6);
   --bg-base-hover: rgba(241, 246, 251, 1);
   --bg-subtle-hover: rgba(236, 242, 248, 1);
   --bg-highlight: rgba(232, 240, 250, 1);
@@ -14,13 +16,13 @@
   --border-base: rgba(216, 227, 238, 1);
   --border-interactive: rgba(46, 104, 168, 1);
   --fg-base: rgba(23, 37, 58, 1);
-  --fg-subtle: rgba(90, 108, 130, 1);
+  --fg-subtle: rgba(74, 92, 116, 1);
   --fg-interactive: rgba(46, 104, 168, 1);
 }
 
 .dark {
   --bg-base: rgba(17, 17, 17, 1);
-  --bg-subtle: rgba(10, 10, 10, 1);
+  --bg-subtle: rgba(10, 10, 10, 0.55);
   --bg-component: rgba(28, 28, 28, 1);
   --bg-component-hover: rgba(255, 255, 255, 0.08);
   --bg-component-pressed: rgba(255, 255, 255, 0.12);
@@ -60,4 +62,63 @@
   --button-neutral-pressed: rgba(255, 255, 255, 0.13);
   --button-transparent-hover: rgba(255, 255, 255, 0.07);
   --button-transparent-pressed: rgba(255, 255, 255, 0.1);
+}
+
+/* ── Sky from above ─ fixed cloud layers behind the whole panel. They move
+ * by transform only and stand still for reduced motion. */
+body {
+  --sky-tile: 1600px;
+  background-color: rgb(220, 231, 243);
+  isolation: isolate;
+}
+.dark body {
+  background-color: rgb(24, 25, 28);
+}
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: repeat;
+  background-size: var(--sky-tile) var(--sky-tile);
+}
+body::before {
+  inset: 0 0 0 calc(var(--sky-tile) * -1);
+  background-image: url("./assets/sky/clouds-day.webp");
+}
+body::after {
+  inset: calc(var(--sky-tile) * -1) 0 0 calc(var(--sky-tile) * -1);
+  background-image: url("./assets/sky/wisps-day.webp");
+}
+.dark body::before {
+  background-image: url("./assets/sky/clouds-night.webp");
+}
+.dark body::after {
+  background-image: url("./assets/sky/wisps-night.webp");
+}
+@media (prefers-reduced-motion: no-preference) {
+  body::before {
+    animation: labayak-sky-drift 300s linear infinite;
+    will-change: transform;
+  }
+  body::after {
+    animation: labayak-sky-wisps 180s linear infinite;
+    will-change: transform;
+  }
+}
+@keyframes labayak-sky-drift {
+  to {
+    transform: translate3d(var(--sky-tile), 0, 0);
+  }
+}
+@keyframes labayak-sky-wisps {
+  to {
+    transform: translate3d(var(--sky-tile), var(--sky-tile), 0);
+  }
+}
+
+/* Login screen: the night sky in dark mode. */
+.dark img[src$="onboarding/illustration.svg"] {
+  content: url("/seller/onboarding/illustration-night.svg");
 }
