@@ -57,7 +57,8 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
       name: "LiteAPI",
       configured: isLiteApiConfigured(),
       sandbox: isLiteApiSandbox(),
-      markup_percent: markupPercent(),
+      markup_percent: markupPercent("b2b"),
+      markup_percent_b2c: markupPercent("b2c"),
     },
   })
 }

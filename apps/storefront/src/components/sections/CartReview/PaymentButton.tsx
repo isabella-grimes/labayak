@@ -1,7 +1,7 @@
 "use client"
 
 import ErrorMessage from "@/components/molecules/ErrorMessage/ErrorMessage"
-import { isBnpl, isManual, isStripe, isWallet } from "../../../lib/constants"
+import { isBankTransfer, isBnpl, isManual, isStripe, isWallet } from "../../../lib/constants"
 import { placeOrder } from "@/lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
@@ -51,6 +51,8 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           data-testid={dataTestId}
         />
       )
+    case isBankTransfer(paymentSession?.provider_id):
+      return <BankTransferPaymentButton notReady={notReady} />
     case isManual(paymentSession?.provider_id):
       return (
         <ManualTestPaymentButton notReady={notReady} data-testid={dataTestId} />
@@ -216,6 +218,39 @@ const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
         error={errorMessage}
         data-testid="manual-payment-error-message"
       />
+    </>
+  )
+}
+
+/** Places the order now; the customer sends the transfer from the order page. */
+const BankTransferPaymentButton = ({ notReady }: { notReady: boolean }) => {
+  const { t } = useI18n()
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const onClick = async () => {
+    setSubmitting(true)
+    try {
+      const res = await placeOrder()
+      if (!res.ok) {
+        setErrorMessage(res.error?.message ?? null)
+      }
+    } catch (error: any) {
+      if (error?.message !== "NEXT_REDIRECT") {
+        setErrorMessage(error?.message?.replace("Error setting up the request: ", ""))
+      }
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <>
+      <p className="label-md text-secondary mb-3">{t("checkout.bankTransferHint")}</p>
+      <Button disabled={notReady} onClick={onClick} className="w-full" loading={submitting}>
+        {t("checkout.placeOrderBankTransfer")}
+      </Button>
+      <ErrorMessage error={errorMessage} data-testid="bank-transfer-error-message" />
     </>
   )
 }

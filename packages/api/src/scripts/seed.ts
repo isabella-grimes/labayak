@@ -232,6 +232,8 @@ const updateStoreCurrencies = createWorkflow(
 );
 
 import enablePaymentProviders from "./enable-payment-providers"
+import setupChannels from "./setup-channels"
+import seedProviderCatalog from "./seed-provider-catalog"
 
 export default async function seedDemoData({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
@@ -404,6 +406,16 @@ export default async function seedDemoData({ container }: ExecArgs) {
     logger.info("Sales channel already linked to API key, skipping.");
   }
   logger.info("Finished seeding publishable API key data.");
+
+  // Labayak sells Umrah services and packages, not products. The Mercur demo
+  // catalogue (shoe products, demo sellers) is only seeded when asked for.
+  if (process.env.SEED_DEMO_CATALOG !== "true") {
+    await enablePaymentProviders({ container } as ExecArgs);
+    await setupChannels({ container } as ExecArgs);
+    await seedProviderCatalog({ container } as ExecArgs);
+    logger.info("Finished seeding (no demo catalogue; set SEED_DEMO_CATALOG=true to include it).");
+    return;
+  }
 
   logger.info("Seeding product categories...");
   const productModule = container.resolve(Modules.PRODUCT);
@@ -596,7 +608,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
 
   logger.info("Finished seeding global product attributes.");
 
-  const SELLER_PASSWORD = "supersecret";
+  // Demo provider accounts. Set SEED_SELLER_PASSWORD on any server others can reach.
+  const SELLER_PASSWORD = process.env.SEED_SELLER_PASSWORD || "supersecret";
   const SELLER_CONFIGS = [
     { name: "Sole Society", email: "seller@mercur.dev", first_name: "Demo", last_name: "Seller", city: "Berlin", country_code: "DE", address_1: "Alexanderplatz 1" },
     { name: "Kickz Corner", email: "kickz@mercur.dev", first_name: "Kai", last_name: "Corner", city: "Amsterdam", country_code: "NL", address_1: "Damrak 12" },
@@ -1035,6 +1048,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
   );
 
   await enablePaymentProviders({ container } as ExecArgs);
+  await setupChannels({ container } as ExecArgs);
+  await seedProviderCatalog({ container } as ExecArgs);
 
   logger.info("Finished seeding.");
 }

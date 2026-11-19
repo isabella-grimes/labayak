@@ -9,6 +9,8 @@ import { isLiteApiSandbox, liteApi } from "../../../../lib/liteapi/client"
 import { mapCancellation, markupPercent, sellPrice } from "../../../../lib/liteapi/pricing"
 import { publicBooking } from "../../../../lib/liteapi/public-booking"
 import type { StoreCreateHotelQuoteType } from "../../../validators/hotels"
+import { assertApprovedAgency, getRequestMode } from "../../../../lib/channels"
+import { Modules } from "@medusajs/framework/utils"
 
 const QUOTE_MINUTES = 20
 
@@ -24,6 +26,13 @@ export async function POST(
 ) {
   const body = req.validatedBody
   const svc: HotelBookingModuleService = req.scope.resolve(HOTEL_BOOKING_MODULE)
+  const mode = await getRequestMode(req as any)
+  if (mode === "b2b") {
+    const customer = await req.scope
+      .resolve(Modules.CUSTOMER)
+      .retrieveCustomer(req.auth_context.actor_id, { select: ["id", "metadata"] })
+    assertApprovedAgency(customer)
+  }
 
   let prebook: any
   try {
@@ -42,7 +51,7 @@ export async function POST(
     throw new MedusaError(MedusaError.Types.INVALID_DATA, "Offer does not match hotel")
   }
 
-  const pct = markupPercent()
+  const pct = markupPercent(mode)
   const rates: any[] = (prebook.roomTypes ?? []).flatMap((rt: any) => rt.rates ?? [])
   const net = Number(prebook.price)
   const refundable = rates.length > 0 && rates.every((r) => r.cancellationPolicies?.refundableTag === "RFN")
@@ -54,7 +63,7 @@ export async function POST(
     status: "quoted",
     hotel_id: prebook.hotelId,
     hotel_name: hotel?.name ?? prebook.hotelId,
-    city: hotel?.city ?? null,
+    city: hotel?.city ?? hotel?.city_name ?? null,
     hotel_address: hotel?.address ?? null,
     hotel_photo: hotel?.images?.[0]?.url ?? null,
     checkin: prebook.checkin,
@@ -75,6 +84,7 @@ export async function POST(
     prebook_id: prebook.prebookId,
     quote_expires_at: new Date(Date.now() + QUOTE_MINUTES * 60_000),
     sandbox: isLiteApiSandbox(),
+    channel: mode,
   } as any)
 
   res.status(201).json({

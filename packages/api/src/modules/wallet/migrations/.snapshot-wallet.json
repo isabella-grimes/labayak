@@ -567,7 +567,9 @@
             "hotel_booking",
             "refund",
             "adjustment",
-            "reversal"
+            "reversal",
+            "package_purchase",
+            "sales_profit"
           ],
           "mappedType": "enum"
         },

@@ -1,5 +1,6 @@
 /* Defined colors variables */
 @import "colors.css";
+@import "themes.css";
 
 @font-face {
   font-family: "Funnel Display";
