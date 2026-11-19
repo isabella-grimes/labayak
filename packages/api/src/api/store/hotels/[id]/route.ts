@@ -16,7 +16,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
     hotelOffers(req.params.id, {
       checkin: q.checkin,
       checkout: q.checkout,
-      occupancies: q.rooms.map((adults) => ({ adults })),
+      occupancies: q.rooms.map((r) => (r.children.length ? { adults: r.adults, children: r.children } : { adults: r.adults })),
       markup,
     }),
   ])

@@ -113,18 +113,31 @@ export type LiteOffer = {
 }
 
 export const liteApi = {
+  /** Live flight offers. legs: one for one-way, two for a return trip. */
+  searchFlights(params: { legs: { origin: string; destination: string; date: string }[]; adults: number; children?: number; infants?: number }) {
+    return call<{ data: { journeys: unknown[] }[] }>(API, "/flights/rates", {
+      method: "POST",
+      body: { legs: params.legs, adults: params.adults, children: params.children ?? 0, infants: params.infants ?? 0, currency: "SAR" },
+      timeoutMs: 60_000,
+    })
+  },
+
+  /** Hotels around a point, or in a named city (cityName + countryCode). */
   listHotels(params: {
-    latitude: number
-    longitude: number
-    radius: number
+    latitude?: number
+    longitude?: number
+    radius?: number
+    cityName?: string
+    countryCode?: string
     limit?: number
     language?: string
   }) {
     const q = new URLSearchParams({
-      countryCode: "SA",
-      latitude: String(params.latitude),
-      longitude: String(params.longitude),
-      radius: String(params.radius),
+      countryCode: params.countryCode ?? "SA",
+      ...(params.cityName ? { cityName: params.cityName } : {}),
+      ...(params.latitude != null && params.longitude != null
+        ? { latitude: String(params.latitude), longitude: String(params.longitude), radius: String(params.radius ?? 3000) }
+        : {}),
       limit: String(params.limit ?? 200),
       ...(params.language ? { language: params.language } : {}),
     })

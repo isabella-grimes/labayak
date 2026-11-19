@@ -34,3 +34,4 @@ static/
 # Agents site build (same storefront, B2B mode)
 !.env.agents.template
 .next-agents/
+packages/api/private/

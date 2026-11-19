@@ -8,7 +8,7 @@
 #   https://agents.DOMAIN           agents site (B2B)
 #   https://api.DOMAIN              backend API
 #   https://api.DOMAIN/dashboard    admin panel
-#   https://api.DOMAIN/seller       provider panel
+#   https://api.DOMAIN/team         Team panel (teams: hotels, flights, visa…)
 #
 # Before running: point DNS A records for DOMAIN, www, agents and api at this
 # server. Needs root, Ubuntu 22.04+, 4 GB memory or more.
@@ -86,6 +86,11 @@ if [ ! -f "$SECRETS" ]; then
     echo "SEED_SELLER_PASSWORD=$(openssl rand -hex 8)"
   } > "$SECRETS"
 fi
+# Encrypts plugin keys saved in Admin → Plugins. Added once, never changed
+# (changing it would make saved plugin keys unreadable).
+if ! grep -q '^PLUGIN_SECRETS_KEY=' "$SECRETS"; then
+  echo "PLUGIN_SECRETS_KEY=$(openssl rand -base64 32)" >> "$SECRETS"
+fi
 if [ ! -f "$KEYS" ]; then
   umask 077
   cat > "$KEYS" <<'KEYS_EOF'
@@ -106,6 +111,19 @@ LABAYAK_BANK_NAME=
 LABAYAK_BANK_ACCOUNT_NAME=
 LABAYAK_BANK_IBAN=
 LABAYAK_BANK_ACCOUNT_NUMBER=
+KEYS_EOF
+fi
+# Email (added later): give older keys files the lines too.
+if ! grep -q '^SMTP_HOST=' "$KEYS"; then
+  cat >> "$KEYS" <<'KEYS_EOF'
+# Email (SMTP), e.g. from your email provider, Zoho, Google Workspace or Amazon SES.
+# Empty = emails are only written to the server log.
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASS=
+# The address emails come from, e.g. no-reply@labayak.com
+EMAIL_FROM=
 KEYS_EOF
 fi
 set -a; . "$SECRETS"; . "$KEYS"; set +a
@@ -129,16 +147,28 @@ setenv "$API/.env" DATABASE_URL "postgres://postgres:${POSTGRES_PASSWORD}@127.0.
 setenv "$API/.env" REDIS_URL "redis://127.0.0.1:6379"
 setenv "$API/.env" JWT_SECRET "$JWT_SECRET"
 setenv "$API/.env" COOKIE_SECRET "$COOKIE_SECRET"
+setenv "$API/.env" PLUGIN_SECRETS_KEY "$PLUGIN_SECRETS_KEY"
 setenv "$API/.env" STORE_CORS "$STORE_URL,https://www.$DOMAIN,$AGENTS_URL"
 setenv "$API/.env" ADMIN_CORS "$API_URL"
 setenv "$API/.env" VENDOR_CORS "$API_URL"
 setenv "$API/.env" AUTH_CORS "$STORE_URL,https://www.$DOMAIN,$AGENTS_URL,$API_URL"
 setenv "$API/.env" MERCUR_BACKEND_URL "$API_URL"
-setenv "$API/.env" MERCUR_VENDOR_URL "$API_URL/seller"
+setenv "$API/.env" MERCUR_VENDOR_URL "$API_URL/team"
 setenv "$API/.env" FILE_BACKEND_URL "$API_URL/static"
+# Uploads live outside the build folder, which every build empties.
+# Provider documents go to the private folder, which is never served publicly.
+DATA=/var/lib/labayak
+mkdir -p "$DATA/static" "$DATA/private"
+chmod 700 "$DATA/private"
+setenv "$API/.env" FILE_UPLOAD_DIR "$DATA/static"
+setenv "$API/.env" FILE_PRIVATE_DIR "$DATA/private"
 setenv "$API/.env" STOREFRONT_REVALIDATE_URL "http://127.0.0.1:3000"
 setenv "$API/.env" STOREFRONT_REVALIDATE_SECRET "$REVALIDATE_SECRET"
-for k in LITEAPI_KEY STRIPE_API_KEY STRIPE_WEBHOOK_SECRET TABBY_SECRET_KEY TABBY_MERCHANT_CODE TAMARA_API_TOKEN TAMARA_API_URL LABAYAK_BANK_NAME LABAYAK_BANK_ACCOUNT_NAME LABAYAK_BANK_IBAN LABAYAK_BANK_ACCOUNT_NUMBER; do
+# Addresses used in email links.
+setenv "$API/.env" LABAYAK_STORE_URL "$STORE_URL"
+setenv "$API/.env" LABAYAK_AGENTS_URL "$AGENTS_URL"
+setenv "$API/.env" LABAYAK_ADMIN_URL "$API_URL/dashboard"
+for k in LITEAPI_KEY STRIPE_API_KEY STRIPE_WEBHOOK_SECRET TABBY_SECRET_KEY TABBY_MERCHANT_CODE TAMARA_API_TOKEN TAMARA_API_URL LABAYAK_BANK_NAME LABAYAK_BANK_ACCOUNT_NAME LABAYAK_BANK_IBAN LABAYAK_BANK_ACCOUNT_NUMBER SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS SMTP_SECURE EMAIL_FROM; do
   [ -n "${!k:-}" ] && setenv "$API/.env" "$k" "${!k}"
 done
 
@@ -148,7 +178,14 @@ systemctl stop labayak-store labayak-agents 2>/dev/null || true   # free memory 
 (cd "$REPO/apps/admin" && bun run build)
 (cd "$REPO/apps/vendor" && bun run build)
 systemctl stop labayak-api 2>/dev/null || true
+# Earlier installs kept uploads inside the build folder: save them first.
+if [ -d "$API/.medusa/server/static" ] && [ ! -L "$API/.medusa/server/static" ]; then
+  cp -an "$API/.medusa/server/static/." "$DATA/static/" 2>/dev/null || true
+fi
 (cd "$API" && bun run build)
+# The backend serves /static from its working folder: point it at the kept uploads.
+rm -rf "$API/.medusa/server/static"
+ln -s "$DATA/static" "$API/.medusa/server/static"
 
 say "Preparing the database"
 cd "$API"
@@ -161,11 +198,21 @@ if [ ! -f /root/.labayak-seeded ]; then
   med bunx medusa user -e "$ADMIN_EMAIL" -p "$ADMIN_PASSWORD"
   touch /root/.labayak-seeded
 fi
+# Labayak sells services and packages, not shop products: clear Mercur's demo
+# catalogue (shoes etc.) once. Provider services and packages are not products
+# and are not touched. The marker stops it running again on later updates.
+if [ ! -f /root/.labayak-demo-removed ]; then
+  say "Removing the demo shop products"
+  med bunx medusa exec ./src/scripts/remove-demo-catalog.ts 2>&1 | grep -E "Removed|removed" || true
+  touch /root/.labayak-demo-removed
+fi
 CH_LOG="$(med bunx medusa exec ./src/scripts/setup-channels.ts 2>&1)"
 B2C_KEY="$(printf '%s\n' "$CH_LOG" | grep 'B2C channel' | grep -o 'pk_[a-f0-9]*' | tail -1)"
 B2B_KEY="$(printf '%s\n' "$CH_LOG" | grep 'B2B channel' | grep -o 'pk_[a-f0-9]*' | tail -1)"
 [ -n "$B2C_KEY" ] && [ -n "$B2B_KEY" ] || { printf '%s\n' "$CH_LOG" | tail -20; die "Could not read the site keys (see above)."; }
 med bunx medusa exec ./src/scripts/enable-payment-providers.ts >/dev/null 2>&1 || true
+# Provider documents uploaded before they became private: move them out of /static.
+med bunx medusa exec ./src/scripts/make-documents-private.ts 2>&1 | grep -E "made private|no longer exists" || true
 cp "$API/.env" "$API/.medusa/server/.env"
 
 say "Starting the backend"
@@ -203,7 +250,7 @@ setenv "$SF/.env" NEXT_PUBLIC_LABAYAK_MODE "b2c"
 setenv "$SF/.env" NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY "$B2C_KEY"
 setenv "$SF/.env" NEXT_PUBLIC_BASE_URL "$STORE_URL"
 setenv "$SF/.env" NEXT_PUBLIC_OTHER_SITE_URL "$AGENTS_URL"
-setenv "$SF/.env" NEXT_PUBLIC_VENDOR_URL "$API_URL/seller/register"
+setenv "$SF/.env" NEXT_PUBLIC_VENDOR_URL "$API_URL/team/register"
 setenv "$SF/.env" REVALIDATE_SECRET "$REVALIDATE_SECRET"
 [ -n "${NEXT_PUBLIC_STRIPE_KEY:-}" ] && setenv "$SF/.env" NEXT_PUBLIC_STRIPE_KEY "$NEXT_PUBLIC_STRIPE_KEY"
 setenv "$SF/.env.agents" NEXT_PUBLIC_LABAYAK_MODE "b2b"
@@ -238,15 +285,29 @@ systemctl restart labayak-store labayak-agents
 say "Setting up HTTPS"
 cat > /etc/caddy/Caddyfile <<CADDY
 $DOMAIN {
+	encode zstd gzip
 	reverse_proxy 127.0.0.1:3000
 }
 www.$DOMAIN {
 	redir https://$DOMAIN{uri} permanent
 }
 agents.$DOMAIN {
+	encode zstd gzip
 	reverse_proxy 127.0.0.1:3001
 }
 api.$DOMAIN {
+	# Compress responses: the panels' main script goes from ~3.5 MB to under 1 MB.
+	encode zstd gzip
+	# Panel files have a content hash in their name, so browsers can keep them
+	# until the next deploy changes the name: repeat visits load from cache.
+	# The Team panel moved from /seller to /team: keep old links and bookmarks working.
+	@old_team_panel path /seller /seller/*
+	handle @old_team_panel {
+		uri strip_prefix /seller
+		redir * /team{uri} 308
+	}
+	@panel_assets path /dashboard/assets/* /team/assets/*
+	header @panel_assets Cache-Control "public, max-age=31536000, immutable"
 	reverse_proxy 127.0.0.1:9000
 }
 CADDY
@@ -267,7 +328,7 @@ Customer site    $STORE_URL
 Agents site      $AGENTS_URL
 Admin panel      $API_URL/dashboard
                  $ADMIN_EMAIL / $ADMIN_PASSWORD
-Provider panel   $API_URL/seller
+Team panel       $API_URL/team
                  demo provider: seller@mercur.dev / $SEED_SELLER_PASSWORD
 
 Keys file        $KEYS  (edit, then run server-setup.sh again)

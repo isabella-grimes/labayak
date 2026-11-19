@@ -2,6 +2,8 @@ import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedL
 import { getT } from "@/i18n/server"
 import { getMarketplaceStats, listMarketplaceServices, listServiceTypes, vendorSignupUrl } from "@/lib/data/marketplace"
 import { IS_AGENTS_SITE } from "@/lib/site"
+import { listPackages } from "@/lib/data/packages"
+import { PackageCard } from "@/components/sections/Packages/PackageCard"
 import { pick, ServiceCard, ServiceIcon } from "./shared"
 
 const primaryBtn = "rounded-sm bg-action px-6 py-3 label-md font-semibold text-action-on-primary hover:bg-action-hover"
@@ -20,12 +22,20 @@ export async function MarketplaceHero() {
         <h1 className="display-sm max-w-3xl text-primary">{t(`mp.hero.title${k}`)}</h1>
         <p className="text-lg mt-5 max-w-2xl text-secondary">{t(`mp.hero.text${k}`)}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <LocalizedClientLink href="/marketplace" className={primaryBtn} data-testid="hero-explore">
-            {t("mp.hero.explore")}
-          </LocalizedClientLink>
-          <LocalizedClientLink href="/request-quotation" className={secondaryBtn} data-testid="hero-quote">
-            {t("mp.hero.quote")}
-          </LocalizedClientLink>
+          {IS_AGENTS_SITE ? (
+            <>
+              <LocalizedClientLink href="/flights" className={primaryBtn} data-testid="hero-flights">{t("pk.builder.addFlights")}</LocalizedClientLink>
+              <LocalizedClientLink href="/hotels" className={secondaryBtn}>{t("pk.builder.addHotels")}</LocalizedClientLink>
+              <LocalizedClientLink href="/marketplace" className={secondaryBtn}>{t("pk.builder.addServices")}</LocalizedClientLink>
+              <LocalizedClientLink href="/agent/package" className={secondaryBtn}>{t("pk.nav.builder")}</LocalizedClientLink>
+            </>
+          ) : (
+            <>
+              <LocalizedClientLink href="/packages?type=umrah" className={primaryBtn} data-testid="hero-explore">{t("pk.trip.umrahPackages")}</LocalizedClientLink>
+              <LocalizedClientLink href="/packages?type=hajj" className={secondaryBtn} data-testid="hero-hajj">{t("pk.trip.hajjPackages")}</LocalizedClientLink>
+              <LocalizedClientLink href="/request-quotation" className={secondaryBtn} data-testid="hero-quote">{t("mp.hero.quote")}</LocalizedClientLink>
+            </>
+          )}
         </div>
       </div>
     </section>
@@ -144,6 +154,56 @@ export async function MarketplacePreview() {
   )
 }
 
+/** Customer site: featured (then cheapest) published packages. */
+export async function FeaturedPackages() {
+  if (IS_AGENTS_SITE) return null
+  const [{ t, lang }, { packages }] = await Promise.all([getT(), listPackages({ sort: "featured" })])
+  if (!packages.length) return null
+  return (
+    <section className="container" data-testid="featured-packages">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <h2 className="heading-lg text-primary">{t("pk.list.featuredTitle")}</h2>
+        <LocalizedClientLink href="/packages" className="label-md font-semibold text-action underline">{t("pk.list.viewAll")}</LocalizedClientLink>
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {packages.slice(0, 6).map((p) => (
+          <div key={p.id} className="reveal min-w-0"><PackageCard p={p} lang={lang} t={t} /></div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/** Customer site: the way into Hajj packages and Hajj quotes. */
+export async function HajjBand() {
+  if (IS_AGENTS_SITE) return null
+  const [{ t, lang }, { packages, types }] = await Promise.all([getT(), listPackages({ type: "hajj", sort: "date" })])
+  return (
+    <section className="container" data-testid="hajj-band">
+      <div className="rounded-sm border bg-component-secondary p-6 md:p-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <p className="label-md mb-2 w-fit rounded-full bg-warning-secondary px-3 py-1 font-semibold text-warning">{t("pk.trip.hajj")}</p>
+            <h2 className="heading-lg text-primary">{t("pk.hajj.homeTitle")}</h2>
+            <p className="label-md mt-2 text-secondary">{t("pk.hajj.homeText")}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <LocalizedClientLink href="/packages?type=hajj" className={primaryBtn}>{t("pk.hajj.seeAll", { n: types?.hajj ?? 0 })}</LocalizedClientLink>
+            <LocalizedClientLink href="/request-quotation?trip=hajj" className={secondaryBtn} data-testid="hajj-quote">{t("pk.hajj.quote")}</LocalizedClientLink>
+          </div>
+        </div>
+        {packages.length ? (
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {packages.slice(0, 3).map((p) => (
+              <div key={p.id} className="reveal min-w-0"><PackageCard p={p} lang={lang} t={t} /></div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </section>
+  )
+}
+
 export async function ClosingCta() {
   const { t } = await getT()
   return (
@@ -152,14 +212,13 @@ export async function ClosingCta() {
         <h2 className="heading-lg text-primary">{t("mp.cta.title")}</h2>
         <p className="label-md mx-auto mt-2 max-w-xl text-secondary">{t("mp.cta.text")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <LocalizedClientLink href="/register" className={primaryBtn}>
-            {t("mp.cta.create")}
-          </LocalizedClientLink>
-          <LocalizedClientLink href="/marketplace" className={secondaryBtn}>
-            {t("mp.hero.explore")}
-          </LocalizedClientLink>
-          <LocalizedClientLink href="/become-vendor" className={secondaryBtn}>
-            {t("mp.nav.vendor")}
+          {!IS_AGENTS_SITE && (
+            <LocalizedClientLink href="/register" className={primaryBtn}>
+              {t("mp.cta.create")}
+            </LocalizedClientLink>
+          )}
+          <LocalizedClientLink href={IS_AGENTS_SITE ? "/marketplace" : "/packages"} className={secondaryBtn}>
+            {IS_AGENTS_SITE ? t("mp.hero.explore") : t("pk.list.viewAll")}
           </LocalizedClientLink>
         </div>
       </div>

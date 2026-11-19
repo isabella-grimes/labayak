@@ -118,6 +118,25 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "trip_type": {
+          "name": "trip_type",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'umrah'",
+          "comment": null,
+          "enumItems": [
+            "umrah",
+            "hajj"
+          ],
+          "mappedType": "enum"
+        },
         "services": {
           "name": "services",
           "type": "jsonb",

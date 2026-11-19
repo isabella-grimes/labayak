@@ -1,3 +1,4 @@
+import { GraceLinkTravel } from "@/components/atoms/GraceLinkTravel/GraceLinkTravel"
 import { Suspense } from "react"
 
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
@@ -25,7 +26,7 @@ async function HotelsContent({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams
   const city = one(sp.city)
   const query: Partial<HotelQuery> = {
-    city: city === "madinah" ? "madinah" : city === "makkah" ? "makkah" : undefined,
+    city: city?.trim() ? city.trim().slice(0, 12) : undefined,
     checkin: one(sp.checkin),
     checkout: one(sp.checkout),
     rooms: one(sp.rooms),
@@ -35,7 +36,10 @@ async function HotelsContent({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <header>
-        <h1 className="heading-lg uppercase">{t("hotels.title")}</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="heading-lg uppercase">{t("hotels.title")}</h1>
+          <GraceLinkTravel />
+        </div>
         <p className="label-md text-secondary">{t("hotels.subtitle")}</p>
       </header>
 
@@ -92,7 +96,7 @@ async function Results({ query }: { query: HotelQuery }) {
     <HotelResults
       hotels={res.data.hotels}
       sandbox={res.data.sandbox}
-      query={{ checkin: query.checkin, checkout: query.checkout, rooms: query.rooms || "2" }}
+      query={{ city: query.city, checkin: query.checkin, checkout: query.checkout, rooms: query.rooms || "2" }}
     />
   )
 }

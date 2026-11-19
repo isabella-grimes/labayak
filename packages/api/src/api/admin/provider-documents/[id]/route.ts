@@ -1,4 +1,5 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { notify } from "../../../../lib/notify"
 import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../../../modules/provider-catalog"
 import type { AdminReviewDocumentType } from "../../../validators/provider-catalog"
 
@@ -9,7 +10,7 @@ import type { AdminReviewDocumentType } from "../../../validators/provider-catal
  */
 export async function POST(req: AuthenticatedMedusaRequest<AdminReviewDocumentType>, res: MedusaResponse) {
   const svc: ProviderCatalogModuleService = req.scope.resolve(PROVIDER_CATALOG_MODULE)
-  await svc.retrieveProviderDocument(req.params.id)
+  const before = await svc.retrieveProviderDocument(req.params.id)
   const doc = await svc.updateProviderDocuments({
     id: req.params.id,
     status: req.validatedBody.status,
@@ -17,5 +18,7 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminReviewDocumentTy
     reviewed_by: req.auth_context.actor_id,
     reviewed_at: new Date(),
   } as any)
-  res.json({ document: doc })
+  if (before.status !== doc.status) notify.documentReviewed(req.scope, doc as any)
+  const { file_key, ...view } = doc as any
+  res.json({ document: { ...view, has_file: Boolean(file_key || view.file_url) } })
 }

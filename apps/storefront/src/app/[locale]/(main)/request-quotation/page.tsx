@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: "Tell Labayak about your Umrah trip and get a price for the services you need.",
 }
 
-type Search = Promise<{ service?: string; listing?: string }>
+type Search = Promise<{ service?: string; listing?: string; trip?: string }>
 
 export default function RequestQuotationPage({ searchParams }: { searchParams: Search }) {
   return (
@@ -25,7 +25,7 @@ export default function RequestQuotationPage({ searchParams }: { searchParams: S
 }
 
 async function Content({ searchParams }: { searchParams: Search }) {
-  const { service, listing } = await searchParams
+  const { service, listing, trip } = await searchParams
   const [{ t, lang }, types, customer, mine, all] = await Promise.all([
     getT(),
     listServiceTypes(),
@@ -49,6 +49,7 @@ async function Content({ searchParams }: { searchParams: Search }) {
       <QuoteForm
         types={types.map((x) => ({ handle: x.handle, name: pick(lang, x.name, x.name_ar) }))}
         preselected={service ? [service] : []}
+        trip={trip === "hajj" ? "hajj" : "umrah"}
         listing={
           picked
             ? { id: picked.id, label: `${pick(lang, picked.title, picked.title_ar)} — ${picked.provider.name ?? ""}` }
@@ -70,7 +71,7 @@ async function Content({ searchParams }: { searchParams: Search }) {
               <li key={q.id} className="rounded-sm border bg-component p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="label-md text-primary">
-                    {q.services.map((h) => typeName.get(h) ?? h).join(" · ")}
+                    {[t(`pk.trip.${q.trip_type ?? "umrah"}`), ...q.services.map((h) => typeName.get(h) ?? h)].join(" · ")}
                     <span className="text-secondary"> · {new Date(q.created_at).toLocaleDateString(lang === "ar" ? "ar-SA" : "en-GB")}</span>
                   </p>
                   <span className={`label-sm rounded-full px-3 py-1 ${statusStyle[q.status]}`}>{t(`mp.quote.status.${q.status}`)}</span>
