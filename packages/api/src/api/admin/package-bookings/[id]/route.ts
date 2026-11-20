@@ -1,3 +1,4 @@
+import { withLock } from "../../../../lib/security"
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 import { bookingView, creditAgencyProfit, pkgService } from "../../../../lib/packages"
@@ -14,7 +15,7 @@ import type { AdminReviewBookingType } from "../../../validators/packages"
  *                    profit and cancel the departments' work (customer refunds
  *                    are made outside the system)
  */
-export async function POST(req: AuthenticatedMedusaRequest<AdminReviewBookingType>, res: MedusaResponse) {
+async function handlePost(req: AuthenticatedMedusaRequest<AdminReviewBookingType>, res: MedusaResponse) {
   const svc = pkgService(req)
   const b = await svc.retrievePackageBooking(req.params.id)
   const { action, note } = req.validatedBody
@@ -59,4 +60,9 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminReviewBookingTyp
     for (const o of open) notify.departmentOrderCancelled(req.scope, o as any)
   }
   res.json({ booking: bookingView(updated) })
+}
+
+/** One request at a time per record, so money and seats can't be counted twice. */
+export async function POST(req: AuthenticatedMedusaRequest<AdminReviewBookingType>, res: MedusaResponse) {
+  return withLock(req.scope, `package-booking:${req.params.id}`, () => handlePost(req, res))
 }

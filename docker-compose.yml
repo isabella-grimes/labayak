@@ -1,4 +1,5 @@
-# Local development services for Labayak.
+# Local development services for Labayak. Ports are bound to this machine
+# only (127.0.0.1), so the default dev password is never reachable from the network.
 # Start with: docker compose up -d
 services:
   postgres:
@@ -9,7 +10,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: labayak
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - labayak-pg:/var/lib/postgresql/data
 
@@ -17,7 +18,7 @@ services:
     image: redis:7
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
 
 volumes:
   labayak-pg:

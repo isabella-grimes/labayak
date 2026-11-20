@@ -1,3 +1,4 @@
+import { withLock } from "../../../../lib/security"
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 import { notify } from "../../../../lib/notify"
@@ -10,7 +11,7 @@ import type { VendorUpdateDepartmentOrderType } from "../../../validators/packag
  *   completed    the department's part is done
  * When every department has completed, the purchase or booking is completed.
  */
-export async function POST(req: AuthenticatedMedusaRequest<VendorUpdateDepartmentOrderType>, res: MedusaResponse) {
+async function handlePost(req: AuthenticatedMedusaRequest<VendorUpdateDepartmentOrderType>, res: MedusaResponse) {
   const sellerId = (req as any).seller_context!.seller_id as string
   const svc = pkgService(req)
   const [o] = await svc.listDepartmentOrders({ id: req.params.id, seller_id: sellerId })
@@ -29,4 +30,9 @@ export async function POST(req: AuthenticatedMedusaRequest<VendorUpdateDepartmen
   const next = await rollUpSource(req.scope, o.source_type, o.source_id)
   if (next) notify.sourceProgress(req.scope, o.source_type, o.source_id, next)
   res.json({ department_order: updated })
+}
+
+/** One request at a time per record, so money and seats can't be counted twice. */
+export async function POST(req: AuthenticatedMedusaRequest<VendorUpdateDepartmentOrderType>, res: MedusaResponse) {
+  return withLock(req.scope, `department-order:${req.params.id}`, () => handlePost(req, res))
 }

@@ -3,14 +3,17 @@ import { z } from "@medusajs/framework/zod"
 
 const text = (max: number) => z.string().trim().max(max)
 
+/**
+ * Services come from a listing; flights and hotels from a signed search
+ * result (offer_token). Prices never come from the browser; only a display
+ * title may (in the agent's language).
+ */
 export const AgentAddItem = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("service"), listing_id: z.string().startsWith("svl_") }),
   z.object({
-    kind: z.enum(["flight", "hotel", "custom"]),
-    title: text(200).min(2),
-    provider_name: text(120).nullish(),
-    unit_cost: z.coerce.number().min(0).max(10_000_000),
-    details: z.record(z.string(), z.union([z.string().max(300), z.number(), z.boolean(), z.null()])).optional(),
+    kind: z.enum(["flight", "hotel"]),
+    offer_token: z.string().min(20).max(4000),
+    title: text(200).min(2).optional(),
   }),
 ])
 export type AgentAddItemType = z.infer<typeof AgentAddItem>

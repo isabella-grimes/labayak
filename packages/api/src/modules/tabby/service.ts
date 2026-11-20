@@ -22,7 +22,7 @@ import type {
   UpdatePaymentOutput,
   WebhookActionResult,
 } from "@medusajs/framework/types"
-import { BnplCheckoutData, bnplRequest, toMoney } from "../../lib/bnpl/http"
+import { BnplCheckoutData, bnplRequest, clientCheckoutData, sameAmount, toMoney } from "../../lib/bnpl/http"
 
 type TabbyOptions = {
   secret_key: string
@@ -140,7 +140,7 @@ class TabbyPaymentProviderService extends AbstractPaymentProvider<TabbyOptions> 
   async initiatePayment(
     input: InitiatePaymentInput
   ): Promise<InitiatePaymentOutput> {
-    const data = (input.data ?? {}) as BnplCheckoutData
+    const data = clientCheckoutData(input.data)
     // A session is only created once the storefront sends the return URLs
     // (when the agency clicks "Pay with Tabby"), not on method selection.
     if (!data.success_url) {
@@ -156,7 +156,7 @@ class TabbyPaymentProviderService extends AbstractPaymentProvider<TabbyOptions> 
   }
 
   async updatePayment(input: UpdatePaymentInput): Promise<UpdatePaymentOutput> {
-    const data = (input.data ?? {}) as BnplCheckoutData
+    const data = clientCheckoutData(input.data)
     if (!data.success_url) {
       return { data: { ...data }, status: "pending" }
     }
@@ -185,6 +185,10 @@ class TabbyPaymentProviderService extends AbstractPaymentProvider<TabbyOptions> 
       CLOSED: "captured",
       REJECTED: "error",
       EXPIRED: "canceled",
+    }
+    // The Tabby payment must be for this session's amount (never another order's payment).
+    if (!sameAmount(data.amount, data.currency_code, payment?.amount, payment?.currency)) {
+      return { status: "error" as PaymentSessionStatus, payment }
     }
     return { status: map[String(payment.status).toUpperCase()] ?? "pending", payment }
   }

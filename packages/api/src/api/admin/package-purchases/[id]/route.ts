@@ -1,3 +1,4 @@
+import { withLock } from "../../../../lib/security"
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 import { notify } from "../../../../lib/notify"
@@ -12,7 +13,7 @@ import type { AdminReviewPurchaseType } from "../../../validators/packages"
  *   cancel           cancel it; a wallet payment goes back to the wallet, and
  *                    the departments' unfinished work is cancelled
  */
-export async function POST(req: AuthenticatedMedusaRequest<AdminReviewPurchaseType>, res: MedusaResponse) {
+async function handlePost(req: AuthenticatedMedusaRequest<AdminReviewPurchaseType>, res: MedusaResponse) {
   const svc = pkgService(req)
   const p = await svc.retrievePackagePurchase(req.params.id)
   const { action, note } = req.validatedBody
@@ -51,4 +52,9 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminReviewPurchaseTy
     for (const o of open) notify.departmentOrderCancelled(req.scope, o as any)
   }
   res.json({ purchase: purchaseView(updated) })
+}
+
+/** One request at a time per record, so money and seats can't be counted twice. */
+export async function POST(req: AuthenticatedMedusaRequest<AdminReviewPurchaseType>, res: MedusaResponse) {
+  return withLock(req.scope, `package-purchase:${req.params.id}`, () => handlePost(req, res))
 }

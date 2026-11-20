@@ -124,15 +124,13 @@ export function HotelResults({
                 </span>
               </div>
             </LocalizedClientLink>
-            {IS_AGENTS_SITE ? (
+            {IS_AGENTS_SITE && h.offer_token ? (
               <AddToPackageButton
                 className="mt-2 justify-end"
                 item={{
                   kind: "hotel",
+                  offer_token: h.offer_token,
                   title: `${h.name} · ${t("hotels.nights", { n: nights })}`,
-                  provider_name: h.name,
-                  unit_cost: h.from_price,
-                  details: { hotel_id: h.id, checkin: query.checkin, checkout: query.checkout, nights },
                 }}
               />
             ) : null}

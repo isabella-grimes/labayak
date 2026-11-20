@@ -144,15 +144,8 @@ export function FlightSearch() {
                       <AddToPackageButton
                         item={{
                           kind: "flight",
+                          offer_token: f.offer_token,
                           title: `${route} · ${airlines}`,
-                          provider_name: airlines || null,
-                          unit_cost: f.per_adult,
-                          details: {
-                            route,
-                            depart: first.departs,
-                            return: f.segments.find((s) => s.direction === "INBOUND")?.departs ?? null,
-                            flights: f.segments.map((s) => s.flight_number).join(", "),
-                          },
                         }}
                       />
                     </div>

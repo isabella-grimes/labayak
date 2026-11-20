@@ -69,3 +69,25 @@ export type BnplCheckoutData = {
   cancel_url?: string
   failure_url?: string
 }
+
+const CLIENT_KEYS = ["reference_id", "lang", "buyer", "shipping_address", "items", "registered_since", "success_url", "cancel_url", "failure_url"] as const
+
+/**
+ * Only what the storefront may send. Provider-owned fields (payment or order
+ * ids, amounts, checkout links) are set by the server when it creates the
+ * session; a browser that sends them, for example the id of another order it
+ * already paid, must not get them stored.
+ */
+export function clientCheckoutData(data: unknown): BnplCheckoutData {
+  const src = (data ?? {}) as Record<string, unknown>
+  const out: Record<string, unknown> = {}
+  for (const k of CLIENT_KEYS) if (src[k] !== undefined) out[k] = src[k]
+  return out as BnplCheckoutData
+}
+
+/** The provider's amount matches what we asked for (same currency, to the halala). */
+export function sameAmount(expected: unknown, expectedCurrency: unknown, actual: unknown, actualCurrency: unknown) {
+  const a = Math.round(Number(expected) * 100)
+  const b = Math.round(Number(actual) * 100)
+  return Number.isFinite(a) && a > 0 && a === b && String(expectedCurrency ?? "").toUpperCase() === String(actualCurrency ?? "").toUpperCase()
+}

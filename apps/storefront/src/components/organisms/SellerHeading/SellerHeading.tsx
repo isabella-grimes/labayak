@@ -1,4 +1,5 @@
 import { SellerInfo } from '@/components/molecules/SellerInfo/SellerInfo';
+import { sanitizeRichText } from '@/lib/helpers/sanitize-rich-text';
 import { SellerDTO } from "@mercurjs/types"
 import { Chat } from "../Chat/Chat"
 import { HttpTypes } from "@medusajs/types"
@@ -34,7 +35,7 @@ export const SellerHeading = ({
       <div className="px-5 pb-5">
         <p
           dangerouslySetInnerHTML={{
-            __html: seller.description ?? "",
+            __html: sanitizeRichText(seller.description ?? ""),
           }}
           className="label-md"
         />

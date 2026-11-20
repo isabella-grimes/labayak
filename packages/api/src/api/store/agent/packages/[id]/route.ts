@@ -1,3 +1,4 @@
+import { withLock } from "../../../../../lib/security"
 import { hajjDatesProblem } from "../../../../../lib/hajj"
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
@@ -28,7 +29,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
  * over the seats). The price must cover it: the difference is the agency's
  * profit on every seat sold, credited to its wallet.
  */
-export async function POST(req: MedusaRequest<AgentUpdatePackageType>, res: MedusaResponse) {
+async function handlePost(req: MedusaRequest<AgentUpdatePackageType>, res: MedusaResponse) {
   const { svc, pkg } = await own(req)
   const { remove_item_id, action, ...fields } = req.validatedBody
 
@@ -105,4 +106,9 @@ export async function DELETE(req: MedusaRequest, res: MedusaResponse) {
   if (bought) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "You bought this package, so it is kept for your records")
   await svc.softDeleteUmrahPackages(pkg.id)
   res.json({ id: pkg.id, deleted: true })
+}
+
+/** One request at a time per record, so money and seats can't be counted twice. */
+export async function POST(req: MedusaRequest<AgentUpdatePackageType>, res: MedusaResponse) {
+  return withLock(req.scope, `package:${req.params.id}`, () => handlePost(req, res))
 }

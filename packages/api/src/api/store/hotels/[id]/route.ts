@@ -5,12 +5,12 @@ import type {
 import { hotelDetails, hotelOffers } from "../../../../lib/liteapi/catalog"
 import type { StoreHotelDetailType } from "../../../validators/hotels"
 import { markupPercent } from "../../../../lib/liteapi/pricing"
-import { getRequestMode } from "../../../../lib/channels"
+import { pricingMode } from "../../../../lib/security"
 
 /** GET /store/hotels/:id?checkin&checkout&rooms — hotel content + live room offers. */
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const q = req.validatedQuery as unknown as StoreHotelDetailType
-  const markup = markupPercent(await getRequestMode(req as any))
+  const markup = markupPercent(await pricingMode(req as any))
   const [hotel, offers] = await Promise.all([
     hotelDetails(req.params.id, q.lang ?? "en"),
     hotelOffers(req.params.id, {

@@ -9,7 +9,8 @@ import { isLiteApiSandbox, liteApi } from "../../../../lib/liteapi/client"
 import { mapCancellation, markupPercent, sellPrice } from "../../../../lib/liteapi/pricing"
 import { publicBooking } from "../../../../lib/liteapi/public-booking"
 import type { StoreCreateHotelQuoteType } from "../../../validators/hotels"
-import { assertApprovedAgency, getRequestMode } from "../../../../lib/channels"
+import { assertApprovedAgency } from "../../../../lib/channels"
+import { pricingMode } from "../../../../lib/security"
 import { Modules } from "@medusajs/framework/utils"
 
 const QUOTE_MINUTES = 20
@@ -26,7 +27,7 @@ export async function POST(
 ) {
   const body = req.validatedBody
   const svc: HotelBookingModuleService = req.scope.resolve(HOTEL_BOOKING_MODULE)
-  const mode = await getRequestMode(req as any)
+  const mode = await pricingMode(req as any)
   if (mode === "b2b") {
     const customer = await req.scope
       .resolve(Modules.CUSTOMER)

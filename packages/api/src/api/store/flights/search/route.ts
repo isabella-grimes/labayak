@@ -2,6 +2,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 import { liteApi } from "../../../../lib/liteapi/client"
 import { requireAgency } from "../../../../lib/packages"
+import { signOffer } from "../../../../lib/offers"
 import { settings } from "../../../../lib/settings"
 import type { StoreFlightSearchType } from "../../../validators/packages"
 
@@ -11,7 +12,7 @@ import type { StoreFlightSearchType } from "../../../validators/packages"
  * customer pays for the package.
  */
 export async function POST(req: MedusaRequest<StoreFlightSearchType>, res: MedusaResponse) {
-  await requireAgency(req)
+  const agency = await requireAgency(req)
   if (!settings().flights.enabled) {
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Flight search is switched off at the moment.")
   }
@@ -52,9 +53,37 @@ export async function POST(req: MedusaRequest<StoreFlightSearchType>, res: Medus
         })),
       }
     })
-    .filter((f) => f.total > 0)
+    .filter((f) => f.total > 0 && f.per_adult > 0 && f.segments.length > 0)
     .sort((a, b) => a.total - b.total)
     .slice(0, 40)
+    .map((f) => {
+      // The price the agent can add to a package, signed: the server takes it
+      // from this token, never from the browser.
+      const first = f.segments[0]
+      const lastOut = [...f.segments].reverse().find((s: any) => s.direction === "OUTBOUND") ?? first
+      const inbound = f.segments.find((s: any) => s.direction === "INBOUND")
+      const airlines = [...new Set(f.segments.map((s: any) => s.airline).filter(Boolean))].join(" + ")
+      const route = `${first.from} → ${lastOut.to}${inbound ? ` → ${first.from}` : ""}`
+      const offer_token = signOffer(
+        {
+          kind: "flight",
+          title: `${route} · ${airlines}`.slice(0, 200),
+          provider_name: airlines.slice(0, 120) || null,
+          unit_cost: f.per_adult,
+          details: {
+            route,
+            depart: first.departs ?? null,
+            return: inbound?.departs ?? null,
+            flights: f.segments.map((s: any) => s.flight_number).join(", ").slice(0, 300),
+            fare: f.fare,
+            refundable: f.refundable,
+            searched_at: new Date().toISOString(),
+          },
+        },
+        agency.id
+      )
+      return { ...f, offer_token }
+    })
 
   res.json({ flights, count: journeys.length, adults: q.adults, children: q.children, infants: q.infants })
 }

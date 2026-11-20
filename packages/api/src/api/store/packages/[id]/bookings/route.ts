@@ -1,3 +1,4 @@
+import { withLock } from "../../../../../lib/security"
 import { activePlugin } from "../../../../../lib/plugins"
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { notify } from "../../../../../lib/notify"
@@ -12,7 +13,7 @@ import type { StoreCreateBookingType } from "../../../../validators/packages"
  * The seats are held; the booking stays "pending" until the customer pays
  * and an admin confirms the payment (which credits the agency's profit).
  */
-export async function POST(req: AuthenticatedMedusaRequest<StoreCreateBookingType>, res: MedusaResponse) {
+async function handlePost(req: AuthenticatedMedusaRequest<StoreCreateBookingType>, res: MedusaResponse) {
   const svc = pkgService(req)
   const body = req.validatedBody
   const [p] = await svc.listUmrahPackages({ id: req.params.id, status: "published" })
@@ -58,4 +59,9 @@ export async function POST(req: AuthenticatedMedusaRequest<StoreCreateBookingTyp
   await svc.updateUmrahPackages({ id: p.id, seats_sold: p.seats_sold + body.travellers })
   notify.bookingCreated(req.scope, booking as any, labayakBankAccounts() as any)
   res.status(201).json({ booking: customerBookingView(booking) })
+}
+
+/** One request at a time per record, so money and seats can't be counted twice. */
+export async function POST(req: AuthenticatedMedusaRequest<StoreCreateBookingType>, res: MedusaResponse) {
+  return withLock(req.scope, `package-seats:${req.params.id}`, () => handlePost(req, res))
 }

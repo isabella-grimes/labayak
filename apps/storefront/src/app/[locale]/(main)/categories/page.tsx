@@ -1,3 +1,4 @@
+import { jsonLd } from '@/lib/helpers/json-ld';
 import { Breadcrumbs } from '@/components/atoms/Breadcrumbs/Breadcrumbs';
 import { SearchProductsListing } from '@/components/sections/ProductListing/SearchProductsListing';
 import type { Metadata } from "next"
@@ -88,7 +89,7 @@ export default async function AllCategories({
         id="ld-breadcrumbs-categories"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
@@ -106,7 +107,7 @@ export default async function AllCategories({
         id="ld-itemlist-categories"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "ItemList",
             itemListElement: itemList,

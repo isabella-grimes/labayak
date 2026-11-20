@@ -1,3 +1,4 @@
+import { withLock } from "../../../../lib/security"
 import { activePlugin, logPlugin } from "../../../../lib/plugins"
 import { fetchMoyasarPayment, moyasarPaid, type MoyasarPayment } from "../../../../lib/plugins/moyasar"
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
@@ -46,7 +47,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
  *   bank_transfer  "I've sent the money", with the transfer reference
  * Either way the booking then waits for an admin to confirm the payment.
  */
-export async function POST(req: AuthenticatedMedusaRequest<StoreBookingPaymentType>, res: MedusaResponse) {
+async function handlePost(req: AuthenticatedMedusaRequest<StoreBookingPaymentType>, res: MedusaResponse) {
   const { svc, b } = await own(req)
   const body = req.validatedBody
   if (b.status === "cancelled") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This booking was cancelled")
@@ -125,4 +126,9 @@ export async function POST(req: AuthenticatedMedusaRequest<StoreBookingPaymentTy
   } as any)
   notify.paymentSubmitted(req.scope, updated as any)
   res.json({ booking: view(updated) })
+}
+
+/** One request at a time per record, so money and seats can't be counted twice. */
+export async function POST(req: AuthenticatedMedusaRequest<StoreBookingPaymentType>, res: MedusaResponse) {
+  return withLock(req.scope, `package-booking:${req.params.id}`, () => handlePost(req, res))
 }
