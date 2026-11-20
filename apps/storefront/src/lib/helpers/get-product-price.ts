@@ -2,7 +2,7 @@ import { HttpTypes } from "@medusajs/types"
 import { getPercentageDiff } from "./get-precentage-diff"
 import { convertToLocale } from "./money"
 
-export const getPricesForVariant = (variant: any) => {
+const getPricesForVariant = (variant: any) => {
   if (
     !variant?.calculated_price?.calculated_amount_with_tax &&
     !variant?.calculated_price?.calculated_amount

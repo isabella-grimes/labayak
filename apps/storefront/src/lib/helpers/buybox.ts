@@ -19,7 +19,7 @@ export const isPurchasable = (offer: StoreOffer): boolean =>
  * Buybox comparator (best first): in-stock before out-of-stock, then lowest
  * price, then premium seller, then oldest offer as a stable tie-break.
  */
-export const compareOffers = (a: StoreOffer, b: StoreOffer): number => {
+const compareOffers = (a: StoreOffer, b: StoreOffer): number => {
   const aBuyable = isPurchasable(a);
   const bBuyable = isPurchasable(b);
   if (aBuyable !== bBuyable) return aBuyable ? -1 : 1;

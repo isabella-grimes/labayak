@@ -44,7 +44,7 @@ export function ServiceIcon({ handle, size = 24 }: { handle: string; size?: numb
   )
 }
 
-export const quoteHref = (s: { id: string; type: string }) => `/request-quotation?service=${s.type}&listing=${s.id}`
+const quoteHref = (s: { id: string; type: string }) => `/request-quotation?service=${s.type}&listing=${s.id}`
 
 export function ServiceCard({ s, lang, t, typeName }: { s: MarketplaceService; lang: string; t: T; typeName?: string }) {
   const title = pick(lang, s.title, s.title_ar)

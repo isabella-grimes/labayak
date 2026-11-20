@@ -73,7 +73,3 @@ export async function startConversation(sellerId: string, body: string) {
   return call<{ conversation: Conversation }>('/store/messages', { method: 'POST', body: { seller_id: sellerId, body: body.trim().slice(0, 2000) } });
 }
 
-export async function unreadMessages() {
-  const r = await call<{ unread_count: number }>('/store/messages/unread');
-  return r.ok ? r.data.unread_count : 0;
-}

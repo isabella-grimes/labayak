@@ -8,7 +8,7 @@
  */
 export type SiteMode = "b2b" | "b2c"
 
-export const SITE_MODE: SiteMode = process.env.NEXT_PUBLIC_LABAYAK_MODE === "b2b" ? "b2b" : "b2c"
+const SITE_MODE: SiteMode = process.env.NEXT_PUBLIC_LABAYAK_MODE === "b2b" ? "b2b" : "b2c"
 export const IS_AGENTS_SITE = SITE_MODE === "b2b"
 
 /** Link to the other site (agents ↔ customers), if configured. */
@@ -18,7 +18,7 @@ export const OTHER_SITE_URL = process.env.NEXT_PUBLIC_OTHER_SITE_URL || ""
  * Fallback only: the live list comes from the backend (Admin → Integrations,
  * GET /store/site-config). Matches the backend defaults.
  */
-export const PAYMENT_PROVIDERS_BY_MODE: Record<SiteMode, string[]> = {
+const PAYMENT_PROVIDERS_BY_MODE: Record<SiteMode, string[]> = {
   b2b: ["pp_wallet_wallet"],
   b2c: ["pp_stripe_stripe", "pp_tabby_tabby", "pp_tamara_tamara", "pp_bank_transfer_bank_transfer", "pp_wallet_wallet"],
 }

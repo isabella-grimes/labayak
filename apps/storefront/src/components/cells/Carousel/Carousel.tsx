@@ -5,7 +5,9 @@ import useEmblaCarousel from "embla-carousel-react"
 import { Indicator } from '@/components/atoms/Indicator/Indicator';
 import { ArrowLeftIcon, ArrowRightIcon } from "@/icons"
 import { useCallback, useEffect, useState } from "react"
-import { EmblaCarouselType } from "embla-carousel"
+import type { UseEmblaCarouselType } from "embla-carousel-react"
+
+type EmblaCarouselType = NonNullable<UseEmblaCarouselType[1]>
 import tailwindConfig from "../../../../tailwind.config"
 
 export const CustomCarousel = ({

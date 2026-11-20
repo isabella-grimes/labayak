@@ -1,6 +1,6 @@
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
 import { getT } from "@/i18n/server"
-import { getMarketplaceStats, listMarketplaceServices, listServiceTypes, vendorSignupUrl } from "@/lib/data/marketplace"
+import { getMarketplaceStats, listMarketplaceServices, listServiceTypes } from "@/lib/data/marketplace"
 import { IS_AGENTS_SITE } from "@/lib/site"
 import { listPackages } from "@/lib/data/packages"
 import { PackageCard } from "@/components/sections/Packages/PackageCard"
@@ -226,4 +226,3 @@ export async function ClosingCta() {
   )
 }
 
-export { vendorSignupUrl }

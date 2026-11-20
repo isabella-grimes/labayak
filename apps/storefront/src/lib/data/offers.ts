@@ -63,32 +63,3 @@ export const listOffers = async ({
     });
 };
 
-export const retrieveOffer = async (
-  id: string,
-  { countryCode, regionId }: { countryCode?: string; regionId?: string } = {}
-): Promise<OfferDTO | null> => {
-  'use cache';
-  cacheLife('minutes');
-  cacheTag(CACHE_TAGS.offers, CACHE_TAGS.offer(id));
-
-  const region = regionId
-    ? { id: regionId }
-    : countryCode
-      ? await getRegion(countryCode)
-      : null;
-
-  return (
-    sdk.store.offers.$id.query({
-      $id: id,
-      region_id: region?.id,
-      country_code: countryCode,
-      fields: OFFER_FIELDS,
-      fetchOptions: { cache: 'no-store' },
-    } as never) as unknown as Promise<{ offer: OfferDTO }>
-  )
-    .then(({ offer }) => offer)
-    .catch(() => {
-      cacheFailedRead();
-      return null;
-    });
-};
