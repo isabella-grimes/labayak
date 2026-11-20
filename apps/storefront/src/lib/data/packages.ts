@@ -107,6 +107,8 @@ export type Flight = {
   id: string;
   total: number;
   per_adult: number;
+  /** Signed price to add this flight to a package. */
+  offer_token: string;
   per_child: number | null;
   per_infant: number | null;
   currency: string;
@@ -148,7 +150,8 @@ export async function searchFlights(q: { origin: string; destination: string; de
   return api<{ flights: Flight[]; count: number; adults: number; children: number; infants: number }>('/store/flights/search', { method: 'POST', body: q, auth: true });
 }
 
-export async function addToPackage(item: { kind: 'service'; listing_id: string } | { kind: 'flight' | 'hotel' | 'custom'; title: string; provider_name?: string | null; unit_cost: number; details?: Record<string, string | number | boolean | null> }) {
+/** Services by listing; flights and hotels by the signed offer from search (the server sets the price). */
+export async function addToPackage(item: { kind: 'service'; listing_id: string } | { kind: 'flight' | 'hotel'; offer_token: string; title?: string }) {
   const r = await api<{ package: AgentPackage; added: boolean }>('/store/agent/packages/draft/items', { method: 'POST', body: item, auth: true });
   if (r.ok) revalidatePath('/[locale]/agent/package', 'page');
   return r.ok ? { ok: true as const, data: { added: r.data.added, count: r.data.package.items.length } } : r;

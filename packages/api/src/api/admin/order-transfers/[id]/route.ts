@@ -1,3 +1,4 @@
+import { withLock } from "../../../../lib/security"
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { capturePaymentWorkflow } from "@medusajs/medusa/core-flows"
@@ -9,10 +10,8 @@ import type { AdminReviewOrderTransferType } from "../../../validators/order-tra
  * POST /admin/order-transfers/:id — confirm the money arrived (captures the
  * order payment) or send it back to the customer with a note.
  */
-export async function POST(
-  req: AuthenticatedMedusaRequest<AdminReviewOrderTransferType>,
-  res: MedusaResponse
-) {
+async function handlePost(req: AuthenticatedMedusaRequest<AdminReviewOrderTransferType>,
+  res: MedusaResponse) {
   const svc: OrderTransferModuleService = req.scope.resolve(ORDER_TRANSFER_MODULE)
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
   const transfer = await svc.retrieveOrderTransfer(req.params.id)
@@ -58,4 +57,10 @@ export async function POST(
     reviewed_at: new Date(),
   } as any)
   res.json({ transfer: { ...updated, amount: Number(updated.amount) }, captured: payments.length })
+}
+
+/** One request at a time per record, so money and seats can't be counted twice. */
+export async function POST(req: AuthenticatedMedusaRequest<AdminReviewOrderTransferType>,
+  res: MedusaResponse) {
+  return withLock(req.scope, `order-transfer:${req.params.id}`, () => handlePost(req, res))
 }

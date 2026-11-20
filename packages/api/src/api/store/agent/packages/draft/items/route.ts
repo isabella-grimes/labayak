@@ -3,12 +3,13 @@ import { MedusaError } from "@medusajs/framework/utils"
 import { fullPackage, itemFromListing, type PackageItem } from "../../../../../../lib/packages"
 import type { AgentAddItemType } from "../../../../../validators/packages"
 import { currentDraft } from "../route"
+import { readOffer } from "../../../../../../lib/offers"
 
 /**
  * POST /store/agent/packages/draft/items — "Add to package" from flight
  * search, hotel search or the services marketplace. Service items are
- * copied from the listing on the server; flight and hotel items keep the
- * price seen in search as a cost reference only.
+ * copied from the listing on the server; flight and hotel items from the
+ * signed search result (lib/offers), so the price is the one Labayak quoted.
  */
 export async function POST(req: MedusaRequest<AgentAddItemType>, res: MedusaResponse) {
   const body = req.validatedBody
@@ -24,13 +25,15 @@ export async function POST(req: MedusaRequest<AgentAddItemType>, res: MedusaResp
     }
     item = await itemFromListing(req, body.listing_id)
   } else {
+    const offer = readOffer(body.offer_token, (req as any).auth_context.actor_id)
+    if (offer.kind !== body.kind) throw new MedusaError(MedusaError.Types.INVALID_DATA, "This price is not valid.")
     item = {
       id: `itm_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
-      kind: body.kind,
-      title: body.title,
-      provider_name: body.provider_name ?? null,
-      unit_cost: body.unit_cost,
-      details: body.details ?? {},
+      kind: offer.kind,
+      title: body.title ?? offer.title,
+      provider_name: offer.provider_name,
+      unit_cost: offer.unit_cost,
+      details: offer.details,
     }
   }
   const updated = await svc.updateUmrahPackages({ id: draft!.id, items: [...items, item] as any })

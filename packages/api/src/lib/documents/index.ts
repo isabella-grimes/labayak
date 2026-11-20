@@ -11,8 +11,11 @@ import { MedusaError, Modules } from "@medusajs/framework/utils"
  */
 export const ownerTag = (sellerId: string) => `${sellerId}--`
 
+const escapeRe = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+/** The stored name starts with this provider's tag (a tag inside the file name doesn't count). */
 export const isOwnFile = (fileKey: string, sellerId: string) =>
-  fileKey.startsWith("private-") && fileKey.includes(`-${ownerTag(sellerId)}`) && !fileKey.includes("/") && !fileKey.includes("..")
+  new RegExp(`^private-\\d+-${escapeRe(ownerTag(sellerId))}[0-9a-f-]{36}--[A-Za-z0-9._-]+$`).test(fileKey) && !fileKey.includes("..")
 
 const TYPES: Record<string, string> = {
   pdf: "application/pdf",

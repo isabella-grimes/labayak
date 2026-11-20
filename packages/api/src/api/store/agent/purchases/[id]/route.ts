@@ -1,3 +1,4 @@
+import { withLock } from "../../../../../lib/security"
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 import { labayakBankAccounts } from "../../../../../lib/bank"
@@ -28,7 +29,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
  *   bank_transfer  "I've sent the money", with the reference: the admin checks it
  *   cancel         cancel before paying
  */
-export async function POST(req: MedusaRequest<AgentPurchasePaymentType>, res: MedusaResponse) {
+async function handlePost(req: MedusaRequest<AgentPurchasePaymentType>, res: MedusaResponse) {
   const { svc, p } = await own(req)
   const body = req.validatedBody
   if (body.action === "cancel") {
@@ -50,4 +51,9 @@ export async function POST(req: MedusaRequest<AgentPurchasePaymentType>, res: Me
   } as any)
   notify.purchaseTransferSent(req.scope, updated as any)
   res.json({ purchase: purchaseView(updated) })
+}
+
+/** One request at a time per record, so money and seats can't be counted twice. */
+export async function POST(req: MedusaRequest<AgentPurchasePaymentType>, res: MedusaResponse) {
+  return withLock(req.scope, `package-purchase:${req.params.id}`, () => handlePost(req, res))
 }

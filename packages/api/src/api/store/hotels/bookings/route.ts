@@ -1,3 +1,4 @@
+import { withLock } from "../../../../lib/security"
 import type {
   AuthenticatedMedusaRequest,
   MedusaResponse,
@@ -22,10 +23,8 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
  * POST /store/hotels/bookings { quote_id, guests[], holder? }
  * Pays from the agency wallet and books the room.
  */
-export async function POST(
-  req: AuthenticatedMedusaRequest<StoreBookHotelType>,
-  res: MedusaResponse
-) {
+async function handlePost(req: AuthenticatedMedusaRequest<StoreBookHotelType>,
+  res: MedusaResponse) {
   const body = req.validatedBody
   const customerId = req.auth_context.actor_id
   const customer = await req.scope
@@ -49,4 +48,10 @@ export async function POST(
   })
 
   res.status(201).json({ booking: publicBooking(result.booking), balance: result.balance })
+}
+
+/** One request at a time per record, so money and seats can't be counted twice. */
+export async function POST(req: AuthenticatedMedusaRequest<StoreBookHotelType>,
+  res: MedusaResponse) {
+  return withLock(req.scope, `hotel-quote:${(req.validatedBody as any).quote_id}`, () => handlePost(req, res))
 }

@@ -21,6 +21,8 @@ export type HotelSearchResult = {
   /** distance_m is to the Haram (Makkah, Madinah) or the city centre. */
   distance_to?: 'haram' | 'centre';
   from_price: number;
+  /** Signed price to add this hotel to a package (approved agencies only). */
+  offer_token?: string;
   currency: string;
   offers_count: number;
   free_cancellation: boolean;

@@ -253,7 +253,7 @@ function TopupCard({ t }: { t: Topup }) {
             {t.transfer_date ? ` · sent ${new Date(t.transfer_date).toLocaleDateString("en-GB")}` : ""}
             {t.note ? ` · “${t.note}”` : ""}
           </Text>
-          {t.receipt_url && (
+          {t.receipt_url && /^https?:\/\//i.test(t.receipt_url) && (
             <a href={t.receipt_url} target="_blank" rel="noreferrer" className="text-ui-fg-interactive text-sm">
               Receipt
             </a>

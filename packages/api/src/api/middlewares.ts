@@ -40,6 +40,7 @@ import { loadSettings, settings } from "../lib/settings"
 import { MedusaError } from "@medusajs/framework/utils"
 import { AdminUpdateQuoteRequest, StoreCreateQuoteRequest } from "./validators/quote-request"
 import { protectAccountType, tagNewCustomer } from "../lib/accounts/middleware"
+import { blockSuspendedLogin, blockSuspendedSession, bodyEmail, rateLimit } from "../lib/security"
 import {
   AdminCreateManagedListing,
   AdminFreezeProvider,
@@ -54,8 +55,38 @@ import {
   VendorUpdateListing,
 } from "./validators/provider-catalog"
 
+const MINUTE = 60
+
 export default defineMiddlewares({
   routes: [
+    // Brute force and abuse: sign-in, password reset and sign-up attempts per
+    // address and per account; costly supplier searches; quote spam.
+    {
+      matcher: "/auth/*/emailpass",
+      method: ["POST"],
+      middlewares: [
+        rateLimit(
+          { bucket: "login-ip", max: 60, windowSec: 10 * MINUTE },
+          { bucket: "login-account", max: 10, windowSec: 15 * MINUTE, by: bodyEmail }
+        ),
+      ],
+    },
+    { matcher: "/auth/customer/emailpass", method: ["POST"], middlewares: [blockSuspendedLogin] },
+    {
+      matcher: "/auth/*/emailpass/*",
+      method: ["POST"],
+      middlewares: [
+        rateLimit(
+          { bucket: "auth-other-ip", max: 10, windowSec: 15 * MINUTE },
+          { bucket: "auth-other-account", max: 5, windowSec: 15 * MINUTE, by: bodyEmail }
+        ),
+      ],
+    },
+    { matcher: "/store/customers", method: ["POST"], middlewares: [rateLimit({ bucket: "signup", max: 10, windowSec: 60 * MINUTE })] },
+    { matcher: "/store/flights/search", method: ["POST"], middlewares: [rateLimit({ bucket: "flights", max: 40, windowSec: MINUTE })] },
+    { matcher: "/store/hotels*", method: ["GET"], middlewares: [rateLimit({ bucket: "hotels", max: 60, windowSec: MINUTE })] },
+    { matcher: "/store/places", method: ["GET"], middlewares: [rateLimit({ bucket: "places", max: 240, windowSec: MINUTE })] },
+    { matcher: "/store/quote-requests", method: ["POST"], middlewares: [rateLimit({ bucket: "quotes", max: 6, windowSec: 10 * MINUTE })] },
     ...storeMessagingMiddlewares,
     ...vendorMessagingMiddlewares,
     ...adminMessagingMiddlewares,
@@ -222,5 +253,10 @@ export default defineMiddlewares({
       method: ["POST"],
       middlewares: [validateAndTransformBody(StoreCreateTopup)],
     },
+    // Runs after the routes' own authentication above.
+    ...["/store/wallet*", "/store/hotels*", "/store/packages/:id/bookings", "/store/package-bookings*", "/store/agent*", "/store/flights*"].map((matcher) => ({
+      matcher,
+      middlewares: [blockSuspendedSession],
+    })),
   ],
 })

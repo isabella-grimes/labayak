@@ -22,7 +22,7 @@ import type {
   UpdatePaymentOutput,
   WebhookActionResult,
 } from "@medusajs/framework/types"
-import { BnplCheckoutData, bnplRequest, toMoney } from "../../lib/bnpl/http"
+import { BnplCheckoutData, bnplRequest, clientCheckoutData, sameAmount, toMoney } from "../../lib/bnpl/http"
 
 type TamaraOptions = {
   api_token: string
@@ -142,7 +142,7 @@ class TamaraPaymentProviderService extends AbstractPaymentProvider<TamaraOptions
   async initiatePayment(
     input: InitiatePaymentInput
   ): Promise<InitiatePaymentOutput> {
-    const data = (input.data ?? {}) as BnplCheckoutData
+    const data = clientCheckoutData(input.data)
     if (!data.success_url) {
       return { id: `tamara_pending_${Date.now()}`, data: { ...data }, status: "pending" }
     }
@@ -151,7 +151,7 @@ class TamaraPaymentProviderService extends AbstractPaymentProvider<TamaraOptions
   }
 
   async updatePayment(input: UpdatePaymentInput): Promise<UpdatePaymentOutput> {
-    const data = (input.data ?? {}) as BnplCheckoutData
+    const data = clientCheckoutData(input.data)
     if (!data.success_url) {
       return { data: { ...data }, status: "pending" }
     }
@@ -194,6 +194,10 @@ class TamaraPaymentProviderService extends AbstractPaymentProvider<TamaraOptions
   ): Promise<AuthorizePaymentOutput> {
     const data = input.data ?? {}
     const order = await this.getOrder(data)
+    // The Tamara order must be for this session's amount (never another order's).
+    if (order && !sameAmount(data.amount, data.currency_code, order.total_amount?.amount, order.total_amount?.currency)) {
+      return { status: "error", data: { ...data, tamara_status: "amount_mismatch" } }
+    }
     let status = String(order?.status ?? "").toLowerCase()
     let auth: any
 

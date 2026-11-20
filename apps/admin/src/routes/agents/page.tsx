@@ -396,7 +396,7 @@ function TopupRow({ t }: { t: Topup }) {
           {t.bank_name} · {t.transfer_reference}
         </Text>
         {t.note ? <Text size="xsmall" className="text-ui-fg-subtle">“{t.note}”</Text> : null}
-        {t.receipt_url ? (
+        {t.receipt_url && /^https?:\/\//i.test(t.receipt_url) ? (
           <a href={t.receipt_url} target="_blank" rel="noreferrer" className="text-sm text-ui-fg-interactive">
             Receipt
           </a>

@@ -1,3 +1,4 @@
+import { jsonLd } from '@/lib/helpers/json-ld';
 import { Suspense } from "react"
 import {
   ClosingCta,
@@ -116,7 +117,7 @@ export default async function Home({
         id="ld-org"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "Organization",
             name: siteName,
@@ -129,7 +130,7 @@ export default async function Home({
         id="ld-website"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "WebSite",
             name: siteName,

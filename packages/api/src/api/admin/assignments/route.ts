@@ -1,3 +1,4 @@
+import { withLock } from "../../../lib/security"
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 import { listDepartments, suggestDepartment } from "../../../lib/departments"
@@ -60,7 +61,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
  * Gives every item of a paid purchase or booking to a team. Items for
  * the same team become one team order.
  */
-export async function POST(req: AuthenticatedMedusaRequest<AdminAssignType>, res: MedusaResponse) {
+async function handlePost(req: AuthenticatedMedusaRequest<AdminAssignType>, res: MedusaResponse) {
   const svc = pkgService(req)
   const { source_type, source_id, assignments, note } = req.validatedBody
   const departments = await listDepartments(req.scope)
@@ -126,4 +127,9 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminAssignType>, res
   else await svc.updatePackageBookings({ id: source_id, status: "assigned" } as any)
   for (const o of orders) notify.departmentAssigned(req.scope, o as any)
   res.status(201).json({ department_orders: orders })
+}
+
+/** One request at a time per record, so money and seats can't be counted twice. */
+export async function POST(req: AuthenticatedMedusaRequest<AdminAssignType>, res: MedusaResponse) {
+  return withLock(req.scope, `assign:${(req.validatedBody as any).source_type}:${(req.validatedBody as any).source_id}`, () => handlePost(req, res))
 }

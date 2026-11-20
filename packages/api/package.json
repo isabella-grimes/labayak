@@ -42,7 +42,7 @@
     "@mercurjs/types": "2.4.1",
     "http-proxy-middleware": "3.0.7",
     "ioredis": "^5",
-    "nodemailer": "^7"
+    "nodemailer": "^10.6.0"
   },
   "devDependencies": {
     "@labayak/admin": "*",

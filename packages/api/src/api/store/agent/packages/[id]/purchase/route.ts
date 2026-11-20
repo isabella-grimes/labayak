@@ -1,3 +1,4 @@
+import { withLock } from "../../../../../../lib/security"
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 import { labayakBankAccounts } from "../../../../../../lib/bank"
@@ -15,7 +16,7 @@ import { own } from "../route"
  *   bank_transfer  waits for the transfer and the admin's confirmation
  * Once paid, the admin assigns the work to the departments.
  */
-export async function POST(req: MedusaRequest<AgentPurchasePackageType>, res: MedusaResponse) {
+async function handlePost(req: MedusaRequest<AgentPurchasePackageType>, res: MedusaResponse) {
   const { svc, pkg, agency } = await own(req)
   const body = req.validatedBody
   const items = ((pkg.items as unknown) as PackageItem[]) ?? []
@@ -80,4 +81,9 @@ export async function POST(req: MedusaRequest<AgentPurchasePackageType>, res: Me
   // A package that is only bought (not on the customer site) leaves the builder.
   if (pkg.status === "draft") await svc.updateUmrahPackages({ id: pkg.id, status: "closed" })
   res.status(201).json({ purchase: purchaseView(purchase), bank_accounts: body.payment_method === "bank_transfer" ? labayakBankAccounts() : [] })
+}
+
+/** One request at a time per record, so money and seats can't be counted twice. */
+export async function POST(req: MedusaRequest<AgentPurchasePackageType>, res: MedusaResponse) {
+  return withLock(req.scope, `package:${req.params.id}`, () => handlePost(req, res))
 }

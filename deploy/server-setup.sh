@@ -284,7 +284,22 @@ systemctl restart labayak-store labayak-agents
 
 say "Setting up HTTPS"
 cat > /etc/caddy/Caddyfile <<CADDY
+# Security headers on every site: HTTPS only, no MIME sniffing, no framing
+# by other sites (clickjacking), no full URLs leaked in Referer, and no
+# server/framework banners.
+(security) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+		-Server
+		-X-Powered-By
+	}
+}
 $DOMAIN {
+	import security
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:3000
 }
@@ -292,10 +307,12 @@ www.$DOMAIN {
 	redir https://$DOMAIN{uri} permanent
 }
 agents.$DOMAIN {
+	import security
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:3001
 }
 api.$DOMAIN {
+	import security
 	# Compress responses: the panels' main script goes from ~3.5 MB to under 1 MB.
 	encode zstd gzip
 	# Panel files have a content hash in their name, so browsers can keep them
