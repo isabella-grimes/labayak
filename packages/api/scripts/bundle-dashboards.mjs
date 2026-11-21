@@ -7,7 +7,7 @@
  *  1. expects each panel's production build at apps/<name>/dist — Turborepo produces it first,
  *     because this package declares the panel workspaces as devDependencies (`^build`),
  *  2. verifies the build is servable under its sub-path (assets referenced via /dashboard/…
- *     or /seller/… — a base of "/" would 404 once the backend strips the route prefix),
+ *     or /team/… — a base of "/" would 404 once the backend strips the route prefix),
  *  3. copies each dist into .medusa/server/dashboards/<name>/dist, where medusa-config.ts
  *     resolves it via dashboardAppDir(),
  *  4. removes the workspace-protocol dependencies from the artifact's package.json copy —
@@ -31,7 +31,8 @@ const isProduction = process.env.NODE_ENV === 'production'
 // Keep in sync with the admin-ui / vendor-ui module options in medusa-config.ts.
 const PANELS = [
   { name: 'admin', basePath: '/dashboard/' },
-  { name: 'vendor', basePath: '/seller/' },
+  // The Team panel (vendor app) is served at /team (see medusa-config.ts).
+  { name: 'vendor', basePath: '/team/' },
 ]
 
 const fail = (message) => {

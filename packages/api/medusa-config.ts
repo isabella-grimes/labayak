@@ -5,17 +5,6 @@ import path from 'path'
 
 loadEnv(process.env.NODE_ENV || 'development', process.cwd())
 
-// In production the signing secrets must be real: with the development
-// fallback ("supersecret") anyone could forge admin and agent sign-ins.
-if (process.env.NODE_ENV === 'production') {
-  const weak = ['JWT_SECRET', 'COOKIE_SECRET'].filter((k) => {
-    const v = process.env[k] ?? ''
-    return v.length < 32 || v === 'supersecret'
-  })
-  if (weak.length) {
-    throw new Error(`Set strong values (32+ random characters) for ${weak.join(' and ')} before starting in production.`)
-  }
-}
 
 // Resolves where a dashboard app lives:
 // - in the source tree (development): ../../apps/<name>

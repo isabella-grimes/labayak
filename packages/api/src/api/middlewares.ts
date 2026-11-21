@@ -41,6 +41,10 @@ import { MedusaError } from "@medusajs/framework/utils"
 import { AdminUpdateQuoteRequest, StoreCreateQuoteRequest } from "./validators/quote-request"
 import { protectAccountType, tagNewCustomer } from "../lib/accounts/middleware"
 import { blockSuspendedLogin, blockSuspendedSession, bodyEmail, rateLimit } from "../lib/security"
+import { assertStrongSecrets } from "../lib/security/secrets"
+
+// Refuse to serve with weak signing secrets in production.
+assertStrongSecrets()
 import {
   AdminCreateManagedListing,
   AdminFreezeProvider,
