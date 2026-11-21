@@ -5,17 +5,21 @@ import { IS_AGENTS_SITE } from "@/lib/site"
 import { listPackages } from "@/lib/data/packages"
 import { PackageCard } from "@/components/sections/Packages/PackageCard"
 import { pick, ServiceCard, ServiceIcon } from "./shared"
+import { GoldBand, HeroArches } from "./KiswaSections"
 
 const primaryBtn = "rounded-sm bg-action px-6 py-3 label-md font-semibold text-action-on-primary hover:bg-action-hover"
 const secondaryBtn = "rounded-sm border bg-component px-6 py-3 label-md font-semibold text-primary hover:bg-component-hover"
 
-/** Hero: headline and the two main actions. Text only, so it paints fast. */
+/** Hero: headline, the main actions and the family photographs in arches, then the gold band. */
 export async function MarketplaceHero() {
   const { t } = await getT()
   const k = IS_AGENTS_SITE ? "B2b" : "B2c"
   return (
+    <>
     <section className="labayak-hero w-full" data-testid="marketplace-hero">
-      <div className="container py-16 md:py-24">
+      <div className="container grid items-center gap-10 py-12 md:py-16 lg:grid-cols-2 lg:gap-6 lg:py-20">
+        <div className="relative z-10">
+        <p lang="ar" className="heading-sm text-gold mb-3">{t("mp.home.talbiyah")}</p>
         <p className="label-md mb-4 w-fit rounded-full bg-action-secondary px-3 py-1 font-semibold text-action">
           {t(`mp.hero.eyebrow${k}`)}
         </p>
@@ -37,8 +41,12 @@ export async function MarketplaceHero() {
             </>
           )}
         </div>
+        </div>
+        <HeroArches />
       </div>
     </section>
+    <GoldBand />
+    </>
   )
 }
 

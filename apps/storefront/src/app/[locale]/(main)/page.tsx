@@ -10,6 +10,11 @@ import {
   ServicesGrid,
   StatsBar,
 } from "@/components/sections/Marketplace/HomeSections"
+import {
+  AgenciesInvite,
+  CrowdStrip,
+  HolyMosques,
+} from "@/components/sections/Marketplace/KiswaSections"
 
 import type { Metadata } from "next"
 import { getBaseUrl } from "@/lib/helpers/base-url"
@@ -140,12 +145,15 @@ export default async function Home({
         }}
       />
 
-      <Suspense fallback={<div className="labayak-hero w-full h-[420px]" />}>
+      <Suspense fallback={<div className="labayak-hero w-full h-[620px] lg:h-[760px]" />}>
         <MarketplaceHero />
       </Suspense>
       <Suspense fallback={null}>
         <FeaturedPackages />
         <HajjBand />
+      </Suspense>
+      <Suspense fallback={null}>
+        <HolyMosques />
       </Suspense>
       <Suspense fallback={null}>
         <StatsBar />
@@ -157,11 +165,15 @@ export default async function Home({
         <MarketplacePreview />
       </Suspense>
       <Suspense fallback={null}>
+        <AgenciesInvite />
+      </Suspense>
+      <Suspense fallback={null}>
         <HowItWorks />
       </Suspense>
       <Suspense fallback={null}>
         <ClosingCta />
       </Suspense>
+      <CrowdStrip />
     </main>
   )
 }

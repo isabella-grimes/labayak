@@ -21,7 +21,6 @@ from PIL import Image
 N = 1024
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 OUT_DIRS = [
-    "apps/storefront/src/app/sky",
     "apps/admin/src/assets/sky",
     "apps/vendor/src/assets/sky",
 ]
