@@ -154,10 +154,12 @@
   inset: 0 0 -40vh 0;
   background-size: cover;
   background-position: center top;
-  background-image: url("./kiswa/kiswa-day.webp");
+  background-image: url("/kiswa/kiswa-day.webp?v=2");
+  background-image: image-set(url("/kiswa/kiswa-day.avif?v=2") type("image/avif"), url("/kiswa/kiswa-day.webp?v=2") type("image/webp"));
 }
 [data-theme="dark"] .labayak-kiswa::before {
-  background-image: url("./kiswa/kiswa-night.webp");
+  background-image: url("/kiswa/kiswa-night.webp?v=2");
+  background-image: image-set(url("/kiswa/kiswa-night.avif?v=2") type("image/avif"), url("/kiswa/kiswa-night.webp?v=2") type("image/webp"));
 }
 /* A soft veil keeps text crisp over the cloth (darker at the edges by night). */
 .labayak-kiswa::after {
@@ -173,10 +175,12 @@
     /* Phone: 160% of the screen wide, slides across 60% of it. */
     inset: 0 auto 0 0;
     width: 160vw;
-    background-image: url("./kiswa/kiswa-day-m.webp");
+    background-image: url("/kiswa/kiswa-day-m.webp?v=2");
+    background-image: image-set(url("/kiswa/kiswa-day-m.avif?v=2") type("image/avif"), url("/kiswa/kiswa-day-m.webp?v=2") type("image/webp"));
   }
   [data-theme="dark"] .labayak-kiswa::before {
-    background-image: url("./kiswa/kiswa-night-m.webp");
+    background-image: url("/kiswa/kiswa-night-m.webp?v=2");
+    background-image: image-set(url("/kiswa/kiswa-night-m.avif?v=2") type("image/avif"), url("/kiswa/kiswa-night-m.webp?v=2") type("image/webp"));
   }
   [dir="rtl"] .labayak-kiswa::before {
     inset: 0 0 0 auto;
@@ -265,6 +269,26 @@
 }
 [dir="rtl"] .labayak-hero {
   background: linear-gradient(270deg, rgba(var(--bg-primary), 0.86) 0%, rgba(var(--bg-primary), 0.5) 50%, rgba(var(--bg-primary), 0.06) 100%);
+}
+
+/* Gold of the Kiswa embroidery: deeper by day so it reads on ivory (4.5:1),
+ * brighter by night. Used for the arches, the band and small accents. */
+:root,
+[data-theme="light"] { --labayak-gold: 138, 106, 42; }
+[data-theme="dark"] { --labayak-gold: 212, 175, 90; }
+.text-gold { color: rgb(var(--labayak-gold)); }
+.border-gold { border-color: rgb(var(--labayak-gold)); }
+
+/* Mihrab arch: a half circle on top, softly rounded at the foot. The
+ * vertical radius is 35% of the height so the top stays round at 7:10. */
+.labayak-arch {
+  border-radius: 50% 50% 1.25rem 1.25rem / 35% 35% 1.25rem 1.25rem;
+}
+
+/* The pilgrims along the foot of the page fade up out of the background. */
+.labayak-fade-top {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 40%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 40%);
 }
 
 /* Fade-up on scroll: transform and opacity only, no JavaScript. Browsers
