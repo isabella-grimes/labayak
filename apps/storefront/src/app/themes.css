@@ -4,9 +4,8 @@
  * The theme is set on <html data-theme="light|dark"> by an inline script
  * before first paint (no flash), from the visitor's choice or their OS.
  *
- * Both themes are the sky seen from above: a sea of clouds in daylight
- * (light) or moonlight (dark), drifting slowly behind the whole site. The
- * cloud tiles are built by tools/build-sky.py.
+ * Behind both themes is the Kiswa: its jacquard calligraphy as a faint ivory
+ * relief by day and black cloth by night (see "The Kiswa" below).
  */
 
 /* ── Cloudy Day (light) ─ above the clouds by day: cloud white, sky blue, slate text */
@@ -48,7 +47,7 @@
   --border-secondary: 120, 140, 165;
   --border-action: 46, 104, 168;
 
-  --sky-base: 220, 231, 243;              /* average of the day cloud deck */
+  --sky-base: 246, 243, 236;              /* the ivory of the day Kiswa */
 }
 
 /* ── Cloudy Night (dark) ─ above the clouds by moonlight: true black and
@@ -128,69 +127,95 @@
   --border-warning-secondary: 94, 74, 34;
   --border-disabled: 50, 50, 50;
 
-  --sky-base: 24, 25, 28;                 /* average of the night cloud deck */
+  --sky-base: 14, 14, 15;                 /* the black of the night Kiswa */
 }
 
-/* ── Sky from above ──────────────────────────────────────────────────────
- * Two fixed layers behind everything: the cloud deck, and thin high cloud
- * drifting a little faster on top for depth. They move by transform only
- * (composited, no repaint) and stand still for reduced motion. Only the
- * active theme's images are downloaded. */
-.labayak-sky {
-  --sky-tile: 1600px;
+/* ── The Kiswa ───────────────────────────────────────────────────────────
+ * The cloth of the Kaaba behind both storefronts: black jacquard by night,
+ * the same calligraphy as a faint ivory relief by day. One fixed layer that
+ * moves by transform only (composited, no repaint) and stands still for
+ * reduced motion; only the active theme's and screen size's image loads.
+ *
+ *   Desktop (wide screen, mouse): the cloth scrolls with the page, slower
+ *   than the content (parallax), driven by the scroll position itself.
+ *   Phone and tablet: the cloth slides slowly from side to side.
+ * Images: tools/build-kiswa.py. */
+.labayak-kiswa {
   background-color: rgb(var(--sky-base));
   isolation: isolate;
 }
-@media (max-width: 768px) {
-  .labayak-sky {
-    --sky-tile: 1100px;
-  }
-}
-.labayak-sky::before,
-.labayak-sky::after {
+.labayak-kiswa::before {
   content: "";
   position: fixed;
   z-index: -1;
   pointer-events: none;
-  background-repeat: repeat;
-  background-size: var(--sky-tile) var(--sky-tile);
+  background-repeat: no-repeat;
+  /* Desktop: 140% of the screen tall, scrolled up by 40% over the page. */
+  inset: 0 0 -40vh 0;
+  background-size: cover;
+  background-position: center top;
+  background-image: url("./kiswa/kiswa-day.webp");
 }
-.labayak-sky::before {
-  inset: 0 0 0 calc(var(--sky-tile) * -1);
-  background-image: url("./sky/clouds-day.webp");
+[data-theme="dark"] .labayak-kiswa::before {
+  background-image: url("./kiswa/kiswa-night.webp");
 }
-.labayak-sky::after {
-  inset: calc(var(--sky-tile) * -1) 0 0 calc(var(--sky-tile) * -1);
-  background-image: url("./sky/wisps-day.webp");
+/* A soft veil keeps text crisp over the cloth (darker at the edges by night). */
+.labayak-kiswa::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 30%, rgba(var(--sky-base), 0.15), rgba(var(--sky-base), 0.55));
 }
-[data-theme="dark"] .labayak-sky::before {
-  background-image: url("./sky/clouds-night.webp");
-}
-[data-theme="dark"] .labayak-sky::after {
-  background-image: url("./sky/wisps-night.webp");
+@media (max-width: 1023px), (pointer: coarse) {
+  .labayak-kiswa::before {
+    /* Phone: 160% of the screen wide, slides across 60% of it. */
+    inset: 0 auto 0 0;
+    width: 160vw;
+    background-image: url("./kiswa/kiswa-day-m.webp");
+  }
+  [data-theme="dark"] .labayak-kiswa::before {
+    background-image: url("./kiswa/kiswa-night-m.webp");
+  }
+  [dir="rtl"] .labayak-kiswa::before {
+    inset: 0 0 0 auto;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .labayak-sky::before {
-    animation: labayak-sky-drift 300s linear infinite;
-    will-change: transform;
+  @media (min-width: 1024px) and (pointer: fine) {
+    @supports (animation-timeline: scroll()) {
+      .labayak-kiswa::before {
+        animation: labayak-kiswa-scroll linear both;
+        animation-timeline: scroll(root block);
+        will-change: transform;
+      }
+    }
   }
-  .labayak-sky::after {
-    animation: labayak-sky-wisps 180s linear infinite;
-    will-change: transform;
+  @media (max-width: 1023px), (pointer: coarse) {
+    .labayak-kiswa::before {
+      animation: labayak-kiswa-slide 48s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    [dir="rtl"] .labayak-kiswa::before {
+      animation-name: labayak-kiswa-slide-rtl;
+    }
   }
 }
-@keyframes labayak-sky-drift {
-  to {
-    transform: translate3d(var(--sky-tile), 0, 0);
-  }
+@keyframes labayak-kiswa-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -40vh, 0); }
 }
-@keyframes labayak-sky-wisps {
-  to {
-    transform: translate3d(var(--sky-tile), var(--sky-tile), 0);
-  }
+@keyframes labayak-kiswa-slide {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-60vw, 0, 0); }
+}
+@keyframes labayak-kiswa-slide-rtl {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(60vw, 0, 0); }
 }
 
-/* Frosted panes over the sky: the header and the footer boxes. */
+/* Frosted panes over the Kiswa: the header and the footer boxes. */
 .labayak-glass,
 .labayak-footer .border {
   background-color: rgba(var(--bg-primary), 0.74);
@@ -234,7 +259,7 @@
 }
 
 /* ── Marketplace homepage ─────────────────────────────────────────────── */
-/* The hero opens onto the clouds: a veil behind the text, clear sky beyond. */
+/* The hero opens onto the Kiswa: a veil behind the text, the cloth beyond. */
 .labayak-hero {
   background: linear-gradient(90deg, rgba(var(--bg-primary), 0.86) 0%, rgba(var(--bg-primary), 0.5) 50%, rgba(var(--bg-primary), 0.06) 100%);
 }

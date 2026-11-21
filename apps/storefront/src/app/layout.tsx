@@ -43,7 +43,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="labayak-sky relative text-secondary antialiased">
+      <body className="labayak-kiswa relative text-secondary antialiased">
         <Providers cartPromise={cartPromise}>{children}</Providers>
         <Toaster position="top-center" />
       </body>
