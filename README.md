@@ -17,31 +17,39 @@ Labayak is an Umrah marketplace run by one operator (Labayak / GraceLink) with t
 
 Flight and hotel search are **powered by GraceLink Travel**.
 
-## Planned stack
+## Stack
 
-- **Backend:** [Mercur](https://docs.mercurjs.com), an open-source marketplace built on Medusa v2 (MIT license)
-- **Admin and vendor panels:** provided by Mercur
+- **Backend:** [Mercur](https://docs.mercurjs.com) 2.4, an open-source marketplace built on Medusa v2 (MIT license)
+- **Admin and Team panels:** provided by Mercur, extended with Labayak's own pages
 - **Storefront:** Next.js (App Router), TypeScript, Tailwind
 - **Animations:** Motion and Lenis, held to a Lighthouse performance budget
 - **Data:** PostgreSQL and Redis
 - **Market:** SAR currency, Arabic (RTL) and English
-- **Payments:** agency wallet (bank-transfer top-ups), Tabby, Tamara
+- **Payments:** agency wallet (bank-transfer top-ups), Moyasar cards, Tabby, Tamara
 
-## Roadmap
+## Status
 
-1. **M1 Foundation:** roles (admin, vendor, agency), vendor onboarding and approval, service categories
-2. **M2 Vendor listings:** data models and forms for the four service types, plus availability and capacity
-3. **M3 Package builder:** agencies combine services from several vendors and see live pricing by group size, nights and dates
-4. **M4 Orders and payouts:** orders split per vendor, commission calculated, payment gateway, vendor payouts
-5. **M5 Storefront UX:** fast, animated, mobile-first experience
+Built and merged:
+- the roles (admin, teams, agents, customers) and team management;
+- services, the package builder with live flights and hotels, buying and publishing, and customer bookings;
+- Umrah and Hajj;
+- the wallet, bank transfers and payments;
+- messages, notifications and the plugin center;
+- Arabic and English, and the sky themes;
+- a security review ([`docs/security-review.md`](docs/security-review.md)).
+
+**Next:** the storefront redesign.
 
 ## Repository layout
 
 ```
-packages/api/      Mercur (Medusa v2) backend: modules, workflows, API routes, seed
-apps/admin/        Admin panel (operator), dev port 7000
-apps/vendor/       Vendor panel (sellers), dev port 7001
-apps/storefront/   Next.js storefront for agencies, port 3000
+packages/api/      Mercur (Medusa v2) backend: modules, workflows, API routes, jobs, seed
+apps/admin/        Admin panel (served at /dashboard)
+apps/vendor/       Team panel (served at /team)
+apps/storefront/   Next.js: customer site (port 3000) and agents site (port 3001)
+deploy/            One-command server setup (Caddy, Postgres, Redis, systemd)
+docs/              Setup brief and the security review
+tools/             Generators: airport list, sky images, Team wording, locale trimming
 docker-compose.yml Local Postgres + Redis
 ```
 

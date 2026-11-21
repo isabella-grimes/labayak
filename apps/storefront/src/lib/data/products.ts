@@ -172,7 +172,7 @@ export type ProductSearchResult = {
   nextPage: number | null;
 };
 
-export const isDefaultProductSearch = ({
+const isDefaultProductSearch = ({
   query,
   attributes,
   page = 1,

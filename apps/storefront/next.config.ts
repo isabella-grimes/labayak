@@ -76,8 +76,9 @@ const nextConfig: NextConfig = {
       }
     ]
   },
+  // The build type-checks the storefront: a type error fails the build.
   typescript: {
-    ignoreBuildErrors: true
+    ignoreBuildErrors: false
   }
 };
 

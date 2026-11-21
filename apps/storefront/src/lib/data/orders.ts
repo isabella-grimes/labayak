@@ -132,64 +132,6 @@ export const listOrders = async (
     .catch(err => medusaError(err));
 };
 
-export const createTransferRequest = async (
-  state: {
-    success: boolean;
-    error: string | null;
-    order: HttpTypes.StoreOrder | null;
-  },
-  formData: FormData
-): Promise<{
-  success: boolean;
-  error: string | null;
-  order: HttpTypes.StoreOrder | null;
-}> => {
-  const id = formData.get('order_id') as string;
-
-  if (!id) {
-    return { success: false, error: 'Order ID is required', order: null };
-  }
-
-  const headers = { ...(await getAuthHeaders()) };
-
-  return await (
-    sdk.store.orders.$id.transfer.request.mutate({
-      $id: id,
-      fetchOptions: { headers }
-    } as never) as unknown as Promise<{ order: HttpTypes.StoreOrder }>
-  )
-    .then(({ order }) => ({ success: true, error: null, order }))
-    .catch(err => ({ success: false, error: err.message, order: null }));
-};
-
-export const acceptTransferRequest = async (id: string, token: string) => {
-  const headers = { ...(await getAuthHeaders()) };
-
-  return await (
-    sdk.store.orders.$id.transfer.accept.mutate({
-      $id: id,
-      token,
-      fetchOptions: { headers }
-    } as never) as unknown as Promise<{ order: HttpTypes.StoreOrder }>
-  )
-    .then(({ order }) => ({ success: true, error: null, order }))
-    .catch(err => ({ success: false, error: err.message, order: null }));
-};
-
-export const declineTransferRequest = async (id: string, token: string) => {
-  const headers = { ...(await getAuthHeaders()) };
-
-  return await (
-    sdk.store.orders.$id.transfer.decline.mutate({
-      $id: id,
-      token,
-      fetchOptions: { headers }
-    } as never) as unknown as Promise<{ order: HttpTypes.StoreOrder }>
-  )
-    .then(({ order }) => ({ success: true, error: null, order }))
-    .catch(err => ({ success: false, error: err.message, order: null }));
-};
-
 export const retrieveReturnReasons = async () => {
   return (
     sdk.store.returnReasons.query({

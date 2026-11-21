@@ -2,7 +2,7 @@ import ar from "./dictionaries/ar"
 import en, { type Dictionary } from "./dictionaries/en"
 import type { Lang } from "./config"
 
-export const dictionaries: Record<Lang, Dictionary> = { en, ar }
+const dictionaries: Record<Lang, Dictionary> = { en, ar }
 
 type Leaves<T, P extends string = ""> = {
   [K in keyof T & string]: T[K] extends string

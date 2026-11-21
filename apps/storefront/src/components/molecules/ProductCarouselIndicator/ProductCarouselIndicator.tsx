@@ -1,7 +1,9 @@
 "use client"
 import Image from "next/image"
 import { HttpTypes } from "@medusajs/types"
-import { EmblaCarouselType } from "embla-carousel"
+import type { UseEmblaCarouselType } from "embla-carousel-react"
+
+type EmblaCarouselType = NonNullable<UseEmblaCarouselType[1]>
 import { useCallback, useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Indicator } from '@/components/atoms/Indicator/Indicator';

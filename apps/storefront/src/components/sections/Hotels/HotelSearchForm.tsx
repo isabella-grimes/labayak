@@ -20,7 +20,7 @@ export type HotelQuery = {
 type Room = { adults: number; children: number[] }
 
 /** "2:5-8,2" ⇄ rooms. Each room: adults, then child ages after a colon. */
-export function parseRooms(v: string): Room[] {
+function parseRooms(v: string): Room[] {
   const rooms = v
     .split(",")
     .map((r) => {

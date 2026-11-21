@@ -86,12 +86,6 @@ export const VendorUpdateDepartmentOrder = z.object({
 })
 export type VendorUpdateDepartmentOrderType = z.infer<typeof VendorUpdateDepartmentOrder>
 
-export const ProviderReviewPackage = z.object({
-  action: z.enum(["accept", "reject", "publish", "unpublish", "feature", "unfeature"]),
-  note: text(500).nullish(),
-})
-export type ProviderReviewPackageType = z.infer<typeof ProviderReviewPackage>
-
 export const AdminUpdatePackage = z.object({
   action: z.enum(["unpublish", "publish", "feature", "unfeature", "close"]),
   note: text(500).nullish(),
@@ -123,18 +117,6 @@ export const AdminReviewBooking = z.object({
   note: text(500).nullish(),
 })
 export type AdminReviewBookingType = z.infer<typeof AdminReviewBooking>
-
-export const AgentUpdateBooking = z.object({
-  status: z.enum(["documents", "with_provider"]),
-  agent_note: text(1000).nullish(),
-})
-export type AgentUpdateBookingType = z.infer<typeof AgentUpdateBooking>
-
-export const ProviderUpdateBooking = z.object({
-  status: z.enum(["completed"]),
-  provider_note: text(1000).nullish(),
-})
-export type ProviderUpdateBookingType = z.infer<typeof ProviderUpdateBooking>
 
 const placeCode = (what: string) =>
   z

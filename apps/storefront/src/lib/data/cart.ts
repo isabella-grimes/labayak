@@ -45,7 +45,7 @@ export async function retrieveCart(cartId?: string) {
     });
 }
 
-export async function getOrSetCart(countryCode: string) {
+async function getOrSetCart(countryCode: string) {
   const region = await getRegion(countryCode);
 
   if (!region) {
@@ -79,7 +79,7 @@ export async function getOrSetCart(countryCode: string) {
   return cart;
 }
 
-export async function updateCart(data: HttpTypes.StoreUpdateCart) {
+async function updateCart(data: HttpTypes.StoreUpdateCart) {
   const cartId = await getCartId();
 
   if (!cartId) {
@@ -414,29 +414,6 @@ export async function placeOrder(cartId?: string) {
   return res;
 }
 
-export async function updateRegion(countryCode: string, currentPath: string) {
-  const cartId = await getCartId();
-  const region = await getRegion(countryCode);
-
-  if (!region) {
-    throw new Error(`Region not found for country code: ${countryCode}`);
-  }
-
-  if (cartId) {
-    await updateCart({ region_id: region.id });
-    const cartCacheTag = await getCacheTag('carts');
-    revalidateTag(cartCacheTag, { expire: 0 });
-  }
-
-  const regionCacheTag = await getCacheTag('regions');
-  revalidateTag(regionCacheTag, { expire: 0 });
-
-  const productsCacheTag = await getCacheTag('products');
-  revalidateTag(productsCacheTag, { expire: 0 });
-
-  redirect(`/${countryCode}${currentPath}`);
-}
-
 export async function updateRegionWithValidation(
   countryCode: string,
   currentPath: string
@@ -515,19 +492,3 @@ export async function updateRegionWithValidation(
   };
 }
 
-export async function listCartOptions() {
-  const cartId = await getCartId();
-  const headers = {
-    ...(await getAuthHeaders())
-  };
-  const next = {
-    ...(await getCacheOptions('shippingOptions'))
-  };
-
-  return await (sdk.store.shippingOptions.query({
-    cart_id: cartId,
-    fetchOptions: { headers, next, cache: 'force-cache' }
-  } as never) as unknown as Promise<{
-    shipping_options: HttpTypes.StoreCartShippingOption[];
-  }>);
-}

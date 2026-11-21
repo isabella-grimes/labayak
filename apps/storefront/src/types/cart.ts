@@ -1,7 +1,7 @@
 import { HttpTypes } from "@medusajs/types"
 
+/** The store cart as the API returns it, plus the discount subtotal the totals use. */
 export interface Cart extends HttpTypes.StoreCart {
-  promotions?: HttpTypes.StorePromotion[]
   discount_subtotal?: number
 }
 

@@ -48,9 +48,6 @@ export const paymentInfoMap: Record<
 export const isStripe = (providerId?: string) => {
   return providerId?.startsWith("pp_stripe_")
 }
-export const isPaypal = (providerId?: string) => {
-  return providerId?.startsWith("pp_paypal")
-}
 export const isWallet = (providerId?: string) => providerId === "pp_wallet_wallet"
 export const isBankTransfer = (providerId?: string) => providerId === "pp_bank_transfer_bank_transfer"
 export const isBnpl = (providerId?: string) =>
@@ -59,28 +56,5 @@ export const isBnpl = (providerId?: string) =>
 export const isManual = (providerId?: string) => {
   return providerId?.startsWith("pp_system_default")
 }
-
-// Add currencies that don't need to be divided by 100
-export const noDivisionCurrencies = [
-  "krw",
-  "jpy",
-  "vnd",
-  "clp",
-  "pyg",
-  "xaf",
-  "xof",
-  "bif",
-  "djf",
-  "gnf",
-  "kmf",
-  "mga",
-  "rwf",
-  "xpf",
-  "htg",
-  "vuv",
-  "xag",
-  "xdr",
-  "xau",
-]
 
 export const PROTECTED_ROUTES = ['/user', '/user/orders', '/user/settings', '/user/addresses', '/user/messages', '/user/returns']

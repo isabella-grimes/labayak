@@ -6,7 +6,7 @@ import { useI18n } from "@/i18n/I18nProvider"
 import { searchPlaces, type Place } from "@/lib/data/places"
 
 /** "Jeddah (JED)" — what the box shows once a place is picked. */
-export const placeLabel = (p: Pick<Place, "city" | "code" | "kind">) =>
+const placeLabel = (p: Pick<Place, "city" | "code" | "kind">) =>
   p.kind === "city" && !/^[A-Z]{3}$/.test(p.code) ? p.city : `${p.city} (${p.code})`
 
 /**

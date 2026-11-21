@@ -1,3 +1,5 @@
+import type { Product } from "@/types/product"
+import type { HttpTypes } from "@medusajs/types"
 import { ProductDetails } from '@/components/organisms/ProductDetails/ProductDetails';
 import { ProductGallery } from '@/components/organisms/ProductGallery/ProductGallery';
 import { listProducts } from "@/lib/data/products"
@@ -19,7 +21,7 @@ export const ProductDetailsPage = async ({
   const prod = await listProducts({
     countryCode: locale,
     queryParams: { handle: [handle], limit: 1 },
-  }).then(({ response }) => response.products[0])
+  }).then(({ response }) => response.products[0] as (HttpTypes.StoreProduct & { seller?: { store_status?: string; products?: Product[] } }) | undefined)
 
   if (!prod) return null
 
