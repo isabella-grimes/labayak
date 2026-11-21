@@ -317,13 +317,15 @@ api.$DOMAIN {
 	# Panel files have a content hash in their name, so browsers can keep them
 	# until the next deploy changes the name: repeat visits load from cache.
 	# The Team panel moved from /seller to /team: keep old links and bookmarks working.
+	# (route keeps this order: Caddy would otherwise redirect before stripping.)
 	@old_team_panel path /seller /seller/*
-	handle @old_team_panel {
+	route @old_team_panel {
 		uri strip_prefix /seller
 		redir * /team{uri} 308
 	}
+	# ">" replaces the backend's own "max-age=0" instead of sending both.
 	@panel_assets path /dashboard/assets/* /team/assets/*
-	header @panel_assets Cache-Control "public, max-age=31536000, immutable"
+	header @panel_assets >Cache-Control "public, max-age=31536000, immutable"
 	reverse_proxy 127.0.0.1:9000
 }
 CADDY
