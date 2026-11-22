@@ -103,23 +103,46 @@ export type PackageBooking = {
   created_at: string;
 };
 
-export type Flight = {
+type Bag = { pieces: number | null; kg: number | null } | null;
+
+/** One fare option on a flight (Basic, Value...). Its token is the signed price. */
+export type FlightFare = {
   id: string;
+  family: string | null;
   total: number;
   per_adult: number;
-  /** Signed price to add this flight to a package. */
-  offer_token: string;
   per_child: number | null;
   per_infant: number | null;
   currency: string;
-  duration_minutes: number | null;
   refundable: boolean;
-  checked_bag: boolean;
-  segments: {
-    direction: string; from: string; from_name: string; to: string; to_name: string; departs: string; arrives: string;
-    airline: string | null; airline_logo: string | null; flight_number: string; stops: number; minutes: number | null;
-  }[];
+  changeable: boolean;
+  cabin_bag: Bag;
+  checked_bag: Bag;
+  seats_left: number | null;
+  offer_token: string;
 };
+
+export type FlightSegment = {
+  from: string; from_name: string | null; to: string; to_name: string | null; departs: string; arrives: string;
+  minutes: number | null; airline: string | null; airline_code: string | null; airline_logo: string | null; flight_number: string;
+};
+
+export type FlightLeg = {
+  direction: 'OUTBOUND' | 'INBOUND';
+  from: string; to: string; departs: string; arrives: string; minutes: number | null;
+  stops: number; via: string[]; day_change: number; segments: FlightSegment[];
+};
+
+/** A round trip: outbound and return legs, and up to four fare options. */
+export type Flight = {
+  id: string;
+  airlines: { code: string; name: string; logo: string | null }[];
+  duration_minutes: number | null;
+  legs: FlightLeg[];
+  fares: FlightFare[];
+};
+
+export type FlightQuery = { origin: string; destination: string; depart: string; return: string; adults: number; children: number; infants: number };
 
 export type ActionResult<T = unknown> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -146,9 +169,11 @@ async function api<T>(path: string, init: { method?: string; body?: unknown; aut
 
 /* ── Agencies ─────────────────────────────────────────────────────────── */
 
-export async function searchFlights(q: { origin: string; destination: string; depart: string; return?: string; adults: number; children: number; infants: number }) {
+/** Round trips only (an Umrah visa needs a return ticket). */
+export async function searchFlights(q: FlightQuery) {
   return api<{ flights: Flight[]; count: number; adults: number; children: number; infants: number }>('/store/flights/search', { method: 'POST', body: q, auth: true });
 }
+
 
 /** Services by listing; flights and hotels by the signed offer from search (the server sets the price). */
 export async function addToPackage(item: { kind: 'service'; listing_id: string } | { kind: 'flight' | 'hotel'; offer_token: string; title?: string }) {

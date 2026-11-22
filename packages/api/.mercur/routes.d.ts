@@ -736,6 +736,7 @@ export type Routes = {
         };
         custom: typeof import("../src/api/store/custom/route");
         flights: {
+            calendar: typeof import("../src/api/store/flights/calendar/route");
             search: typeof import("../src/api/store/flights/search/route");
         };
         hotels: typeof import("../src/api/store/hotels/route") & {

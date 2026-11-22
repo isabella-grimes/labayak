@@ -142,7 +142,7 @@ export function PackageBuilder({ pkg, walletBalance }: { pkg: AgentPackage; wall
           </div>
         ) : null}
         <div className="mt-4 flex flex-wrap gap-2">
-          {[["/flights", "pk.builder.addFlights"], ["/hotels", "pk.builder.addHotels"], ["/marketplace", "pk.builder.addServices"]].map(([href, key]) => (
+          {[[`/agent/package?id=${pkg.id}&tab=flight`, "pk.builder.addFlights"], [`/agent/package?id=${pkg.id}&tab=hotel`, "pk.builder.addHotels"], [`/agent/package?id=${pkg.id}&tab=visa`, "pk.builder.addServices"]].map(([href, key]) => (
             <LocalizedClientLink key={href} href={href} className="label-md rounded-sm border bg-component px-3 py-2 text-primary hover:bg-component-hover">
               + {t(key)}
             </LocalizedClientLink>

@@ -1,11 +1,9 @@
 import { GraceLinkTravel } from "@/components/atoms/GraceLinkTravel/GraceLinkTravel"
 import { Suspense } from "react"
 
-import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
-import { HotelResults } from "@/components/sections/Hotels/HotelResults"
 import { HotelSearchForm, type HotelQuery } from "@/components/sections/Hotels/HotelSearchForm"
 import { getT } from "@/i18n/server"
-import { searchHotels } from "@/lib/data/hotels"
+import { HotelSearchResults } from "@/components/sections/Hotels/HotelSearchResults"
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -59,44 +57,9 @@ async function HotelsContent({ searchParams }: { searchParams: SearchParams }) {
             </div>
           }
         >
-          <Results query={query as HotelQuery} />
+          <HotelSearchResults query={query as HotelQuery} />
         </Suspense>
       )}
     </>
-  )
-}
-
-async function Results({ query }: { query: HotelQuery }) {
-  const { t, lang } = await getT()
-  const res = await searchHotels({ ...query, rooms: query.rooms || "2", lang })
-
-  if (!res.ok) {
-    if (res.status === 401) {
-      return (
-        <p className="rounded-sm border p-5 label-md">
-          {t("hotels.signIn")}{" "}
-          <LocalizedClientLink href="/login" className="underline">
-            {t("account.login")}
-          </LocalizedClientLink>
-        </p>
-      )
-    }
-    return (
-      <p className="rounded-sm border border-red-200 bg-red-50 p-4 label-md text-red-800" role="alert">
-        {res.error}
-      </p>
-    )
-  }
-
-  if (!res.data.hotels.length) {
-    return <p className="rounded-sm border p-5 label-md">{t("hotels.noResults")}</p>
-  }
-
-  return (
-    <HotelResults
-      hotels={res.data.hotels}
-      sandbox={res.data.sandbox}
-      query={{ city: query.city, checkin: query.checkin, checkout: query.checkout, rooms: query.rooms || "2" }}
-    />
   )
 }

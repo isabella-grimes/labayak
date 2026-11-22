@@ -129,7 +129,8 @@ export const StoreFlightSearch = z.object({
   origin: placeCode("departure"),
   destination: placeCode("arrival"),
   depart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  return: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  /** Round trips only: an Umrah visa needs a return ticket. */
+  return: z.string({ error: "Choose a return date: an Umrah visa needs a return ticket." }).regex(/^\d{4}-\d{2}-\d{2}$/),
   adults: z.coerce.number().int().min(1).max(9).default(1),
   /** Ages 2–11. */
   children: z.coerce.number().int().min(0).max(8).default(0),
@@ -138,6 +139,8 @@ export const StoreFlightSearch = z.object({
 }).refine((q) => q.adults + q.children + q.infants <= 9, "Up to 9 travellers per search")
   .refine((q) => q.infants <= q.adults, "Each infant needs an adult")
   .refine((q) => q.origin !== q.destination, "Departure and arrival must be different")
+  .refine((q) => q.return > q.depart, "The return date must be after the departure date")
+  .refine((q) => (Date.parse(q.return) - Date.parse(q.depart)) / 86_400_000 <= 90, "An Umrah visa allows up to 90 days: choose a return within 90 days")
 export type StoreFlightSearchType = z.infer<typeof StoreFlightSearch>
 
 export const VendorCreateServiceType = z.object({

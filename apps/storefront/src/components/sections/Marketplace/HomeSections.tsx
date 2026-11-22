@@ -87,7 +87,7 @@ export async function ServicesGrid() {
         {types.map((type) => (
           <LocalizedClientLink
             key={type.id}
-            href={type.handle === "hotel" ? "/hotels" : `/marketplace?type=${type.handle}`}
+            href={type.handle === "hotel" && IS_AGENTS_SITE ? "/hotels" : `/marketplace?type=${type.handle}`}
             className="lift reveal flex flex-col gap-3 rounded-sm border bg-component p-5 hover:bg-component-hover"
             data-testid={`service-type-${type.handle}`}
           >

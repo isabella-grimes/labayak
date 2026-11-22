@@ -15,7 +15,6 @@ const links = {
     : [
         { label: 'pk.trip.umrahPackages', path: '/packages?type=umrah' },
         { label: 'pk.trip.hajjPackages', path: '/packages?type=hajj' },
-        { label: 'mp.nav.hotels', path: '/hotels' },
         { label: 'mp.nav.quote', path: '/request-quotation' },
         { label: 'pk.nav.myBookings', path: '/packages/bookings' },
       ],

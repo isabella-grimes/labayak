@@ -19,14 +19,15 @@ export const Header = async () => {
   const [regions, siteConfig] = await Promise.all([listRegions(), getSiteConfig()])
   return (
     <header className="labayak-glass sticky top-0 z-40" data-testid="header">
-      <div className="flex py-2 lg:px-8 px-4 md:px-5" data-testid="header-top">
+      <div className="flex gap-2 py-2 lg:px-8 px-3 sm:px-4 md:px-5" data-testid="header-top">
         <div className="flex shrink-0 items-center">
           <LocalizedClientLink href={IS_AGENTS_SITE ? "/flights" : "/"} className="flex shrink-0 items-center gap-2 text-2xl font-bold" data-testid="header-logo-link">
             <LabayakLogo />
             <SiteBadge />
           </LocalizedClientLink>
         </div>
-        <div className="flex items-center justify-end gap-2 lg:gap-4 w-full py-2" data-testid="header-actions">
+        {/* Fixed height (fits the wallet balance chip), so the header doesn't grow when it loads. */}
+        <div className="flex min-h-[2.75rem] min-w-0 items-center justify-end gap-1.5 sm:gap-2 lg:gap-4 w-full py-1" data-testid="header-actions">
           {/* Labayak sells in one region; the picker only appears if more are added. */}
           {regions.length > 1 && <CountrySelector regions={regions} />}
           <OtherSiteLink />

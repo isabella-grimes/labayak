@@ -4,6 +4,7 @@ import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedL
 import { getT } from "@/i18n/server"
 import { listMarketplaceServices, listServiceTypes } from "@/lib/data/marketplace"
 import { pick, ServiceCard } from "@/components/sections/Marketplace/shared"
+import { IS_AGENTS_SITE } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "Marketplace",
@@ -67,15 +68,18 @@ async function Marketplace({ searchParams }: { searchParams: Search }) {
           {t("mp.list.all")}
         </LocalizedClientLink>
         {types
-          .filter((x) => x.handle !== "hotel")
+          // Agents search hotels live; customers book hotels inside packages.
+          .filter((x) => !IS_AGENTS_SITE || x.handle !== "hotel")
           .map((x) => (
             <LocalizedClientLink key={x.id} href={withQuery(x.handle)} className={chip(type === x.handle)}>
               {pick(lang, x.name, x.name_ar)}
             </LocalizedClientLink>
           ))}
-        <LocalizedClientLink href="/hotels" className={chip(false)}>
-          {t("mp.nav.hotels")}
-        </LocalizedClientLink>
+        {IS_AGENTS_SITE ? (
+          <LocalizedClientLink href="/hotels" className={chip(false)}>
+            {t("mp.nav.hotels")}
+          </LocalizedClientLink>
+        ) : null}
       </nav>
 
       <p className="label-sm my-4 text-secondary" data-testid="marketplace-count">

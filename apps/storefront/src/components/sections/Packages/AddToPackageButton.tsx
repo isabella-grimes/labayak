@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import { useRouter } from "next/navigation"
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
 import { useT } from "@/i18n/I18nProvider"
 import { addToPackage } from "@/lib/data/packages"
@@ -12,11 +13,15 @@ export function AddToPackageButton({ item, className }: { item: Item; className?
   const t = useT()
   const [pending, start] = useTransition()
   const [state, setState] = useState<{ ok: boolean; text: string } | null>(null)
+  const router = useRouter()
 
   const add = () =>
     start(async () => {
       const r = await addToPackage(item)
-      if (r.ok) setState({ ok: true, text: r.data.added ? t("pk.add.added", { count: r.data.count }) : t("pk.add.already") })
+      if (r.ok) {
+        setState({ ok: true, text: r.data.added ? t("pk.add.added", { count: r.data.count }) : t("pk.add.already") })
+        router.refresh() // the package summary beside the portal tabs updates
+      }
       else setState({ ok: false, text: r.error === "auth" ? t("pk.add.signIn") : r.error })
     })
 
@@ -35,7 +40,7 @@ export function AddToPackageButton({ item, className }: { item: Item; className?
         <span className={`label-sm ${state.ok ? "text-positive" : "text-negative"}`} role="status">
           {state.text}{" "}
           {state.ok ? (
-            <LocalizedClientLink href="/agent/package" className="underline">
+            <LocalizedClientLink href="/agent/package?tab=package" className="underline">
               {t("pk.add.view")}
             </LocalizedClientLink>
           ) : null}

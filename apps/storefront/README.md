@@ -14,3 +14,5 @@ Text lives in `src/i18n/dictionaries/en.ts` and `ar.ts`. Every string goes in bo
 See the [main README](../../README.md) for setup, accounts and deployment.
 
 Powered by GraceLink.
+
+**Agents site: Create a package** (`/agent/package`) is a one-page portal with tabs for Flight, Hotel and each service type, with the package summary alongside. Flight search is round trip only, because the Umrah visa needs a return ticket, and capped at 90 nights. It shows every fare option with baggage and refund terms, filters for stops, times, price, journey time, bags, refundable fares and airlines, and the lowest fares three days either side. That lookup goes through `app/api/flights/calendar`, so it never holds up the page. The customer site has no hotel pages; hotels are sold inside packages.
