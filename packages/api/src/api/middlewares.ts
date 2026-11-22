@@ -88,6 +88,8 @@ export default defineMiddlewares({
     },
     { matcher: "/store/customers", method: ["POST"], middlewares: [rateLimit({ bucket: "signup", max: 10, windowSec: 60 * MINUTE })] },
     { matcher: "/store/flights/search", method: ["POST"], middlewares: [rateLimit({ bucket: "flights", max: 40, windowSec: MINUTE })] },
+    // Each call can run up to seven searches (cached for three hours).
+    { matcher: "/store/flights/calendar", method: ["POST"], middlewares: [rateLimit({ bucket: "flights-cal", max: 8, windowSec: MINUTE })] },
     { matcher: "/store/hotels*", method: ["GET"], middlewares: [rateLimit({ bucket: "hotels", max: 60, windowSec: MINUTE })] },
     { matcher: "/store/places", method: ["GET"], middlewares: [rateLimit({ bucket: "places", max: 240, windowSec: MINUTE })] },
     { matcher: "/store/quote-requests", method: ["POST"], middlewares: [rateLimit({ bucket: "quotes", max: 6, windowSec: 10 * MINUTE })] },
@@ -103,6 +105,7 @@ export default defineMiddlewares({
     { matcher: "/store/agent/packages/:id", method: ["POST"], middlewares: [validateAndTransformBody(AgentUpdatePackage)] },
     { matcher: "/store/places", method: ["GET"], middlewares: [validateAndTransformQuery(StorePlaceSearch as any, {})] },
     { matcher: "/store/flights/search", method: ["POST"], middlewares: [validateAndTransformBody(StoreFlightSearch)] },
+    { matcher: "/store/flights/calendar", method: ["POST"], middlewares: [validateAndTransformBody(StoreFlightSearch)] },
     { matcher: "/store/packages/:id/bookings", method: ["POST"], middlewares: [validateAndTransformBody(StoreCreateBooking)] },
     { matcher: "/store/package-bookings/:id", method: ["POST"], middlewares: [validateAndTransformBody(StoreBookingPayment)] },
     { matcher: "/vendor/department-orders/:id", method: ["POST"], middlewares: [validateAndTransformBody(VendorUpdateDepartmentOrder)] },

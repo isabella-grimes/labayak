@@ -47,7 +47,7 @@ export const UserDropdown = ({
             </div>
             <NavigationItem href="/user/orders">{t("account.orders")}</NavigationItem>
             <NavigationItem href="/user/wallet">{t("account.wallet")}</NavigationItem>
-            <NavigationItem href="/user/hotel-bookings">{t("account.hotelBookings")}</NavigationItem>
+            {IS_AGENTS_SITE ? <NavigationItem href="/user/hotel-bookings">{t("account.hotelBookings")}</NavigationItem> : null}
             {/* <NavigationItem href="/user/messages" className="relative">
               Messages
               {Boolean(unreads?.length) && (

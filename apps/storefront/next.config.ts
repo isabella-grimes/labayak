@@ -12,6 +12,16 @@ const nextConfig: NextConfig = {
   // No "X-Powered-By: Next.js" banner; the security headers below are also
   // set by Caddy in production, and here for any other host.
   poweredByHeader: false,
+  // The customer site sells hotels inside packages only: its hotel pages go
+  // to the packages. (The agents site keeps live hotel search.)
+  async redirects() {
+    if (process.env.NEXT_PUBLIC_LABAYAK_MODE === 'b2b') return []
+    return [
+      { source: '/:locale/hotels', destination: '/:locale/packages', permanent: false },
+      { source: '/:locale/hotels/:path*', destination: '/:locale/packages', permanent: false },
+      { source: '/:locale/user/hotel-bookings', destination: '/:locale/user', permanent: false },
+    ]
+  },
   async headers() {
     return [
       {

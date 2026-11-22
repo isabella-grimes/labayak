@@ -41,7 +41,7 @@ const formatRooms = (rooms: Room[]) =>
  * and children (with ages, which hotels price by). Groups usually book
  * several rooms, so rooms are the main input.
  */
-export function HotelSearchForm({ initial }: { initial?: Partial<HotelQuery> }) {
+export function HotelSearchForm({ initial, basePath = "/hotels", extra }: { initial?: Partial<HotelQuery>; basePath?: string; extra?: Record<string, string> }) {
   const { t } = useI18n()
   const router = useRouter()
   const locale = useLocale()
@@ -63,8 +63,8 @@ export function HotelSearchForm({ initial }: { initial?: Partial<HotelQuery> }) 
       setError(true)
       return
     }
-    const q = new URLSearchParams({ city, checkin, checkout, rooms: formatRooms(rooms) })
-    router.push(`/${locale}/hotels?${q}`)
+    const q = new URLSearchParams({ ...extra, city, checkin, checkout, rooms: formatRooms(rooms) })
+    router.push(`/${locale}${basePath}?${q}`)
   }
 
   return (

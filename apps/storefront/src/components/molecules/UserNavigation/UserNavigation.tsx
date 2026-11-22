@@ -1,4 +1,6 @@
 "use client"
+
+import { IS_AGENTS_SITE } from "@/lib/site"
 import { Badge } from '@/components/atoms/Badge/Badge';
 import { Card } from '@/components/atoms/Card/Card';
 import { Divider } from '@/components/atoms/Divider/Divider';
@@ -17,10 +19,8 @@ const navigationItems = [
     label: "account.wallet",
     href: "/user/wallet",
   },
-  {
-    label: "account.hotelBookings",
-    href: "/user/hotel-bookings",
-  },
+  // Hotel bookings are made on the agents site only.
+  ...(IS_AGENTS_SITE ? [{ label: "account.hotelBookings", href: "/user/hotel-bookings" }] : []),
   // {
   //   label: "Messages",
   //   href: "/user/messages",

@@ -21,7 +21,6 @@ const LINKS = IS_AGENTS_SITE
       { key: "mp.nav.home", href: "/" },
       { key: "pk.nav.umrah", href: "/packages?type=umrah" },
       { key: "pk.nav.hajj", href: "/packages?type=hajj" },
-      { key: "mp.nav.hotels", href: "/hotels" },
       { key: "mp.nav.quote", href: "/request-quotation" },
       { key: "pk.nav.myBookings", href: "/packages/bookings" },
     ]

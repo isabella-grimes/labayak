@@ -9,7 +9,7 @@ export function SiteBadge() {
   if (!IS_AGENTS_SITE) return null
   return (
     <span
-      className="ms-2 rounded-full bg-action px-2 py-0.5 label-sm font-semibold uppercase text-action-on-primary"
+      className="ms-1 rounded-full bg-action px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase text-action-on-primary sm:ms-2 sm:px-2 sm:label-sm"
       data-testid="site-badge"
     >
       {t("site.agentsBadge")}
