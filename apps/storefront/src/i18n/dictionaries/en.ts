@@ -551,7 +551,7 @@ const en = {
     },
     home: {
       talbiyah: "Labbayk Allahumma labbayk",
-      heroAlt: "A family of pilgrims standing before the Kaaba at dusk",
+      heroAlt: "Pilgrims circling the Kaaba at night",
       heroAlt2: "A family of pilgrims facing the Kaaba at golden hour",
       bandB2c1: "Approved agencies",
       bandB2c2: "Hotels near the Haram",
@@ -565,7 +565,7 @@ const en = {
       makkahAr: "مكة المكرمة",
       makkah: "Makkah",
       makkahText: "Hotels by walking distance to the Haram, from Ajyad to the Clock Tower.",
-      makkahAlt: "A family walking hand in hand towards the Kaaba at sunset",
+      makkahAlt: "The golden Maqam Ibrahim beside the Kaaba, among pilgrims",
       madinahAr: "المدينة المنورة",
       madinah: "Madinah",
       madinahText: "Stays near Al-Masjid an-Nabawi, with ziyarah to Quba and Uhud.",

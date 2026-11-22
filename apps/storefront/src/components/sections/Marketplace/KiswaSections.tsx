@@ -3,9 +3,9 @@ import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedL
 import { getT } from "@/i18n/server"
 import { IS_AGENTS_SITE, OTHER_SITE_URL } from "@/lib/site"
 
-import familyDusk from "@/assets/home/family-dusk.webp"
+import kaabaNight from "@/assets/home/kaaba-night.webp"
 import familyGold from "@/assets/home/family-gold.webp"
-import familyWalk from "@/assets/home/family-walk.webp"
+import maqamIbrahim from "@/assets/home/maqam-ibrahim.webp"
 import madinah from "@/assets/home/madinah.webp"
 import kaabaDoor from "@/assets/home/kaaba-door.webp"
 import kiswaDoorArt from "@/assets/home/kiswa-door-art.webp"
@@ -29,14 +29,14 @@ export async function HeroArches() {
     <div className="relative mx-auto h-[420px] w-[294px] sm:h-[520px] sm:w-[364px] lg:me-0 lg:h-[600px] lg:w-[420px]">
       <div className="labayak-arch border-gold absolute inset-0 overflow-hidden border-2 shadow-2xl">
         <Image
-          src={familyDusk}
+          src={kaabaNight}
           alt={t("mp.home.heroAlt")}
           fill
           preload
           fetchPriority="high"
           quality={QUALITY}
           sizes="(min-width: 1024px) 420px, (min-width: 640px) 364px, 294px"
-          className="object-cover"
+          className="object-cover object-[center_42%]"
         />
       </div>
       <div className="labayak-arch border-gold absolute -start-28 bottom-6 hidden h-[280px] w-[196px] overflow-hidden border-2 shadow-xl sm:block xl:-start-44">
@@ -89,7 +89,7 @@ function PlaceCard({
   text,
   href,
 }: {
-  image: typeof familyWalk
+  image: typeof maqamIbrahim
   alt: string
   arabic: string
   name: string
@@ -99,7 +99,7 @@ function PlaceCard({
   return (
     <LocalizedClientLink
       href={href}
-      className="lift reveal group relative block min-h-[380px] overflow-hidden rounded-2xl border md:min-h-[540px]"
+      className="lift reveal group relative block min-h-[280px] overflow-hidden rounded-2xl border md:min-h-[400px]"
     >
       <Image
         src={image}
@@ -112,7 +112,7 @@ function PlaceCard({
       />
       <span
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/40 via-30% to-transparent to-60%"
+        className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/70 via-45% to-transparent to-90%"
       />
       <span className="relative block p-6 text-[#F4EFE6] md:p-9">
         <span lang="ar" className="label-lg block text-[#E8CF8E]">{arabic}</span>
@@ -132,7 +132,7 @@ export async function HolyMosques() {
       <h2 id="holy-mosques" className="heading-lg mb-6 text-primary">{t("mp.home.destTitle")}</h2>
       <div className="grid gap-4 md:grid-cols-2 md:gap-6">
         <PlaceCard
-          image={familyWalk}
+          image={maqamIbrahim}
           alt={t("mp.home.makkahAlt")}
           arabic={t("mp.home.makkahAr")}
           name={t("mp.home.makkah")}
