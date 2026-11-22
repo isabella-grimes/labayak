@@ -47,7 +47,6 @@
   --border-secondary: 120, 140, 165;
   --border-action: 46, 104, 168;
 
-  --sky-base: 246, 243, 236;              /* the ivory of the day Kiswa */
 }
 
 /* ── Cloudy Night (dark) ─ above the clouds by moonlight: true black and
@@ -59,16 +58,16 @@
   --bg-primary: 10, 10, 10;               /* page */
   --bg-secondary: 17, 17, 17;             /* bands, panels */
   --bg-tertiary: 240, 240, 240;           /* inverse */
-  --bg-component-primary: 24, 24, 24;     /* cards, fields */
-  --bg-component-primary-hover: 32, 32, 32;
-  --bg-component-primary-pressed: 40, 40, 40;
-  --bg-component-secondary: 28, 28, 28;
-  --bg-component-secondary-hover: 36, 36, 36;
-  --bg-component-secondary-pressed: 44, 44, 44;
+  --bg-component-primary: 15, 15, 15, 0.85; /* cards, fields, listings: over the Kiswa */
+  --bg-component-primary-hover: 24, 24, 24, 0.9;
+  --bg-component-primary-pressed: 32, 32, 32, 0.92;
+  --bg-component-secondary: 20, 20, 20, 0.85;
+  --bg-component-secondary-hover: 28, 28, 28, 0.9;
+  --bg-component-secondary-pressed: 36, 36, 36, 0.92;
 
-  --bg-action-primary: 212, 175, 90;      /* Labayak gold */
-  --bg-action-primary-hover: 226, 194, 118;
-  --bg-action-primary-pressed: 190, 152, 68;
+  --bg-action-primary: 201, 162, 75;      /* Labayak gold #C9A24B */
+  --bg-action-primary-hover: 214, 180, 98;
+  --bg-action-primary-pressed: 182, 145, 62;
   --bg-action-secondary: rgba(255, 255, 255, 0.06);
   --bg-action-secondary-hover: rgba(255, 255, 255, 0.1);
   --bg-action-secondary-pressed: rgba(255, 255, 255, 0.16);
@@ -96,12 +95,12 @@
   --bg-warning-secondary-pressed: 84, 64, 28;
   --bg-disabled: 38, 38, 38;
 
-  --content-primary: 237, 237, 237;
-  --content-secondary: 163, 163, 163;
+  --content-primary: 240, 237, 230;     /* off-white */
+  --content-secondary: 184, 180, 172;   /* 5:1 or better on the brightest weave */
   --content-tertiary: 10, 10, 10;
-  --content-action-primary: 222, 188, 110;
-  --content-action-primary-hover: 236, 206, 140;
-  --content-action-primary-pressed: 200, 165, 85;
+  --content-action-primary: 201, 162, 75;
+  --content-action-primary-hover: 214, 180, 98;
+  --content-action-primary-pressed: 182, 145, 62;
   --content-action-on-primary: 10, 10, 10;
   --content-action-on-secondary: 237, 237, 237;
   --content-action-on-tertiary: 10, 10, 10;
@@ -118,7 +117,7 @@
 
   --border-primary: 38, 38, 38;
   --border-secondary: 82, 82, 82;
-  --border-action: 212, 175, 90;
+  --border-action: 201, 162, 75;
   --border-negative-primary: 255, 120, 130;
   --border-negative-secondary: 100, 36, 44;
   --border-positive-primary: 62, 214, 150;
@@ -127,96 +126,44 @@
   --border-warning-secondary: 94, 74, 34;
   --border-disabled: 50, 50, 50;
 
-  --sky-base: 14, 14, 15;                 /* the black of the night Kiswa */
 }
 
 /* ── The Kiswa ───────────────────────────────────────────────────────────
- * The cloth of the Kaaba behind both storefronts: black jacquard by night,
- * the same calligraphy as a faint ivory relief by day. One fixed layer that
- * moves by transform only (composited, no repaint) and stands still for
- * reduced motion; only the active theme's and screen size's image loads.
- *
- *   Desktop (wide screen, mouse): the cloth scrolls with the page, slower
- *   than the content (parallax), driven by the scroll position itself.
- *   Phone and tablet: the cloth slides slowly from side to side.
- * Images: tools/build-kiswa.py. */
-.labayak-kiswa {
-  background-color: rgb(var(--sky-base));
+ * A seamless tile of the Kiswa jacquard repeats behind every page. It is the
+ * body's own background, so it scrolls with the page (no fixed attachment,
+ * which judders on phones) and costs one small image per visit (AVIF, WebP
+ * for older browsers). The colour paints first, before the image arrives.
+ * A fixed veil above it keeps text crisp: black by night, ivory by day.
+ * Text, cards, forms and listings sit on the surfaces defined above.
+ * Tile: tools/build-kiswa-tile.py. */
+body {
+  background-color: #1a1a1a;
+  background-image: url("/images/kiswa-tile.webp");
+  background-image: image-set(url("/images/kiswa-tile.avif") type("image/avif"), url("/images/kiswa-tile.webp") type("image/webp"));
+  background-repeat: repeat;
+  background-size: 512px auto;
+  background-position: center top;
   isolation: isolate;
 }
-.labayak-kiswa::before {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  /* Desktop: 140% of the screen tall, scrolled up by 40% over the page. */
-  inset: 0 0 -40vh 0;
-  background-size: cover;
-  background-position: center top;
-  background-image: url("/kiswa/kiswa-day.webp?v=2");
-  background-image: image-set(url("/kiswa/kiswa-day.avif?v=2") type("image/avif"), url("/kiswa/kiswa-day.webp?v=2") type("image/webp"));
+@media (max-width: 767px) {
+  body {
+    /* Phones: the same tile at 768 px (twice its 384 px size), half the bytes. */
+    background-image: url("/images/kiswa-tile-m.webp");
+    background-image: image-set(url("/images/kiswa-tile-m.avif") type("image/avif"), url("/images/kiswa-tile-m.webp") type("image/webp"));
+    background-size: 384px auto;
+  }
 }
-[data-theme="dark"] .labayak-kiswa::before {
-  background-image: url("/kiswa/kiswa-night.webp?v=2");
-  background-image: image-set(url("/kiswa/kiswa-night.avif?v=2") type("image/avif"), url("/kiswa/kiswa-night.webp?v=2") type("image/webp"));
-}
-/* A soft veil keeps text crisp over the cloth (darker at the edges by night). */
-.labayak-kiswa::after {
+body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
   pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 30%, rgba(var(--sky-base), 0.15), rgba(var(--sky-base), 0.55));
+  z-index: -1;
+  background: rgba(0, 0, 0, 0.35);
 }
-@media (max-width: 1023px), (pointer: coarse) {
-  .labayak-kiswa::before {
-    /* Phone: 160% of the screen wide, slides across 60% of it. */
-    inset: 0 auto 0 0;
-    width: 160vw;
-    background-image: url("/kiswa/kiswa-day-m.webp?v=2");
-    background-image: image-set(url("/kiswa/kiswa-day-m.avif?v=2") type("image/avif"), url("/kiswa/kiswa-day-m.webp?v=2") type("image/webp"));
-  }
-  [data-theme="dark"] .labayak-kiswa::before {
-    background-image: url("/kiswa/kiswa-night-m.webp?v=2");
-    background-image: image-set(url("/kiswa/kiswa-night-m.avif?v=2") type("image/avif"), url("/kiswa/kiswa-night-m.webp?v=2") type("image/webp"));
-  }
-  [dir="rtl"] .labayak-kiswa::before {
-    inset: 0 0 0 auto;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  @media (min-width: 1024px) and (pointer: fine) {
-    @supports (animation-timeline: scroll()) {
-      .labayak-kiswa::before {
-        animation: labayak-kiswa-scroll linear both;
-        animation-timeline: scroll(root block);
-        will-change: transform;
-      }
-    }
-  }
-  @media (max-width: 1023px), (pointer: coarse) {
-    .labayak-kiswa::before {
-      animation: labayak-kiswa-slide 48s ease-in-out infinite alternate;
-      will-change: transform;
-    }
-    [dir="rtl"] .labayak-kiswa::before {
-      animation-name: labayak-kiswa-slide-rtl;
-    }
-  }
-}
-@keyframes labayak-kiswa-scroll {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(0, -40vh, 0); }
-}
-@keyframes labayak-kiswa-slide {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-60vw, 0, 0); }
-}
-@keyframes labayak-kiswa-slide-rtl {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(60vw, 0, 0); }
+/* Day theme: the same cloth under an ivory veil, a faint relief behind dark text. */
+[data-theme="light"] body::before {
+  background: rgba(246, 243, 236, 0.9);
 }
 
 /* Frosted panes over the Kiswa: the header and the footer boxes. */
@@ -225,6 +172,10 @@
   background-color: rgba(var(--bg-primary), 0.74);
   -webkit-backdrop-filter: blur(16px) saturate(1.1);
   backdrop-filter: blur(16px) saturate(1.1);
+}
+[data-theme="dark"] .labayak-glass,
+[data-theme="dark"] .labayak-footer .border {
+  background-color: rgba(15, 15, 15, 0.85);
 }
 @supports not (backdrop-filter: blur(1px)) {
   .labayak-glass,
@@ -275,7 +226,7 @@
  * brighter by night. Used for the arches, the band and small accents. */
 :root,
 [data-theme="light"] { --labayak-gold: 138, 106, 42; }
-[data-theme="dark"] { --labayak-gold: 212, 175, 90; }
+[data-theme="dark"] { --labayak-gold: 201, 162, 75; }
 .text-gold { color: rgb(var(--labayak-gold)); }
 .border-gold { border-color: rgb(var(--labayak-gold)); }
 

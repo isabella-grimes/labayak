@@ -60,7 +60,7 @@ export async function GoldBand() {
   const k = IS_AGENTS_SITE ? "B2b" : "B2c"
   const items = [1, 2, 3, 4].map((i) => t(`mp.home.band${k}${i}`))
   return (
-    <div className="relative overflow-hidden border-y-2 border-[rgb(212,175,90)] bg-[#121110]" data-testid="gold-band">
+    <div className="relative overflow-hidden border-y-2 border-[#C9A24B] bg-[#121110]" data-testid="gold-band">
       <Image
         src={kiswaDoorArt}
         alt=""
