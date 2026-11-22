@@ -15,10 +15,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Kiswa backgrounds (public/kiswa): the CSS asks for them with ?v=N,
-        // bumped whenever tools/build-kiswa.py regenerates them.
-        source: '/kiswa/:file*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+        // The Kiswa tile behind every page: cached for a week, then refreshed
+        // in the background, so a replaced tile reaches visitors within days.
+        source: '/images/:file(kiswa-tile|kiswa-tile-m).:ext(avif|webp)',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
       },
       {
         source: '/:path*',

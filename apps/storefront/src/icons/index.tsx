@@ -5,7 +5,7 @@ interface IconProps {
 }
 
 export function ArrowRightIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -30,7 +30,7 @@ export function ArrowRightIcon({
 }
 
 export function ArrowLeftIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -55,7 +55,7 @@ export function ArrowLeftIcon({
 }
 
 export function CartIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -86,7 +86,7 @@ export function CartIcon({
 }
 
 export function ArrowUpIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -111,7 +111,7 @@ export function ArrowUpIcon({
 }
 
 export function AlertIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -142,7 +142,7 @@ export function AlertIcon({
 }
 
 export function BinIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -167,7 +167,7 @@ export function BinIcon({
 }
 
 export function DiscountIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -204,7 +204,7 @@ export function DiscountIcon({
 }
 
 export function DoneIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -235,7 +235,7 @@ export function DoneIcon({
 }
 
 export function CloseIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -260,7 +260,7 @@ export function CloseIcon({
 }
 
 export function CollapseIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -285,7 +285,7 @@ export function CollapseIcon({
 }
 
 export function ErrorIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -316,7 +316,7 @@ export function ErrorIcon({
 }
 
 export function ForwardIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -341,7 +341,7 @@ export function ForwardIcon({
 }
 
 export function InfoIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -374,7 +374,7 @@ export function InfoIcon({
 }
 
 export function MinusThinIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -399,7 +399,7 @@ export function MinusThinIcon({
 }
 
 export function MeatballsMenuIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -436,7 +436,7 @@ export function MeatballsMenuIcon({
 }
 
 export function MinusHeavyIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -461,7 +461,7 @@ export function MinusHeavyIcon({
 }
 
 export function ProfileIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -492,7 +492,7 @@ export function ProfileIcon({
 }
 
 export function PlusIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -517,7 +517,7 @@ export function PlusIcon({
 }
 
 export function StarIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -542,7 +542,7 @@ export function StarIcon({
 }
 
 export function TickThinIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
@@ -567,7 +567,7 @@ export function TickThinIcon({
 }
 
 export function MessageIcon({
-  color = '#090909',
+  color = 'currentColor',
   size = 24,
   className = '',
 }: IconProps) {
