@@ -11,10 +11,28 @@ import {
   StoreListConversations,
   StoreMarkRead,
   StoreSendMessage,
+  ChatUpload,
 } from "./validators"
+import { rateLimit } from "../../../lib/security"
 import { storeMessagingQueryConfig } from "./query-config"
 
 export const storeMessagingMiddlewares: MiddlewareRoute[] = [
+  // Photos and files: up to 10 MB each (sent base64), 40 per 10 minutes.
+  {
+    method: ["POST"],
+    matcher: "/store/messages/:id/attachments",
+    bodyParser: { sizeLimit: "15mb" },
+    middlewares: [
+      authenticate("customer", ["session", "bearer"]),
+      rateLimit({ bucket: "chat-upload", max: 40, windowSec: 600 }),
+      validateAndTransformBody(ChatUpload),
+    ],
+  },
+  {
+    method: ["GET"],
+    matcher: "/store/messages/:id/attachments/:message_id/:index",
+    middlewares: [authenticate("customer", ["session", "bearer"])],
+  },
   {
     method: ["GET"],
     matcher: "/store/messages",

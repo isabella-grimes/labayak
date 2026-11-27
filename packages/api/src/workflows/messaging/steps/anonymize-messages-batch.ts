@@ -1,5 +1,5 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { MESSAGING_MODULE } from "../../../modules/messaging"
 import type MessagingModuleService from "../../../modules/messaging/service"
 
@@ -36,10 +36,14 @@ export const anonymizeMessagesBatchStep = createStep(
 
         const messageIds = messages.map((m: { id: string }) => m.id)
 
+        // Their photos and files go too.
+        const keys = messages.flatMap((m: any) => ((m.attachments ?? []) as { key: string }[]).map((x) => x.key))
+        if (keys.length) await container.resolve(Modules.FILE).deleteFiles(keys).catch(() => undefined)
         for (const msgId of messageIds) {
           await service.updateMessages({
             id: msgId,
             body: "[Message removed]",
+            attachments: null,
           })
         }
 

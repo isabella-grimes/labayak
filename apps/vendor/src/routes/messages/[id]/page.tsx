@@ -17,6 +17,23 @@ import {
 } from "../../../hooks/api/messaging"
 import { useMessagingSSE } from "../../../hooks/api/use-messaging-sse"
 import { useMessagingLayout } from "../../../hooks/use-messaging-layout"
+import { ChatAttachments, FileIcon, fmtSize } from "../../../components/chat-attachments"
+import { vendorApi } from "../../../lib/api"
+
+const MAX_FILES = 5
+const MAX_BYTES = 10 * 1024 * 1024
+const ALLOWED = /\.(jpe?g|png|webp|gif|pdf|docx|xlsx)$/i
+const IMAGE = /\.(jpe?g|png|webp|gif)$/i
+
+type Pending = { file: File; url: string | null }
+
+const toBase64 = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "")
+    reader.onerror = () => reject(new Error(`Could not read ${file.name}`))
+    reader.readAsDataURL(file)
+  })
 
 export const handle = {
   breadcrumb: () => "Conversation",
@@ -49,7 +66,7 @@ const ContextBadge = ({ message }: { message: MessageDTO }) => {
   )
 }
 
-const MessageBubble = ({ message }: { message: MessageDTO }) => {
+const MessageBubble = ({ message, conversationId }: { message: MessageDTO; conversationId: string }) => {
   const isSeller = message.sender_type === "seller"
   return (
     <div
@@ -67,9 +84,21 @@ const MessageBubble = ({ message }: { message: MessageDTO }) => {
             : "bg-ui-bg-subtle text-ui-fg-base"
         )}
       >
-        <Text size="small" leading="compact">
-          {message.body}
-        </Text>
+        {message.attachments?.length ? (
+          <div className={message.body ? "mb-2" : ""}>
+            <ChatAttachments
+              base={`/vendor/messages/${conversationId}`}
+              messageId={message.id}
+              attachments={message.attachments}
+              mine={isSeller}
+            />
+          </div>
+        ) : null}
+        {message.body ? (
+          <Text size="small" leading="compact" className="whitespace-pre-line" dir="auto">
+            {message.body}
+          </Text>
+        ) : null}
       </div>
       <Text size="xsmall" className="text-ui-fg-muted px-1">
         {formatTime(message.created_at)}
@@ -143,6 +172,12 @@ const VendorConversationDetailPage = () => {
   const { id } = useParams<{ id: string }>()
   useMessagingSSE(id)
   const [replyBody, setReplyBody] = useState("")
+  const [files, setFiles] = useState<Pending[]>([])
+  const [fileError, setFileError] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
+  const picker = useRef<HTMLInputElement>(null)
+  const filesRef = useRef<Pending[]>([])
+  filesRef.current = files
   const messagesContainerRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
 
@@ -178,15 +213,66 @@ const VendorConversationDetailPage = () => {
     }
   }, [messages?.length])
 
+  // Free photo previews when leaving the conversation.
+  useEffect(() => () => filesRef.current.forEach((f) => f.url && URL.revokeObjectURL(f.url)), [id])
+
   if (isError) throw error
 
-  const handleSend = () => {
-    const trimmed = replyBody.trim()
-    if (!trimmed || sendReply.isPending) return
+  const addFiles = (list: FileList | File[]) => {
+    const next = [...files]
+    let problem: string | null = null
+    for (const file of Array.from(list)) {
+      if (next.length >= MAX_FILES) { problem = "You can attach up to 5 files per message."; break }
+      if (!ALLOWED.test(file.name)) { problem = `${file.name} can't be sent. Attach a photo (JPG, PNG, WebP, GIF) or a PDF, Word or Excel file.`; continue }
+      if (file.size > MAX_BYTES) { problem = `${file.name} is larger than 10 MB.`; continue }
+      next.push({ file, url: IMAGE.test(file.name) ? URL.createObjectURL(file) : null })
+    }
+    setFiles(next)
+    setFileError(problem)
+  }
 
+  const removeFile = (i: number) => {
+    const f = files[i]
+    if (f?.url) URL.revokeObjectURL(f.url)
+    setFiles(files.filter((_, j) => j !== i))
+  }
+
+  const busy = uploading || sendReply.isPending
+
+  const handleSend = async () => {
+    const trimmed = replyBody.trim()
+    if ((!trimmed && files.length === 0) || busy) return
+    setFileError(null)
+    let keys: string[] = []
+    if (files.length) {
+      setUploading(true)
+      try {
+        keys = await Promise.all(
+          files.map(async ({ file }) => {
+            const r = await vendorApi<{ file: { key: string } }>(`/vendor/messages/${id}/attachments`, {
+              method: "POST",
+              body: { filename: file.name, content: await toBase64(file) },
+            })
+            return r.file.key
+          })
+        )
+      } catch (e) {
+        setFileError((e as Error).message)
+        return
+      } finally {
+        setUploading(false)
+      }
+    }
     sendReply.mutate(
-      { body: trimmed },
-      { onSuccess: () => setReplyBody("") }
+      { body: trimmed, attachments: keys },
+      {
+        onSuccess: () => {
+          setReplyBody("")
+          files.forEach((f) => f.url && URL.revokeObjectURL(f.url))
+          setFiles([])
+        },
+        onError: (e) => setFileError(e.message),
+      }
     )
   }
 
@@ -238,7 +324,7 @@ const VendorConversationDetailPage = () => {
             </div>
           )}
           {displayMessages.map((msg) => (
-            <MessageBubble key={msg.id} message={msg} />
+            <MessageBubble key={msg.id} message={msg} conversationId={id!} />
           ))}
         </div>
 
@@ -250,25 +336,90 @@ const VendorConversationDetailPage = () => {
             </Text>
           </div>
         ) : (
-          <div id="chat-compose" className="border-t border-ui-border-base px-6 py-4 shrink-0">
-            <div className="flex gap-2">
+          <div
+            id="chat-compose"
+            className="border-t border-ui-border-base px-6 py-4 shrink-0"
+            onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) e.preventDefault() }}
+            onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); addFiles(e.dataTransfer.files) } }}
+          >
+            {files.length > 0 && (
+              <ul className="mb-2 flex flex-wrap gap-2" aria-label="Attached files">
+                {files.map((f, i) => (
+                  <li key={`${f.file.name}-${i}`} className="flex items-center gap-2 rounded-md border border-ui-border-base bg-ui-bg-subtle p-1 pe-1.5">
+                    {f.url ? (
+                      <img src={f.url} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded object-cover" />
+                    ) : (
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-ui-bg-component text-ui-fg-subtle"><FileIcon /></span>
+                    )}
+                    <span className="min-w-0">
+                      <Text size="xsmall" leading="compact" className="block max-w-[10rem] truncate">{f.file.name}</Text>
+                      <Text size="xsmall" leading="compact" className="block text-ui-fg-muted">{fmtSize(f.file.size)}</Text>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeFile(i)}
+                      disabled={busy}
+                      className="flex h-7 w-7 items-center justify-center rounded text-ui-fg-muted hover:bg-ui-bg-base-hover hover:text-ui-fg-base"
+                      aria-label={`Remove ${f.file.name}`}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="flex items-end gap-2">
+              <input
+                ref={picker}
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,.docx,.xlsx"
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = "" }}
+              />
+              <Button
+                size="small"
+                variant="secondary"
+                type="button"
+                onClick={() => picker.current?.click()}
+                disabled={busy || files.length >= MAX_FILES}
+                aria-label="Attach photos or files"
+                title="Photos, PDF, Word or Excel · up to 10 MB each, 5 per message"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
+              </Button>
               <Textarea
                 placeholder="Type your reply..."
                 value={replyBody}
                 onChange={(e) => setReplyBody(e.target.value)}
                 onKeyDown={handleKeyDown}
+                onPaste={(e) => {
+                  if (e.clipboardData.files.length) {
+                    e.preventDefault()
+                    addFiles(e.clipboardData.files)
+                  }
+                }}
                 className="flex-1 resize-none"
                 rows={2}
               />
               <Button
                 size="small"
                 onClick={handleSend}
-                disabled={!replyBody.trim() || sendReply.isPending}
-                isLoading={sendReply.isPending}
+                disabled={(!replyBody.trim() && files.length === 0) || busy}
+                isLoading={busy}
               >
                 Send
               </Button>
             </div>
+            {fileError ? (
+              <Text size="xsmall" className="mt-1 text-ui-fg-error" role="alert">{fileError}</Text>
+            ) : (
+              <Text size="xsmall" className="mt-1 text-ui-fg-muted">Photos, PDF, Word or Excel · up to 10 MB each, 5 per message</Text>
+            )}
           </div>
         )}
       </div>

@@ -538,7 +538,13 @@ export type Routes = {
             testHotels: typeof import("../src/api/admin/integrations/test-hotels/route");
         };
         messages: typeof import("../src/api/admin/messages/route") & {
-            $id: typeof import("../src/api/admin/messages/[id]/route");
+            $id: typeof import("../src/api/admin/messages/[id]/route") & {
+                attachments: {
+                    $messageId: {
+                        $index: typeof import("../src/api/admin/messages/[id]/attachments/[message_id]/[index]/route");
+                    };
+                };
+            };
             blocked: typeof import("../src/api/admin/messages/blocked/route");
             chatBlocks: typeof import("../src/api/admin/messages/chat-blocks/route") & {
                 $customerId: typeof import("../src/api/admin/messages/chat-blocks/[customer_id]/route");
@@ -753,6 +759,11 @@ export type Routes = {
         };
         messages: typeof import("../src/api/store/messages/route") & {
             $id: typeof import("../src/api/store/messages/[id]/route") & {
+                attachments: typeof import("../src/api/store/messages/[id]/attachments/route") & {
+                    $messageId: {
+                        $index: typeof import("../src/api/store/messages/[id]/attachments/[message_id]/[index]/route");
+                    };
+                };
                 read: typeof import("../src/api/store/messages/[id]/read/route");
             };
             events: typeof import("../src/api/store/messages/events/route");
@@ -1074,6 +1085,11 @@ export type Routes = {
         };
         messages: typeof import("../src/api/vendor/messages/route") & {
             $id: typeof import("../src/api/vendor/messages/[id]/route") & {
+                attachments: typeof import("../src/api/vendor/messages/[id]/attachments/route") & {
+                    $messageId: {
+                        $index: typeof import("../src/api/vendor/messages/[id]/attachments/[message_id]/[index]/route");
+                    };
+                };
                 read: typeof import("../src/api/vendor/messages/[id]/read/route");
             };
             events: typeof import("../src/api/vendor/messages/events/route");

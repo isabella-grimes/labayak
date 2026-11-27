@@ -38,6 +38,7 @@ export type AdminMessageDTO = {
   context_label: string | null
   read_at: string | null
   created_at: string
+  attachments?: { name: string; mime: string; size: number; kind: "image" | "file" }[] | null
 }
 
 type AdminConversationListResponse = {
