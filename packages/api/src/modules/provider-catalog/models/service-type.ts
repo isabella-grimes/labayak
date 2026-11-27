@@ -18,6 +18,8 @@ const ServiceType = model
     icon: model.text().nullable(),
     fields: model.json().nullable(),
     pricing_units: model.json().nullable(),
+    // The department (its handle) whose teams sell this type.
+    department: model.text().nullable(),
     // Set when a provider (not the admin) created this type.
     created_by_seller_id: model.text().nullable(),
     is_active: model.boolean().default(true),

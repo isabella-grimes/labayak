@@ -197,7 +197,7 @@ export async function listAgentPackages() {
 }
 
 export async function listAgentProviders() {
-  const r = await api<{ providers: { id: string; name: string }[] }>('/store/agent/providers', { auth: true });
+  const r = await api<{ providers: { id: string; name: string; department?: string | null; department_ar?: string | null }[] }>('/store/agent/providers', { auth: true });
   return r.ok ? r.data.providers : [];
 }
 

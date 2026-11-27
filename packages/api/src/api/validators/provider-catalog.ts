@@ -14,7 +14,7 @@ const fieldSchema = z.object({
 })
 
 export const AdminUpsertServiceType = z.object({
-  handle: z.string().regex(/^[a-z][a-z0-9-]{1,39}$/, "lowercase letters, digits and -").optional(),
+  handle: z.string().regex(/^[a-z][a-z0-9_-]{1,39}$/, "lowercase letters, digits, _ and -").optional(),
   name: z.string().min(2).max(80).optional(),
   name_ar: z.string().max(80).nullish(),
   description: z.string().max(500).nullish(),
@@ -24,42 +24,10 @@ export const AdminUpsertServiceType = z.object({
   pricing_units: z.array(z.enum(PRICING_UNITS)).min(1).nullish(),
   is_active: z.boolean().optional(),
   rank: z.number().int().min(0).max(999).optional(),
+  /** The department (its handle) whose teams sell this type. */
+  department: z.string().trim().regex(/^[a-z][a-z0-9_]{1,39}$/).optional(),
 })
 export type AdminUpsertServiceTypeType = z.infer<typeof AdminUpsertServiceType>
-
-export const AdminReviewProviderType = z.object({
-  status: z.enum(["approved", "rejected"]).optional(),
-  admin_note: z.string().trim().max(500).nullish(),
-  // Approval time limit (a date). null removes the limit.
-  valid_until: z.coerce.date().nullish(),
-  frozen: z.boolean().optional(),
-  frozen_reason: z.string().trim().max(500).nullish(),
-})
-
-export const AdminFreezeProvider = z.object({
-  frozen: z.boolean(),
-  reason: z.string().trim().max(500).nullish(),
-})
-export type AdminFreezeProviderType = z.infer<typeof AdminFreezeProvider>
-
-export const AdminReviewDocument = z.object({
-  status: z.enum(["accepted", "rejected"]),
-  admin_note: z.string().trim().max(500).nullish(),
-})
-export type AdminReviewDocumentType = z.infer<typeof AdminReviewDocument>
-
-export const VendorSubmitDocument = z.object({
-  service_type_id: z.string().startsWith("svt_").nullish(),
-  title: z.string().trim().min(2).max(160),
-  licence_number: z.string().trim().max(120).nullish(),
-  expires_on: z.coerce.date().nullish(),
-  // From POST /vendor/provider/documents/upload.
-  file_key: z.string().trim().max(400).nullish(),
-  file_name: z.string().trim().max(255).nullish(),
-  note: z.string().trim().max(1000).nullish(),
-})
-export type VendorSubmitDocumentType = z.infer<typeof VendorSubmitDocument>
-export type AdminReviewProviderTypeType = z.infer<typeof AdminReviewProviderType>
 
 const listingBase = {
   title: z.string().trim().min(2).max(120),
@@ -81,11 +49,6 @@ export const VendorUpdateListing = z
   .object({ ...listingBase, is_active: z.boolean() })
   .partial()
 export type VendorUpdateListingType = z.infer<typeof VendorUpdateListing>
-
-export const VendorRequestServiceTypes = z.object({
-  service_type_ids: z.array(z.string().startsWith("svt_")).min(1).max(20),
-})
-export type VendorRequestServiceTypesType = z.infer<typeof VendorRequestServiceTypes>
 
 export const AdminCreateManagedListing = z.object({
   service_type_id: z.string().startsWith("svt_"),
@@ -114,10 +77,3 @@ export const AdminUpdateListing = z
   .partial()
 export type AdminUpdateListingType = z.infer<typeof AdminUpdateListing>
 
-export const VendorUploadDocument = z.object({
-  filename: z.string().trim().min(3).max(200),
-  mime_type: z.string().trim().max(60),
-  // base64; about 7 MB of text for a 5 MB file
-  content: z.string().min(10).max(7_200_000),
-})
-export type VendorUploadDocumentType = z.infer<typeof VendorUploadDocument>

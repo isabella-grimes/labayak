@@ -1,7 +1,7 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 import { agentStats, deleteAgent, deleteBlockers, getAgent, setAgentPassword, setAgentStatus, setAgentTeam } from "../../../../lib/agents"
-import { listDepartments } from "../../../../lib/departments"
+import { listTeams } from "../../../../lib/departments"
 import { WALLET_MODULE, WalletModuleService } from "../../../../modules/wallet"
 import type { AdminUpdateAgentType } from "../../../validators/agencies"
 
@@ -26,7 +26,7 @@ export async function POST(req: AuthenticatedMedusaRequest<AdminUpdateAgentType>
   if (body.action === "password") {
     await setAgentPassword(req.scope, customer, body.password)
   } else if (body.action === "team") {
-    const teams = await listDepartments(req.scope)
+    const teams = await listTeams(req.scope)
     if (!teams.some((t) => t.id === body.team_id)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Choose one of the teams")
     await setAgentTeam(req.scope, customer, body.team_id)
   } else {

@@ -1,7 +1,7 @@
 import { withLock } from "../../../lib/security"
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
-import { listDepartments, suggestDepartment } from "../../../lib/departments"
+import { listDepartmentRecords, listTeams, suggestTeam } from "../../../lib/departments"
 import { notify } from "../../../lib/notify"
 import { pkgService, type PackageItem } from "../../../lib/packages"
 import type { AdminAssignType } from "../../validators/packages"
@@ -16,11 +16,11 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
   const [purchases, bookings, departments] = await Promise.all([
     svc.listPackagePurchases({ status: "paid" }, { order: { created_at: "ASC" }, take: 300 }),
     svc.listPackageBookings({ status: "confirmed", payment_status: "confirmed" }, { order: { created_at: "ASC" }, take: 300 }),
-    listDepartments(req.scope),
+    listTeams(req.scope),
   ])
   const pkgs = bookings.length ? await svc.listUmrahPackages({ id: [...new Set(bookings.map((b) => b.package_id))] }, { take: 300 }) : []
   const pkgById = new Map(pkgs.map((p) => [p.id, p]))
-  const withSuggestions = (items: PackageItem[]) => items.map((i) => ({ ...i, suggested_seller_id: suggestDepartment(i, departments) }))
+  const withSuggestions = (items: PackageItem[]) => items.map((i) => ({ ...i, suggested_seller_id: suggestTeam(i, departments) }))
   const work = [
     ...purchases.map((p) => ({
       source_type: "purchase" as const,
@@ -50,9 +50,13 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
       }
     }),
   ].sort((a, b) => String(a.paid_at).localeCompare(String(b.paid_at)))
+  const deptNames = new Map((await listDepartmentRecords(req.scope)).map((d) => [d.handle, d.name]))
   res.json({
     work,
-    departments: departments.filter((d) => d.status === "open").map(({ id, name, type }) => ({ id, name, type })),
+    // Open teams, each with its department, for the "assign to" lists.
+    departments: departments
+      .filter((d) => d.status === "open" && !d.frozen)
+      .map(({ id, name, department }) => ({ id, name, department, department_name: department ? deptNames.get(department) ?? null : null })),
   })
 }
 
@@ -64,7 +68,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
 async function handlePost(req: AuthenticatedMedusaRequest<AdminAssignType>, res: MedusaResponse) {
   const svc = pkgService(req)
   const { source_type, source_id, assignments, note } = req.validatedBody
-  const departments = await listDepartments(req.scope)
+  const departments = await listTeams(req.scope)
   const open = new Map(departments.filter((d) => d.status === "open").map((d) => [d.id, d]))
 
   let items: PackageItem[]

@@ -368,29 +368,7 @@ export const notify = {
     })
   },
 
-  /** The admin changed a provider's service type: approved, rejected, frozen, time limit. */
-  serviceTypeChanged(container: Container, sellerId: string, typeName: string, change: { status?: string; frozen?: boolean; valid_until?: Date | null; note?: string | null }) {
-    quietly(container, "service type changed", async () => {
-      const until = change.valid_until ? change.valid_until.toISOString().slice(0, 10) : null
-      let n: [string, string, string, string]
-      if (change.frozen === true) n = [`${typeName} is frozen`, `تم تجميد ${typeName}`, "Labayak froze this service type: your services in it are off the marketplace for now.", "جمّدت لبيك هذا النوع من الخدمات: خدماتك فيه خارج السوق حالياً."]
-      else if (change.frozen === false) n = [`${typeName} is active again`, `عاد ${typeName} للعمل`, "Labayak unfroze this service type.", "ألغت لبيك تجميد هذا النوع من الخدمات."]
-      else if (change.status === "approved") n = [`${typeName} approved`, `تمت الموافقة على ${typeName}`, `You can now sell ${typeName} services on Labayak${until ? ` until ${until}` : ""}.`, `يمكنك الآن بيع خدمات ${typeName} على لبيك${until ? ` حتى ${until}` : ""}.`]
-      else if (change.status === "rejected") n = [`${typeName} not approved`, `لم تتم الموافقة على ${typeName}`, "Labayak did not approve this service type.", "لم توافق لبيك على هذا النوع من الخدمات."]
-      else if (until) n = [`${typeName} approved until ${until}`, `${typeName} معتمد حتى ${until}`, `Your approval for ${typeName} now runs until ${until}.`, `أصبحت موافقتك على ${typeName} سارية حتى ${until}.`]
-      else return
-      await notifyProvider(container, sellerId, {
-        kind: "service_type",
-        title: n[0],
-        title_ar: n[1],
-        body: [n[2], change.note ? `Note: ${change.note}` : ""].filter(Boolean).join(" "),
-        body_ar: [n[3], change.note ? `ملاحظة: ${change.note}` : ""].filter(Boolean).join(" "),
-        link: "/my-services",
-      })
-    })
-  },
-
-  /** The admin froze or unfroze all of a provider's services. */
+  /** The admin froze or unfroze a team: all its services leave or return to the marketplace. */
   providerFrozen(container: Container, sellerId: string, frozen: boolean, reason?: string | null) {
     quietly(container, "provider frozen", () =>
       notifyProvider(container, sellerId, {
@@ -402,34 +380,6 @@ export const notify = {
         link: "/my-services",
       })
     )
-  },
-
-  /** The admin accepted or rejected a document. */
-  documentReviewed(container: Container, d: { seller_id: string; title: string; status: string; admin_note?: string | null }) {
-    quietly(container, "document reviewed", () =>
-      notifyProvider(container, d.seller_id, {
-        kind: "document",
-        title: d.status === "accepted" ? `Document accepted: ${d.title}` : `Document not accepted: ${d.title}`,
-        title_ar: d.status === "accepted" ? `تم قبول المستند: ${d.title}` : `لم يُقبل المستند: ${d.title}`,
-        body: d.status === "accepted" ? "Labayak accepted your document." : `Labayak did not accept your document.${d.admin_note ? ` Note: ${sentence(d.admin_note)}` : ""} Please send a new one.`,
-        body_ar: d.status === "accepted" ? "قبلت لبيك مستندك." : `لم تقبل لبيك مستندك.${d.admin_note ? ` ملاحظة: ${sentence(d.admin_note)}` : ""} يرجى إرسال مستند جديد.`,
-        link: "/my-services",
-      })
-    )
-  },
-
-  /** An approval runs out soon (sent once per approval end date). */
-  approvalExpiring(container: Container, sellerId: string, linkId: string, typeName: string, validUntil: Date, days: number) {
-    const until = validUntil.toISOString().slice(0, 10)
-    return notifyProvider(container, sellerId, {
-      kind: "expiring",
-      title: `${typeName}: approval ends in ${days} day(s)`,
-      title_ar: `${typeName}: تنتهي الموافقة خلال ${days} يوم`,
-      body: `Your approval for ${typeName} ends on ${until}. Send your updated licence or documents so Labayak can renew it; after that date these services leave the marketplace.`,
-      body_ar: `تنتهي موافقتك على ${typeName} في ${until}. أرسل الترخيص أو المستندات المحدثة لتجديدها، وبعد هذا التاريخ تخرج هذه الخدمات من السوق.`,
-      link: "/my-services",
-      dedupe_key: `expiring:${linkId}:${until}`,
-    })
   },
 
   /** An agency's direct purchase is paid (wallet at once, or transfer confirmed). */
