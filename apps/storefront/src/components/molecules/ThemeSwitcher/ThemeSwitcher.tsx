@@ -15,7 +15,7 @@ export function ThemeSwitcher({ className }: { className?: string }) {
   const [theme, setTheme] = useState<Theme | null>(null)
 
   useEffect(() => {
-    setTheme((document.documentElement.dataset.theme as Theme) || "light")
+    setTheme((document.documentElement.dataset.theme as Theme) || "dark")
   }, [])
 
   const toggle = () => {

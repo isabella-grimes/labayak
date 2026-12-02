@@ -11,7 +11,7 @@
 Labayak is an Umrah marketplace run by one operator (Labayak / GraceLink) with two storefronts.
 
 - **Admin** has full control. It creates **teams** (Hotel, Flight Ticketing, Visa, Transport, Catering, Ziyarat and more), confirms payments and assigns each paid order's work to the teams.
-- **Teams** each have their own dashboard (the Team panel at `/team`) where they receive the orders the admin assigned, start them and mark them completed.
+- **Teams** each have their own dashboard (the Team panel, at `team.labayak.com` in production and `/team` in development) where they receive the orders the admin assigned, start them and mark them completed.
 - **Agencies** (agents site, behind a login) browse flights, hotels and the teams' services, build a package, and then either **buy it** for their own group (wallet or bank transfer) or **publish it** to the customer site at their own price.
 - **Customers** (customer site) book published packages and pay Labayak. The agency's profit on each seat goes into its wallet.
 
@@ -45,7 +45,7 @@ Built and merged:
 ```
 packages/api/      Mercur (Medusa v2) backend: modules, workflows, API routes, jobs, seed
 apps/admin/        Admin panel (served at /dashboard)
-apps/vendor/       Team panel (served at /team)
+apps/vendor/       Team panel (team.labayak.com in production; /team in development)
 apps/storefront/   Next.js: customer site (port 3000) and agents site (port 3001)
 deploy/            One-command server setup (Caddy, Postgres, Redis, systemd)
 docs/              Setup brief and the security review
@@ -235,7 +235,7 @@ For a single Ubuntu server with a domain (4 GB memory or more):
 
 The script installs Docker, Bun and Caddy; keeps Postgres and Redis private to the server; builds everything in production mode; generates passwords; and sets up HTTPS. It prints the addresses and logins at the end and saves them in `/root/labayak-credentials.txt`. Run it again to update after pulling new code. Put LiteAPI, Stripe and bank details in `/root/labayak-keys.env`.
 
-The backend serves the admin panel at `https://api.yourdomain.com/dashboard` and the Team panel at `/team` (old `/seller` links redirect). This is a test-server setup: services run as root, and events and sessions are kept in memory.
+The backend serves the admin panel at `https://api.yourdomain.com/dashboard`. The Team panel is built for its own domain, `https://team.yourdomain.com` (Caddy serves it; old `api.yourdomain.com/team` and `/seller` links redirect there). Add a DNS record for `team` before running the setup script. The admin and Team panels open in the light theme and both storefronts in the dark theme; anyone can switch in the user menu or the header. This is a test-server setup: services run as root, and events and sessions are kept in memory.
 
 ---
 

@@ -15,6 +15,11 @@ export default defineConfig(({ mode }) => {
   // (e.g. Medusa Cloud) set it to the deployed backend origin so API calls are
   // same-origin; it defaults to http://localhost:9000 for development.
   const backendUrl = env.VITE_MERCUR_BACKEND_URL || env.MERCUR_BACKEND_URL
+  // On its own domain (team.labayak.com) the Team panel lives at the root:
+  // TEAM_PANEL_BASE=/ builds it for that. Unset, it stays at /team on the API
+  // (development, and servers without the team domain).
+  const teamBase = env.TEAM_PANEL_BASE
+  const base = teamBase ? (teamBase.endsWith('/') ? teamBase : `${teamBase}/`) : '/team/'
 
   return {
     plugins: [
@@ -25,9 +30,14 @@ export default defineConfig(({ mode }) => {
         medusaConfigPath: '../../packages/api/medusa-config.ts',
         // Team panel: name and Labayak's gold mark on the login screen and in the sidebar (public/labayak-icon.png).
         name: 'Labayak',
-        logo: '/team/labayak-icon.png',
+        logo: `${base}labayak-icon.png`,
         ...(backendUrl ? { backendUrl } : {}),
       }),
+      // Runs after the Mercur plugin, so this base wins over the /team path it
+      // reads from medusa-config.
+      ...(teamBase
+        ? [{ name: 'labayak-team-domain', config: () => ({ base, define: { __BASE__: JSON.stringify(base) } }) }]
+        : []),
     ],
   }
 })
