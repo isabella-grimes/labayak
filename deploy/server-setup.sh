@@ -7,10 +7,10 @@
 #   https://DOMAIN                  customer site (B2C)
 #   https://agents.DOMAIN           agents site (B2B)
 #   https://api.DOMAIN              backend API
-#   https://api.DOMAIN/dashboard    admin panel
-#   https://api.DOMAIN/team         Team panel (teams: hotels, flights, visa…)
+#   https://api.DOMAIN/dashboard    admin panel (light by default)
+#   https://team.DOMAIN             Team panel (light by default; departments and their teams)
 #
-# Before running: point DNS A records for DOMAIN, www, agents and api at this
+# Before running: point DNS A records for DOMAIN, www, agents, api and team at this
 # server. Needs root, Ubuntu 22.04+, 4 GB memory or more.
 # Safe to run again: it updates the code, rebuilds and restarts.
 #
@@ -25,8 +25,8 @@ SF="$REPO/apps/storefront"
 SECRETS=/root/.labayak-server.env
 KEYS=/root/labayak-keys.env
 CREDS=/root/labayak-credentials.txt
-STORE_URL="https://$DOMAIN"; AGENTS_URL="https://agents.$DOMAIN"; API_URL="https://api.$DOMAIN"
-HOSTS=("$DOMAIN" "www.$DOMAIN" "agents.$DOMAIN" "api.$DOMAIN")
+STORE_URL="https://$DOMAIN"; AGENTS_URL="https://agents.$DOMAIN"; API_URL="https://api.$DOMAIN"; TEAM_URL="https://team.$DOMAIN"
+HOSTS=("$DOMAIN" "www.$DOMAIN" "agents.$DOMAIN" "api.$DOMAIN" "team.$DOMAIN")
 
 say() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 die() { printf '\n\033[1;31mStopped: %s\033[0m\n' "$*" >&2; exit 1; }
@@ -150,10 +150,10 @@ setenv "$API/.env" COOKIE_SECRET "$COOKIE_SECRET"
 setenv "$API/.env" PLUGIN_SECRETS_KEY "$PLUGIN_SECRETS_KEY"
 setenv "$API/.env" STORE_CORS "$STORE_URL,https://www.$DOMAIN,$AGENTS_URL"
 setenv "$API/.env" ADMIN_CORS "$API_URL"
-setenv "$API/.env" VENDOR_CORS "$API_URL"
-setenv "$API/.env" AUTH_CORS "$STORE_URL,https://www.$DOMAIN,$AGENTS_URL,$API_URL"
+setenv "$API/.env" VENDOR_CORS "$TEAM_URL,$API_URL"
+setenv "$API/.env" AUTH_CORS "$STORE_URL,https://www.$DOMAIN,$AGENTS_URL,$API_URL,$TEAM_URL"
 setenv "$API/.env" MERCUR_BACKEND_URL "$API_URL"
-setenv "$API/.env" MERCUR_VENDOR_URL "$API_URL/team"
+setenv "$API/.env" MERCUR_VENDOR_URL "$TEAM_URL"
 setenv "$API/.env" FILE_BACKEND_URL "$API_URL/static"
 # Uploads live outside the build folder, which every build empties.
 # Provider documents go to the private folder, which is never served publicly.
@@ -175,8 +175,9 @@ done
 say "Building the admin panel, provider panel and backend (this is the slow part)"
 export NODE_ENV=production MERCUR_BACKEND_URL="$API_URL" NODE_OPTIONS="--max-old-space-size=3072"
 systemctl stop labayak-store labayak-agents 2>/dev/null || true   # free memory for the builds
-(cd "$REPO/apps/admin" && bun run build)
-(cd "$REPO/apps/vendor" && bun run build)
+(cd "$REPO/apps/admin" && LABAYAK_TEAM_URL="$TEAM_URL" bun run build)
+# The Team panel has its own domain, so it's built for the root (/) and Caddy serves it.
+(cd "$REPO/apps/vendor" && TEAM_PANEL_BASE=/ bun run build)
 systemctl stop labayak-api 2>/dev/null || true
 # Earlier installs kept uploads inside the build folder: save them first.
 if [ -d "$API/.medusa/server/static" ] && [ ! -L "$API/.medusa/server/static" ]; then
@@ -314,19 +315,33 @@ api.$DOMAIN {
 	import security
 	# Compress responses: the panels' main script goes from ~3.5 MB to under 1 MB.
 	encode zstd gzip
+	# The Team panel lives on team.$DOMAIN now (before: /team, and before that
+	# /seller): keep old links and bookmarks working.
+	# (route keeps this order: Caddy would otherwise redirect before stripping.)
+	@old_team_panel path /team /team/* /seller /seller/*
+	route @old_team_panel {
+		uri strip_prefix /team
+		uri strip_prefix /seller
+		redir * https://team.$DOMAIN{uri} 308
+	}
 	# Panel files have a content hash in their name, so browsers can keep them
 	# until the next deploy changes the name: repeat visits load from cache.
-	# The Team panel moved from /seller to /team: keep old links and bookmarks working.
-	# (route keeps this order: Caddy would otherwise redirect before stripping.)
-	@old_team_panel path /seller /seller/*
-	route @old_team_panel {
-		uri strip_prefix /seller
-		redir * /team{uri} 308
-	}
 	# ">" replaces the backend's own "max-age=0" instead of sending both.
-	@panel_assets path /dashboard/assets/* /team/assets/*
+	@panel_assets path /dashboard/assets/*
 	header @panel_assets >Cache-Control "public, max-age=31536000, immutable"
 	reverse_proxy 127.0.0.1:9000
+}
+team.$DOMAIN {
+	import security
+	encode zstd gzip
+	# The Team panel: a built single-page app that talks to api.$DOMAIN.
+	root * $REPO/apps/vendor/dist
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@page not path /assets/*
+	header @page Cache-Control "no-cache"
+	try_files {path} /index.html
+	file_server
 }
 CADDY
 systemctl enable caddy >/dev/null 2>&1
@@ -346,7 +361,7 @@ Customer site    $STORE_URL
 Agents site      $AGENTS_URL
 Admin panel      $API_URL/dashboard
                  $ADMIN_EMAIL / $ADMIN_PASSWORD
-Team panel       $API_URL/team
+Team panel       $TEAM_URL
                  demo provider: seller@mercur.dev / $SEED_SELLER_PASSWORD
 
 Keys file        $KEYS  (edit, then run server-setup.sh again)

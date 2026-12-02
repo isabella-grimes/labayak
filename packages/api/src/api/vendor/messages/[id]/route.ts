@@ -6,6 +6,7 @@ import { MedusaError } from "@medusajs/framework/utils"
 
 import { MESSAGING_MODULE } from "../../../../modules/messaging"
 import type MessagingModuleService from "../../../../modules/messaging/service"
+import { attachmentsFor } from "../../../../lib/chat-files"
 import { sendMessageWorkflow } from "../../../../workflows/messaging/workflows/send-message"
 import { VendorGetMessagesType, VendorSendReplyType } from "../validators"
 
@@ -120,6 +121,7 @@ export const POST = async (
   }
 
   const { body } = req.validatedBody
+  const attachments = await attachmentsFor(req.scope, conversationId, sellerId, req.validatedBody.attachments ?? [])
 
   const { result: message } = await sendMessageWorkflow.run({
     container: req.scope,
@@ -127,7 +129,8 @@ export const POST = async (
       conversation_id: conversationId,
       sender_id: sellerId,
       sender_type: "seller",
-      body,
+      body: body ?? "",
+      attachments,
       context_type: null,
       context_id: null,
       context_label: null,

@@ -26,6 +26,16 @@ export async function vendorApi<T = any>(
  * plain link can't send the sign-in, so the file is fetched and shown from
  * memory. The tab is opened first so pop-up blockers allow it.
  */
+/** Fetches a signed-in file (e.g. a chat photo) as a Blob. */
+export async function fetchPrivateBlob(path: string): Promise<Blob> {
+  const res = await fetch(`${__BACKEND_URL__}${path}`, { credentials: "omit", headers: { ...((await getAuthHeaders()) as Record<string, string>) } })
+  if (!res.ok) {
+    const json = await res.json().catch(() => ({}))
+    throw new Error(json?.message ?? `Could not open the file (${res.status})`)
+  }
+  return res.blob()
+}
+
 export async function openPrivateFile(path: string) {
   const tab = window.open("", "_blank")
   try {

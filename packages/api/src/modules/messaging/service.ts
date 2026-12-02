@@ -5,7 +5,9 @@ import { EntityManager } from "@medusajs/framework/mikro-orm/knex"
 import { Conversation } from "./models/conversation"
 import { Message } from "./models/message"
 import { ChatBlock } from "./models/chat-block"
+import { attachmentPreview } from "../../lib/chat-files"
 import {
+  ChatAttachmentDTO,
   CursorPaginatedResult,
   ConversationDTO,
   MessageDTO,
@@ -339,6 +341,7 @@ class MessagingModuleService extends MedusaService({
       sender_id: string
       sender_type: "customer" | "seller"
       body: string
+      attachments?: ChatAttachmentDTO[] | null
       context_type?: string | null
       context_id?: string | null
       context_label?: string | null
@@ -347,7 +350,8 @@ class MessagingModuleService extends MedusaService({
   ): Promise<MessageDTO> {
     const knex = sharedContext!.manager!.getKnex()
 
-    const preview = data.body.substring(0, MAX_PREVIEW_LENGTH)
+    const files = data.attachments?.length ? data.attachments : null
+    const preview = (data.body || (files ? attachmentPreview(files) : "")).substring(0, MAX_PREVIEW_LENGTH)
     const recipientCounterField =
       data.sender_type === "customer"
         ? "unread_count_seller"
@@ -363,6 +367,7 @@ class MessagingModuleService extends MedusaService({
           sender_id: data.sender_id,
           sender_type: data.sender_type,
           body: data.body,
+          attachments: files ? JSON.stringify(files) : null,
           context_type: data.context_type ?? null,
           context_id: data.context_id ?? null,
           context_label: data.context_label ?? null,

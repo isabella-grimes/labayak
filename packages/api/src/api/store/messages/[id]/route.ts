@@ -8,6 +8,7 @@ import { MESSAGING_MODULE } from "../../../../modules/messaging"
 import type MessagingModuleService from "../../../../modules/messaging/service"
 import { sendMessageWorkflow } from "../../../../workflows/messaging/workflows/send-message"
 import { resolveContextLabel } from "../helpers"
+import { attachmentsFor } from "../../../../lib/chat-files"
 import { StoreGetMessagesType, StoreSendMessageType } from "../validators"
 
 export const GET = async (
@@ -78,6 +79,7 @@ export const POST = async (
   }
 
   const { body, context_type, context_id } = req.validatedBody
+  const attachments = await attachmentsFor(req.scope, conversationId, customerId, req.validatedBody.attachments ?? [])
 
   // Resolve context label for display
   const context_label = await resolveContextLabel(req.scope, context_type ?? null, context_id ?? null)
@@ -88,7 +90,8 @@ export const POST = async (
       conversation_id: conversationId,
       sender_id: customerId,
       sender_type: "customer",
-      body,
+      body: body ?? "",
+      attachments,
       context_type: context_type ?? null,
       context_id: context_id ?? null,
       context_label,

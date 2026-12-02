@@ -1,6 +1,14 @@
 export type SenderType = "customer" | "seller"
 export type ContextType = "product" | "order"
 
+export interface ChatAttachmentDTO {
+  key: string
+  name: string
+  mime: string
+  size: number
+  kind: "image" | "file"
+}
+
 export interface ConversationDTO {
   id: string
   buyer_id: string
@@ -21,6 +29,7 @@ export interface MessageDTO {
   sender_id: string
   sender_type: SenderType
   body: string
+  attachments: ChatAttachmentDTO[] | null
   context_type: ContextType | null
   context_id: string | null
   context_label: string | null

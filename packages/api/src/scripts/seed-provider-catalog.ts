@@ -277,9 +277,14 @@ export default async function seedProviderCatalog({ container }: ExecArgs) {
 
   const existing = await svc.listServiceTypes({}, { take: 500 })
   const byHandle = new Map(existing.map((t) => [t.handle, t]))
+  // Each type belongs to a department (seeded by the provider-catalog migration).
+  const DEPARTMENT_OF: Record<string, string> = {
+    visa: "visa", hotel: "hotel", transport: "transport", catering: "catering",
+    ziyarah: "ziyarat", mutawwif: "ziyarat", handling: "other",
+  }
   for (const t of DEFAULT_SERVICE_TYPES) {
     if (!byHandle.has(t.handle)) {
-      const created = await svc.createServiceTypes(t as any)
+      const created = await svc.createServiceTypes({ ...t, department: DEPARTMENT_OF[t.handle] ?? "other" } as any)
       byHandle.set(t.handle, created)
       logger.info(`Service type created: ${t.name}`)
     }
