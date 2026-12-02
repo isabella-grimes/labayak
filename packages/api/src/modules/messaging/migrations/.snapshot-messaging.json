@@ -476,6 +476,15 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "attachments": {
+          "name": "attachments",
+          "type": "jsonb",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "mappedType": "json"
+        },
         "context_type": {
           "name": "context_type",
           "type": "text",

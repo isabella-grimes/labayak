@@ -1,4 +1,4 @@
-import { ContextType, SenderType } from "./common"
+import { ChatAttachmentDTO, ContextType, SenderType } from "./common"
 
 export interface CreateConversationInput {
   buyer_id: string
@@ -10,6 +10,7 @@ export interface SendMessageInput {
   sender_id: string
   sender_type: SenderType
   body: string
+  attachments?: ChatAttachmentDTO[] | null
   context_type?: ContextType | null
   context_id?: string | null
   context_label?: string | null

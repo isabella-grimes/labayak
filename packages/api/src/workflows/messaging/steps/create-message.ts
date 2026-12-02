@@ -23,6 +23,7 @@ export const createMessageStep = createStep(
       sender_id: input.sender_id,
       sender_type: input.sender_type,
       body: escapeHtml(input.body),
+      attachments: input.attachments ?? null,
       context_type: input.context_type,
       context_id: input.context_id,
       context_label: input.context_label,

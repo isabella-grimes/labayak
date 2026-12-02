@@ -10,6 +10,8 @@ export const Message = model
     sender_id: model.text(),
     sender_type: model.enum(["customer", "seller"]),
     body: model.text(),
+    /** Photos and files: [{ key, name, mime, size, kind }], stored privately. */
+    attachments: model.json().nullable(),
     context_type: model.enum(["product", "order"]).nullable(),
     context_id: model.text().nullable(),
     context_label: model.text().nullable(),

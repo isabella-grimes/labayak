@@ -20,10 +20,18 @@ export type Conversation = {
   unread_count_customer: number;
 };
 
+export type Attachment = {
+  name: string;
+  mime: string;
+  size: number;
+  kind: 'image' | 'file';
+};
+
 export type Message = {
   id: string;
   sender_type: 'customer' | 'seller';
   body: string;
+  attachments?: Attachment[] | null;
   created_at: string;
 };
 
@@ -64,12 +72,17 @@ export async function getThread(conversationId: string) {
   return r;
 }
 
-export async function sendMessage(conversationId: string, body: string) {
-  return call<{ message: Message }>(`/store/messages/${id(conversationId)}`, { method: 'POST', body: { body: body.trim().slice(0, 2000) } });
+/** `attachments` are the keys returned by /api/messages/:id/attachments. */
+export async function sendMessage(conversationId: string, body: string, attachments: string[] = []) {
+  return call<{ message: Message }>(`/store/messages/${id(conversationId)}`, {
+    method: 'POST',
+    body: { body: body.trim().slice(0, 2000), attachments: attachments.filter((k) => typeof k === 'string').slice(0, 5) }
+  });
 }
 
 export async function startConversation(sellerId: string, body: string) {
   if (!/^sel_[A-Za-z0-9]+$/.test(sellerId)) return { ok: false, error: 'Choose a provider' } as const;
-  return call<{ conversation: Conversation }>('/store/messages', { method: 'POST', body: { seller_id: sellerId, body: body.trim().slice(0, 2000) } });
+  const text = body.trim().slice(0, 2000);
+  return call<{ conversation: Conversation }>('/store/messages', { method: 'POST', body: { seller_id: sellerId, ...(text ? { body: text } : {}) } });
 }
 

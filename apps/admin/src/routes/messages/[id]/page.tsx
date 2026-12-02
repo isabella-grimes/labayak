@@ -10,13 +10,14 @@ import {
 } from "../../../hooks/api/messaging"
 import { useAdminMessagingSSE } from "../../../hooks/api/use-admin-messaging-sse"
 import { useMessagingLayout } from "../../../hooks/use-messaging-layout"
+import { ChatAttachments } from "../../../components/chat-attachments"
 
 const formatTime = (dateStr: string): string => {
   const date = new Date(dateStr)
   return `${date.toLocaleDateString([], { month: "short", day: "numeric" })} ${date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
 }
 
-const MessageRow = ({ message }: { message: AdminMessageDTO }) => {
+const MessageRow = ({ message, conversationId }: { message: AdminMessageDTO; conversationId: string }) => {
   const isCustomer = message.sender_type === "customer"
 
   return (
@@ -42,9 +43,16 @@ const MessageRow = ({ message }: { message: AdminMessageDTO }) => {
         <Text size="xsmall" className="text-ui-fg-muted mb-0.5">
           {isCustomer ? "Customer" : "Vendor"}
         </Text>
-        <Text size="small" leading="compact">
-          {message.body}
-        </Text>
+        {message.attachments?.length ? (
+          <div className={message.body ? "mb-2" : ""}>
+            <ChatAttachments base={`/admin/messages/${conversationId}`} messageId={message.id} attachments={message.attachments} />
+          </div>
+        ) : null}
+        {message.body ? (
+          <Text size="small" leading="compact" className="whitespace-pre-line" dir="auto">
+            {message.body}
+          </Text>
+        ) : null}
       </div>
       <Text size="xsmall" className="text-ui-fg-muted px-1">
         {formatTime(message.created_at)}
@@ -155,7 +163,7 @@ const AdminConversationDetailPage = () => {
             </div>
           )}
           {displayMessages.map((msg) => (
-            <MessageRow key={msg.id} message={msg} />
+            <MessageRow key={msg.id} message={msg} conversationId={id!} />
           ))}
           {!displayMessages.length && (
             <Text className="text-ui-fg-muted text-center py-8">

@@ -38,6 +38,7 @@ export type MessageDTO = {
   context_id: string | null
   context_label: string | null
   read_at: string | null
+  attachments?: { name: string; mime: string; size: number; kind: "image" | "file" }[] | null
   created_at: string
 }
 
@@ -126,14 +127,14 @@ export const useVendorUnread = (
 
 export const useSendVendorReply = (
   conversationId: string,
-  options?: UseMutationOptions<{ message: MessageDTO }, ClientError, { body: string }>
+  options?: UseMutationOptions<{ message: MessageDTO }, ClientError, { body: string; attachments?: string[] }>
 ) => {
   const queryClient = useQueryClient()
   const { onSuccess, onError, ...restOptions } = options ?? {}
 
   return useMutation({
     ...restOptions,
-    mutationFn: (payload: { body: string }) =>
+    mutationFn: (payload: { body: string; attachments?: string[] }) =>
       (client as any).vendor.messages.$id.mutate({ $id: conversationId, ...payload }) as Promise<{ message: MessageDTO }>,
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({

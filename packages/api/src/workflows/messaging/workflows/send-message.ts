@@ -49,6 +49,7 @@ export const sendMessageWorkflow = createWorkflow(
       sender_id: data.sender_id,
       sender_type: data.sender_type,
       body: data.body,
+      attachments: data.attachments ?? null,
       context_type: data.context_type,
       context_id: data.context_id,
       context_label: data.context_label,
