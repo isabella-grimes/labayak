@@ -31,8 +31,10 @@ const isProduction = process.env.NODE_ENV === 'production'
 // Keep in sync with the admin-ui / vendor-ui module options in medusa-config.ts.
 const PANELS = [
   { name: 'admin', basePath: '/dashboard/' },
-  // The Team panel (vendor app) is served at /team (see medusa-config.ts).
-  { name: 'vendor', basePath: '/team/' },
+  // The Team panel (vendor app) is served at /team (see medusa-config.ts) unless it was built
+  // for its own domain (TEAM_PANEL_BASE=/, e.g. team.labayak.com): the web server then serves
+  // apps/vendor/dist itself and the backend's /team copy isn't used.
+  { name: 'vendor', basePath: '/team/', ownDomainOk: true },
 ]
 
 const fail = (message) => {
@@ -72,6 +74,13 @@ for (const panel of PANELS) {
   }
 
   const html = fs.readFileSync(indexHtml, 'utf8')
+  if (panel.ownDomainOk && !html.includes(`${panel.basePath}assets/`) && /(src|href)="\/assets\//.test(html)) {
+    console.log(
+      `[bundle-dashboards] ${panel.name}: built for its own domain (base "/"), so the web server ` +
+        'serves it directly. Not bundled into the backend.'
+    )
+    continue
+  }
   if (!html.includes(`${panel.basePath}assets/`)) {
     const message =
       `the ${panel.name} panel was built with the wrong base path — index.html does not ` +
