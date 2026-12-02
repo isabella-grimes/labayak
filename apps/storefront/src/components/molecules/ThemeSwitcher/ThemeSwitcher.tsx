@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 
 import { useT } from "@/i18n/I18nProvider"
+import { IS_AGENTS_SITE } from "@/lib/site"
 
 type Theme = "light" | "dark"
 
@@ -15,7 +16,7 @@ export function ThemeSwitcher({ className }: { className?: string }) {
   const [theme, setTheme] = useState<Theme | null>(null)
 
   useEffect(() => {
-    setTheme((document.documentElement.dataset.theme as Theme) || "dark")
+    setTheme((document.documentElement.dataset.theme as Theme) || (IS_AGENTS_SITE ? "light" : "dark"))
   }, [])
 
   const toggle = () => {

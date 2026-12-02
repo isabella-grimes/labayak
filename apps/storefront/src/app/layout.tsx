@@ -32,15 +32,17 @@ export default function RootLayout({
       lang="en"
       dir="ltr"
       className=""
+      data-site={process.env.NEXT_PUBLIC_LABAYAK_MODE === 'b2b' ? 'agents' : 'customers'}
       suppressHydrationWarning
     >
       <head>
         {/* Set language + direction from the cookie before first paint, so an
             Arabic page never flashes left-to-right (no layout shift). The
-            theme is dark (to match the Kiswa) unless the visitor chose day. */}
+            customer site is dark (to match the Kiswa) and the agents
+            workspace light, unless the visitor chose otherwise. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var m=document.cookie.match(/(?:^|; )labayak_lang=(ar|en)/);var l=m?m[1]:${JSON.stringify(process.env.NEXT_PUBLIC_DEFAULT_LANG === 'ar' ? 'ar' : 'en')};var d=document.documentElement;d.lang=l==='ar'?'ar-SA':'en-SA';d.dir=l==='ar'?'rtl':'ltr';var t=document.cookie.match(/(?:^|; )labayak_theme=(light|dark)/);d.dataset.theme=t?t[1]:'dark';}catch(e){}})();`
+            __html: `(function(){try{var m=document.cookie.match(/(?:^|; )labayak_lang=(ar|en)/);var l=m?m[1]:${JSON.stringify(process.env.NEXT_PUBLIC_DEFAULT_LANG === 'ar' ? 'ar' : 'en')};var d=document.documentElement;d.lang=l==='ar'?'ar-SA':'en-SA';d.dir=l==='ar'?'rtl':'ltr';var t=document.cookie.match(/(?:^|; )labayak_theme=(light|dark)/);d.dataset.theme=t?t[1]:${JSON.stringify(process.env.NEXT_PUBLIC_LABAYAK_MODE === 'b2b' ? 'light' : 'dark')};}catch(e){}})();`
           }}
         />
       </head>

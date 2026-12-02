@@ -1,0 +1,454 @@
+/*
+ * Agents site workspace (data-site="agents" on <html>): a black top bar, a
+ * left sidebar and a plain light-grey page with white cards and tables, as in
+ * the agent-portal design. Light by default; dark is one click away. The
+ * tokens below replace the customer site's ones on the agents site only, so
+ * every page (flights, packages, wallet…) takes the look without rewiring.
+ * No Kiswa pattern here: the workspace is a tool, kept calm and fast.
+ */
+[data-site="agents"][data-theme="light"] {
+  --bg-primary: 240, 240, 240;
+  --bg-secondary: 233, 233, 233;
+  --bg-tertiary: 17, 17, 17;
+  --bg-component-primary: 255, 255, 255;
+  --bg-component-primary-hover: 246, 246, 246;
+  --bg-component-primary-pressed: 236, 236, 236;
+  --bg-component-secondary: 244, 244, 244;
+  --bg-component-secondary-hover: 236, 236, 236;
+  --bg-component-secondary-pressed: 226, 226, 226;
+
+  --bg-action-primary: 17, 17, 17;
+  --bg-action-primary-hover: 0, 0, 0;
+  --bg-action-primary-pressed: 44, 44, 44;
+  --bg-action-secondary: rgba(17, 17, 17, 0.06);
+  --bg-action-secondary-hover: rgba(17, 17, 17, 0.1);
+  --bg-action-secondary-pressed: rgba(17, 17, 17, 0.16);
+  --bg-action-tertiary: rgba(17, 17, 17, 0.05);
+  --bg-action-tertiary-hover: rgba(17, 17, 17, 0.09);
+  --bg-action-tertiary-pressed: rgba(17, 17, 17, 0.14);
+
+  --bg-positive-secondary: 205, 245, 216;
+  --content-positive-primary: 21, 120, 62;
+  --content-positive-on-secondary: 21, 110, 56;
+
+  --content-primary: 17, 17, 17;
+  --content-secondary: 88, 88, 88;
+  --content-action-primary: 17, 17, 17;
+  --content-action-primary-hover: 0, 0, 0;
+  --content-action-primary-pressed: 44, 44, 44;
+  --content-action-on-primary: 255, 255, 255;
+  --content-action-on-secondary: 17, 17, 17;
+
+  --border-primary: 228, 228, 228;
+  --border-secondary: 200, 200, 200;
+  --border-action: 17, 17, 17;
+
+  --labayak-gold: 120, 92, 34;
+}
+
+[data-site="agents"][data-theme="dark"] {
+  --bg-primary: 14, 14, 15;
+  --bg-secondary: 20, 20, 22;
+  --bg-tertiary: 240, 240, 240;
+  --bg-component-primary: 24, 24, 26;
+  --bg-component-primary-hover: 32, 32, 35;
+  --bg-component-primary-pressed: 40, 40, 44;
+  --bg-component-secondary: 30, 30, 33;
+  --bg-component-secondary-hover: 38, 38, 42;
+  --bg-component-secondary-pressed: 46, 46, 50;
+
+  --bg-action-primary: 242, 242, 242;
+  --bg-action-primary-hover: 255, 255, 255;
+  --bg-action-primary-pressed: 220, 220, 220;
+  --bg-action-secondary: rgba(255, 255, 255, 0.07);
+  --bg-action-secondary-hover: rgba(255, 255, 255, 0.11);
+  --bg-action-secondary-pressed: rgba(255, 255, 255, 0.16);
+
+  --content-primary: 240, 240, 240;
+  --content-secondary: 168, 168, 172;
+  --content-action-primary: 242, 242, 242;
+  --content-action-primary-hover: 255, 255, 255;
+  --content-action-on-primary: 17, 17, 17;
+  --content-action-on-secondary: 240, 240, 240;
+
+  --border-primary: 44, 44, 48;
+  --border-secondary: 72, 72, 78;
+  --border-action: 242, 242, 242;
+}
+
+[data-site="agents"] body {
+  background: rgb(var(--bg-primary));
+  background-image: none;
+}
+[data-site="agents"] body::before {
+  display: none;
+}
+[data-site="agents"][data-theme="dark"] .bg-white {
+  background-color: rgb(var(--bg-component-primary));
+}
+
+/* ── Shell ── */
+.ag-shell {
+  --ag-bar: 64px;
+  --ag-side: 248px;
+  min-height: 100dvh;
+}
+.ag-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--ag-bar, 64px);
+  background: #111;
+  color: #f2f2f2;
+  border-bottom: 1px solid #1f1f1f;
+}
+.ag-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 8px;
+  border: 1px solid #343434;
+  background: #1b1b1b;
+  color: #e9e9e9;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.ag-bar-btn:hover {
+  background: #262626;
+  border-color: #4a4a4a;
+}
+.ag-bar-btn:focus-visible,
+.ag-bar input:focus-visible,
+.ag-nav a:focus-visible,
+.ag-nav button:focus-visible {
+  outline: 2px solid #9be7a8;
+  outline-offset: 2px;
+}
+.ag-search {
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid #343434;
+  background: #1b1b1b;
+  color: #f2f2f2;
+}
+.ag-search::placeholder {
+  color: #8a8a8a;
+}
+.ag-initials {
+  background: #9be7a8;
+  color: #0c3b17;
+}
+/* The bar's own controls (language, theme, cart) are white on black in both themes. */
+.ag-bar .rounded-sm.border {
+  border-color: #343434;
+}
+.ag-bar [data-testid="theme-switcher"],
+.ag-bar [data-testid="language-switcher"] {
+  background: #1b1b1b;
+  color: #e9e9e9;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.ag-side {
+  position: fixed;
+  inset-block: var(--ag-bar) 0;
+  inset-inline-start: 0;
+  z-index: 30;
+  width: var(--ag-side);
+  border-inline-end: 1px solid rgb(var(--border-primary));
+  background: rgb(var(--bg-primary));
+  transition: width 0.2s ease, transform 0.2s ease;
+}
+.ag-main {
+  min-width: 0;
+  transition: margin 0.2s ease;
+}
+@media (min-width: 1024px) {
+  .ag-main {
+    margin-inline-start: var(--ag-side);
+  }
+  .ag-shell[data-collapsed="true"] {
+    --ag-side: 76px;
+  }
+  .ag-shell[data-collapsed="true"] .ag-label,
+  .ag-shell[data-collapsed="true"] .ag-sub,
+  .ag-shell[data-collapsed="true"] .ag-wallet-full {
+    display: none;
+  }
+  .ag-shell[data-collapsed="true"] .ag-wallet-mini {
+    display: flex;
+  }
+  .ag-shell[data-collapsed="true"] .ag-nav a,
+  .ag-shell[data-collapsed="true"] .ag-nav button {
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
+@media (max-width: 1023px) {
+  .ag-side {
+    transform: translateX(-100%);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  }
+  [dir="rtl"] .ag-side {
+    transform: translateX(100%);
+  }
+  .ag-shell[data-open="true"] .ag-side {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ag-side,
+  .ag-main {
+    transition: none;
+  }
+}
+.ag-scrim {
+  position: fixed;
+  inset: var(--ag-bar) 0 0 0;
+  z-index: 25;
+  background: rgba(0, 0, 0, 0.35);
+}
+.ag-wallet-mini {
+  display: none;
+}
+
+.ag-nav a,
+.ag-nav button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: rgb(var(--content-primary));
+  font-size: 14px;
+  text-align: start;
+}
+.ag-nav a:hover,
+.ag-nav button:hover {
+  background: rgb(var(--bg-component-primary-hover));
+}
+.ag-nav a[aria-current="page"] {
+  background: rgb(var(--bg-component-primary));
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 1px rgb(var(--border-primary));
+}
+.ag-sub {
+  margin-inline-start: 22px;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid rgb(var(--border-secondary));
+}
+.ag-sub a {
+  min-height: 34px;
+  padding-block: 6px;
+}
+
+.ag-wallet {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  color: #fff;
+  background: #111;
+}
+.ag-wallet img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.3;
+}
+.ag-wallet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.85));
+}
+.ag-wallet > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Page parts: title, status chips, tables, pager ── */
+.ag-title {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: rgb(var(--content-primary));
+}
+.ag-title b {
+  font-weight: 700;
+}
+.ag-card {
+  border: 1px solid rgb(var(--border-primary));
+  border-radius: 12px;
+  background: rgb(var(--bg-component-primary));
+}
+.ag-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgb(var(--border-primary));
+  font-size: 14px;
+  color: rgb(var(--content-primary));
+  white-space: nowrap;
+}
+.ag-chip:hover {
+  background: rgb(var(--bg-component-primary-hover));
+}
+.ag-chip[aria-current="true"] {
+  background: rgb(var(--bg-component-secondary));
+  font-weight: 600;
+  border-color: rgb(var(--border-secondary));
+}
+.ag-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.ag-table th {
+  padding: 12px 16px;
+  text-align: start;
+  font-weight: 400;
+  color: rgb(var(--content-secondary));
+  white-space: nowrap;
+  border-bottom: 1px solid rgb(var(--border-primary));
+}
+.ag-table td {
+  padding: 14px 16px;
+  color: rgb(var(--content-primary));
+  border-bottom: 1px solid rgb(var(--border-primary));
+  vertical-align: middle;
+}
+.ag-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.ag-table tbody tr:hover td {
+  background: rgb(var(--bg-component-primary-hover));
+}
+.ag-ref {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ag-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ag-status.ok {
+  background: rgb(var(--bg-positive-secondary));
+  color: rgb(var(--content-positive-on-secondary));
+}
+.ag-status.wait {
+  background: rgb(var(--bg-component-secondary-pressed));
+  color: rgb(var(--content-secondary));
+}
+.ag-status.warn {
+  background: rgb(var(--bg-warning-secondary));
+  color: rgb(var(--content-warning-on-secondary));
+}
+.ag-status.bad {
+  background: rgb(var(--bg-negative-secondary));
+  color: rgb(var(--content-negative-on-secondary));
+}
+.ag-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: rgb(var(--bg-action-primary));
+  color: rgb(var(--content-action-on-primary));
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 0 0 2px rgb(var(--bg-primary)), 0 0 0 3px rgb(var(--bg-action-primary));
+}
+.ag-btn-dark:hover {
+  background: rgb(var(--bg-action-primary-hover));
+}
+.ag-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: rgb(var(--bg-component-secondary-pressed));
+  color: rgb(var(--content-primary));
+  font-size: 14px;
+  font-weight: 500;
+}
+.ag-btn-soft:hover {
+  background: rgb(var(--border-secondary));
+}
+.ag-page-btn {
+  display: inline-flex;
+  min-width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 13px;
+  color: rgb(var(--content-secondary));
+}
+.ag-page-btn[aria-current="page"] {
+  background: rgb(var(--bg-component-primary));
+  color: rgb(var(--content-primary));
+  font-weight: 600;
+  box-shadow: 0 0 0 1px rgb(var(--border-primary));
+}
+
+/* Account pages keep their own side menu on the customer site; on the agents
+   site the workspace sidebar replaces it, so their content takes the full width. */
+[data-site="agents"] .user-nav {
+  display: none;
+}
+[data-site="agents"] .user-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+[data-site="agents"] .user-grid > .md\:col-span-3 {
+  grid-column: auto;
+}
+
+/* Shared pages on the agents site: calmer titles and white form cards. */
+[data-site="agents"] .ag-main h1.uppercase {
+  text-transform: none;
+}
+[data-site="agents"] .ag-main h1.heading-xl,
+[data-site="agents"] .ag-main h1.heading-lg {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+[data-site="agents"] [data-testid="flight-form"] {
+  background: rgb(var(--bg-component-primary));
+  border-radius: 12px;
+}
+[data-site="agents"] .ag-main .rounded-sm {
+  border-radius: 10px;
+}
+
+.ag-plus {
+  background: #fff;
+  color: #111;
+}
+.ag-plus:hover {
+  background: #e9e9e9;
+}
+/* Sign-in cards: white on the grey page, like the workspace cards. */
+.ag-auth .rounded-sm.border:not([class*="bg-"]) {
+  background: rgb(var(--bg-component-primary));
+  border-radius: 12px;
+}

@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import { PageTitle } from "@/components/sections/AgentWorkspace/List"
 import type { Metadata } from "next"
 import { getT } from "@/i18n/server"
 import { intlLocale } from "@/i18n/config"
@@ -51,7 +52,7 @@ async function Portal({ searchParams }: { searchParams: Search }) {
     <>
       <div className="container flex flex-wrap items-end justify-between gap-3 pt-6">
         <div>
-          <h1 className="heading-lg text-primary">{t(id ? "pk.builder.editTitle" : "fl.portal.title")}</h1>
+          <PageTitle text={t(id ? "pk.builder.editTitle" : "fl.portal.title")} />
           <p className="label-md mt-1 max-w-3xl text-secondary">{t("fl.portal.intro")}</p>
         </div>
         <LocalizedClientLink href="/agent/packages" className="label-md font-semibold text-action underline">{t("pk.nav.myPackages")}</LocalizedClientLink>

@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import { PageTitle } from "@/components/sections/AgentWorkspace/List"
 import type { Metadata } from "next"
 import { getT } from "@/i18n/server"
 import { listAgentProviders } from "@/lib/data/packages"
@@ -24,7 +25,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ c?: string }>
   const [{ t }, providers, { c }] = await Promise.all([getT(), listAgentProviders(), searchParams])
   return (
     <>
-      <h1 className="heading-xl text-primary">{t("msg.title")}</h1>
+      {IS_AGENTS_SITE ? <PageTitle text={t("msg.title")} /> : <h1 className="heading-xl text-primary">{t("msg.title")}</h1>}
       <p className="label-md mb-6 mt-1 max-w-3xl text-secondary">{t("msg.intro")}</p>
       <Messages providers={providers} initialId={c && /^conv_[A-Za-z0-9]+$/.test(c) ? c : null} />
     </>
