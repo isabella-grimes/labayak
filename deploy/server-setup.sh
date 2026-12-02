@@ -184,6 +184,14 @@ if [ -d "$API/.medusa/server/static" ] && [ ! -L "$API/.medusa/server/static" ];
   cp -an "$API/.medusa/server/static/." "$DATA/static/" 2>/dev/null || true
 fi
 (cd "$API" && bun run build)
+# Caddy serves the Team panel's files itself. It runs as its own user and can't
+# read inside /root, so publish a copy where it can.
+TEAM_WWW=/var/www/labayak-team
+rm -rf "$TEAM_WWW.new" && mkdir -p "$TEAM_WWW.new"
+cp -a "$REPO/apps/vendor/dist/." "$TEAM_WWW.new/"
+chmod -R a+rX "$TEAM_WWW.new"
+rm -rf "$TEAM_WWW.old"; [ -d "$TEAM_WWW" ] && mv "$TEAM_WWW" "$TEAM_WWW.old"
+mv "$TEAM_WWW.new" "$TEAM_WWW" && rm -rf "$TEAM_WWW.old"
 # The backend serves /static from its working folder: point it at the kept uploads.
 rm -rf "$API/.medusa/server/static"
 ln -s "$DATA/static" "$API/.medusa/server/static"
@@ -335,7 +343,7 @@ team.$DOMAIN {
 	import security
 	encode zstd gzip
 	# The Team panel: a built single-page app that talks to api.$DOMAIN.
-	root * $REPO/apps/vendor/dist
+	root * /var/www/labayak-team
 	@hashed path /assets/*
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
 	@page not path /assets/*
