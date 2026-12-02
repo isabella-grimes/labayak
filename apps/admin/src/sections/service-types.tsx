@@ -25,9 +25,20 @@ type ServiceType = {
   pricing_units: string[]
   is_active: boolean
   rank: number
+  department: string | null
 }
 
-type FormState = Omit<ServiceType, "id" | "name_ar" | "description" | "description_ar"> & {
+type Dept = { handle: string; name: string; is_active: boolean }
+
+const useDepartments = () =>
+  useQuery({
+    queryKey: ["departments"],
+    queryFn: () => adminApi<{ departments: Dept[] }>("/admin/departments"),
+    select: (d) => d.departments,
+  })
+
+type FormState = Omit<ServiceType, "id" | "name_ar" | "description" | "description_ar" | "department"> & {
+  department: string
   name_ar: string
   description: string
   description_ar: string
@@ -35,7 +46,7 @@ type FormState = Omit<ServiceType, "id" | "name_ar" | "description" | "descripti
 
 const blank: FormState = {
   handle: "", name: "", name_ar: "", description: "", description_ar: "",
-  fields: [], pricing_units: ["per_person"], is_active: true, rank: 100,
+  fields: [], pricing_units: ["per_person"], is_active: true, rank: 100, department: "",
 }
 
 const slug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")
@@ -103,10 +114,12 @@ function TypeDrawer({ open, onOpenChange, editing }: { open: boolean; onOpenChan
         name_ar: editing.name_ar ?? "",
         description: editing.description ?? "",
         description_ar: editing.description_ar ?? "",
+        department: editing.department ?? "",
       } : blank)
     }
   }
   const set = (p: Partial<FormState>) => setForm((f) => ({ ...f, ...p }))
+  const { data: departments } = useDepartments()
 
   const save = useMutation({
     mutationFn: () => {
@@ -120,12 +133,14 @@ function TypeDrawer({ open, onOpenChange, editing }: { open: boolean; onOpenChan
         pricing_units: form.pricing_units,
         is_active: form.is_active,
         rank: Number(form.rank) || 0,
+        department: form.department,
       }
       return adminApi(editing ? `/admin/service-types/${editing.id}` : "/admin/service-types", { method: "POST", body })
     },
     onSuccess: () => {
       toast.success("Saved")
       qc.invalidateQueries({ queryKey: ["admin-service-types"] })
+      qc.invalidateQueries({ queryKey: ["departments"] })
       onOpenChange(false)
     },
     onError: (e: Error) => toast.error(e.message),
@@ -140,6 +155,19 @@ function TypeDrawer({ open, onOpenChange, editing }: { open: boolean; onOpenChan
             <div className="flex flex-col gap-1"><Label>Name (English)</Label><Input value={form.name} onChange={(e) => set({ name: e.target.value })} /></div>
             <div className="flex flex-col gap-1"><Label>Name (Arabic)</Label><Input dir="rtl" value={form.name_ar} onChange={(e) => set({ name_ar: e.target.value })} /></div>
           </div>
+          <div className="flex flex-col gap-1">
+            <Label>Department</Label>
+            <select
+              className="h-8 rounded-md border border-ui-border-base bg-ui-bg-field px-2 text-sm text-ui-fg-base"
+              value={form.department}
+              onChange={(e) => set({ department: e.target.value })}
+              data-testid="type-department"
+            >
+              <option value="">Choose a department</option>
+              {(departments ?? []).map((d) => <option key={d.handle} value={d.handle}>{d.name}{d.is_active ? "" : " (hidden)"}</option>)}
+            </select>
+            <Text size="xsmall" className="text-ui-fg-subtle">Only this department's teams can sell this type.</Text>
+          </div>
           {!editing ? (
             <div className="flex flex-col gap-1">
               <Label>Handle</Label>
@@ -150,7 +178,7 @@ function TypeDrawer({ open, onOpenChange, editing }: { open: boolean; onOpenChan
           <div className="flex flex-col gap-1"><Label>Description (English)</Label><Textarea rows={2} value={form.description} onChange={(e) => set({ description: e.target.value })} /></div>
           <div className="flex flex-col gap-1"><Label>Description (Arabic)</Label><Textarea dir="rtl" rows={2} value={form.description_ar} onChange={(e) => set({ description_ar: e.target.value })} /></div>
           <div className="flex flex-col gap-2">
-            <Label>How providers can charge</Label>
+            <Label>How teams can charge</Label>
             <div className="flex flex-wrap gap-3">
               {UNITS.map((u) => (
                 <label key={u} className="flex items-center gap-2 text-sm">
@@ -164,17 +192,17 @@ function TypeDrawer({ open, onOpenChange, editing }: { open: boolean; onOpenChan
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <Label>Details providers fill in</Label>
+            <Label>Details teams fill in</Label>
             <FieldEditor fields={form.fields} onChange={(fields) => set({ fields })} />
           </div>
           <div className="flex items-center gap-6">
-            <label className="flex items-center gap-2 text-sm"><Switch checked={form.is_active} onCheckedChange={(v) => set({ is_active: v })} /> Shown in provider signup</label>
+            <label className="flex items-center gap-2 text-sm"><Switch checked={form.is_active} onCheckedChange={(v) => set({ is_active: v })} /> Active</label>
             <div className="flex items-center gap-2"><Label>Order</Label><Input size="small" type="number" className="w-20" value={form.rank} onChange={(e) => set({ rank: Number(e.target.value) })} /></div>
           </div>
         </Drawer.Body>
         <Drawer.Footer>
           <Drawer.Close asChild><Button variant="secondary">Cancel</Button></Drawer.Close>
-          <Button disabled={form.name.trim().length < 2 || form.pricing_units.length === 0} isLoading={save.isPending} onClick={() => save.mutate()}>Save</Button>
+          <Button disabled={form.name.trim().length < 2 || form.pricing_units.length === 0 || !form.department} isLoading={save.isPending} onClick={() => save.mutate()}>Save</Button>
         </Drawer.Footer>
       </Drawer.Content>
     </Drawer>
@@ -188,13 +216,15 @@ export default function ServiceTypesPage() {
     queryFn: () => adminApi<{ service_types: ServiceType[] }>("/admin/service-types"),
   })
   const types = data?.service_types ?? []
+  const { data: departments } = useDepartments()
+  const deptName = (h: string | null) => departments?.find((d) => d.handle === h)?.name ?? null
 
   return (
     <Container className="divide-y p-0">
       <div className="flex items-center justify-between px-6 py-4">
         <div>
           <Heading>Service types</Heading>
-          <Text size="small" className="text-ui-fg-subtle">The kinds of service providers choose from when they sign up.</Text>
+          <Text size="small" className="text-ui-fg-subtle">The kinds of service teams list. Each type belongs to one department, and only that department's teams can sell it.</Text>
         </div>
         <Button size="small" onClick={() => setDrawer({ open: true, editing: null })}>New type</Button>
       </div>
@@ -207,9 +237,10 @@ export default function ServiceTypesPage() {
           <Table.Header>
             <Table.Row>
               <Table.HeaderCell>Type</Table.HeaderCell>
+              <Table.HeaderCell>Department</Table.HeaderCell>
               <Table.HeaderCell>Details asked</Table.HeaderCell>
               <Table.HeaderCell>Charged</Table.HeaderCell>
-              <Table.HeaderCell>Signup</Table.HeaderCell>
+              <Table.HeaderCell>Status</Table.HeaderCell>
               <Table.HeaderCell />
             </Table.Row>
           </Table.Header>
@@ -222,9 +253,12 @@ export default function ServiceTypesPage() {
                     <Text size="xsmall" className="text-ui-fg-muted">{t.handle}</Text>
                   </div>
                 </Table.Cell>
+                <Table.Cell>
+                  {deptName(t.department) ? <Text size="small">{deptName(t.department)}</Text> : <Badge color="orange" size="2xsmall">No department</Badge>}
+                </Table.Cell>
                 <Table.Cell><Text size="small">{t.fields.map((f) => f.label).join(", ") || "—"}</Text></Table.Cell>
                 <Table.Cell><Text size="small">{t.pricing_units.map((u) => u.replace("_", " ")).join(", ")}</Text></Table.Cell>
-                <Table.Cell><Badge color={t.is_active ? "green" : "grey"} size="2xsmall">{t.is_active ? "Shown" : "Hidden"}</Badge></Table.Cell>
+                <Table.Cell><Badge color={t.is_active ? "green" : "grey"} size="2xsmall">{t.is_active ? "Active" : "Hidden"}</Badge></Table.Cell>
                 <Table.Cell><Button size="small" variant="transparent" onClick={() => setDrawer({ open: true, editing: t })}>Edit</Button></Table.Cell>
               </Table.Row>
             ))}

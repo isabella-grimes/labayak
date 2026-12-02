@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Badge, Button, Container, Heading, Input, Table, Tabs, Text, toast } from "@medusajs/ui"
 import { adminApi } from "../lib/api"
+import { TeamOptions } from "../components/team-options"
 
 type Item = { id: string; kind: string; title: string; provider_name?: string | null; suggested_seller_id: string | null }
 type Work = {
@@ -16,7 +17,7 @@ type Work = {
   contact: string | null
   items: Item[]
 }
-type Dept = { id: string; name: string; type: string | null }
+type Dept = { id: string; name: string; department: string | null; department_name: string | null }
 type DeptOrder = {
   id: string
   department_name: string | null
@@ -84,7 +85,7 @@ function WorkCard({ w, departments }: { w: Work; departments: Dept[] }) {
             <Text size="small">{i.title}{i.provider_name ? <span className="text-ui-fg-subtle"> · {i.provider_name}</span> : null}</Text>
             <select className={select} value={choice[i.id]} onChange={(e) => setChoice({ ...choice, [i.id]: e.target.value })} data-testid="assign-select">
               <option value="">Choose a team</option>
-              {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              <TeamOptions teams={departments} />
             </select>
           </div>
         ))}

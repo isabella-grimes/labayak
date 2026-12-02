@@ -2,7 +2,7 @@ import { hajjDays, hajjSeasonFor } from "../hajj"
 import type { MedusaRequest } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { assertApprovedAgency } from "../channels"
-import { approvalState } from "../provider-catalog/status"
+import { teamAccess } from "../departments"
 import { PROVIDER_CATALOG_MODULE, ProviderCatalogModuleService } from "../../modules/provider-catalog"
 import { UMRAH_PACKAGE_MODULE, UmrahPackageModuleService } from "../../modules/umrah-package"
 import { applyWalletTransaction } from "../../workflows/wallet/utils/apply-transaction"
@@ -50,9 +50,9 @@ export async function itemFromListing(req: MedusaRequest, listingId: string): Pr
   const type = await catalog.retrieveServiceType(listing.service_type_id)
   let providerName = listing.provider_name
   if (!listing.managed) {
-    const [approval] = await catalog.listProviderServiceTypes({ seller_id: listing.seller_id!, service_type_id: listing.service_type_id })
+    const access = await teamAccess(req.scope, [listing.seller_id!])
     const { data } = await query.graph({ entity: "seller", fields: ["id", "name", "status"], filters: { id: listing.seller_id! } })
-    if (approvalState(approval) !== "approved" || (data[0] as any)?.status !== "open") {
+    if (!access.canSell(listing.seller_id!, listing.service_type_id) || (data[0] as any)?.status !== "open") {
       throw new MedusaError(MedusaError.Types.NOT_FOUND, "This service is not available any more")
     }
     providerName = (data[0] as any).name
@@ -187,11 +187,10 @@ export async function sellerNames(req: MedusaRequest, ids: (string | null | unde
   return new Map<string, string>(data.map((s: any) => [s.id, s.name] as [string, string]))
 }
 
-/** Providers that can lead a package: at least one service type approved, not frozen, not expired. */
+/** Teams that can lead a package: active, not frozen and placed in a department. */
 export async function activeProviderIds(req: MedusaRequest) {
-  const catalog: ProviderCatalogModuleService = req.scope.resolve(PROVIDER_CATALOG_MODULE)
-  const approvals = await catalog.listProviderServiceTypes({ status: "approved" }, { take: 10000 })
-  return new Set(approvals.filter((a) => approvalState(a) === "approved").map((a) => a.seller_id))
+  const access = await teamAccess(req.scope)
+  return new Set([...access.teams.values()].filter((t) => t.status === "open" && !t.frozen && t.department).map((t) => t.id))
 }
 
 /**

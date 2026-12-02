@@ -1,4 +1,4 @@
-import { AdminCreateDepartment, AdminUpdateDepartment } from "./validators/departments"
+import { AdminCreateDepartment, AdminCreateTeam, AdminFreezeTeam, AdminUpdateDepartment, AdminUpdateTeam } from "./validators/departments"
 import { StorePlaceSearch } from "./validators/places"
 import { storeMessagingMiddlewares } from "./store/messages/middlewares"
 import { vendorMessagingMiddlewares } from "./vendor/messages/middlewares"
@@ -47,15 +47,9 @@ import { assertStrongSecrets } from "../lib/security/secrets"
 assertStrongSecrets()
 import {
   AdminCreateManagedListing,
-  AdminFreezeProvider,
-  AdminReviewDocument,
-  VendorSubmitDocument,
-  VendorUploadDocument,
-  AdminReviewProviderType,
   AdminUpdateListing,
   AdminUpsertServiceType,
   VendorCreateListing,
-  VendorRequestServiceTypes,
   VendorUpdateListing,
 } from "./validators/provider-catalog"
 
@@ -115,6 +109,9 @@ export default defineMiddlewares({
     { matcher: "/admin/assignments", method: ["POST"], middlewares: [validateAndTransformBody(AdminAssign)] },
     { matcher: "/admin/departments", method: ["POST"], middlewares: [validateAndTransformBody(AdminCreateDepartment)] },
     { matcher: "/admin/departments/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpdateDepartment)] },
+    { matcher: "/admin/teams", method: ["POST"], middlewares: [validateAndTransformBody(AdminCreateTeam)] },
+    { matcher: "/admin/teams/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpdateTeam)] },
+    { matcher: "/admin/teams/:id/freeze", method: ["POST"], middlewares: [validateAndTransformBody(AdminFreezeTeam)] },
     // Teams are created by the admin: nobody can open a new provider store.
     {
       matcher: "/vendor/sellers",
@@ -149,16 +146,6 @@ export default defineMiddlewares({
           next()
         },
       ],
-    },
-    // Provider freeze, documents and licences.
-    { matcher: "/admin/providers/:seller_id/freeze", method: ["POST"], middlewares: [validateAndTransformBody(AdminFreezeProvider)] },
-    { matcher: "/admin/provider-documents/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminReviewDocument)] },
-    { matcher: "/vendor/provider/documents", method: ["POST"], middlewares: [validateAndTransformBody(VendorSubmitDocument)] },
-    {
-      matcher: "/vendor/provider/documents/upload",
-      method: ["POST"],
-      bodyParser: { sizeLimit: "8mb" },
-      middlewares: [validateAndTransformBody(VendorUploadDocument)],
     },
     // Quotation requests: open to guests; signed-in buyers get theirs linked.
     {
@@ -216,13 +203,11 @@ export default defineMiddlewares({
         },
       ],
     },
-    // Provider catalog: service types, provider applications, service listings.
+    // Provider catalog: service types and service listings.
     { matcher: "/admin/service-types", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpsertServiceType)] },
     { matcher: "/admin/service-types/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpsertServiceType)] },
-    { matcher: "/admin/providers/:seller_id/service-types/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminReviewProviderType)] },
     { matcher: "/admin/service-listings", method: ["POST"], middlewares: [validateAndTransformBody(AdminCreateManagedListing)] },
     { matcher: "/admin/service-listings/:id", method: ["POST"], middlewares: [validateAndTransformBody(AdminUpdateListing)] },
-    { matcher: "/vendor/provider/service-types", method: ["POST"], middlewares: [validateAndTransformBody(VendorRequestServiceTypes)] },
     { matcher: "/vendor/service-listings", method: ["POST"], middlewares: [validateAndTransformBody(VendorCreateListing)] },
     { matcher: "/vendor/service-listings/:id", method: ["POST"], middlewares: [validateAndTransformBody(VendorUpdateListing)] },
     // Hotels (LiteAPI): B2B prices are only shown to signed-in agencies.

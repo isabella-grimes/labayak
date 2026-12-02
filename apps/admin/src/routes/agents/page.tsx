@@ -4,6 +4,7 @@ import { Badge, Button, Container, Heading, Input, Label, Table, Text, toast } f
 import { Users } from "@medusajs/icons"
 import type { RouteConfig } from "@mercurjs/dashboard-sdk"
 import { adminApi } from "../../lib/api"
+import { TeamOptions } from "../../components/team-options"
 import { PageTabs } from "../../components/page-tabs"
 
 export const config: RouteConfig = {
@@ -30,7 +31,7 @@ type Agent = {
   profit: number
   live_packages: number
 }
-type Team = { id: string; name: string; status: string }
+type Team = { id: string; name: string; status: string; department_name: string | null }
 type Tx = { id: string; type: "credit" | "debit"; amount: number; reason: string; note: string | null; balance_after: number; created_at: string }
 type Topup = {
   id: string
@@ -88,11 +89,7 @@ function NewAgent({ teams, onDone }: { teams: Team[]; onDone: () => void }) {
         <Label size="small">Team that looks after it</Label>
         <select name="team_id" className={select} value={f.team_id} onChange={set("team_id")} required>
           <option value="">Choose a team</option>
-          {teams.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
+          <TeamOptions teams={teams} />
         </select>
       </div>
       {fields.map(([k, l, type]) => (
@@ -220,11 +217,7 @@ function AgentRow({ a, teams, open, toggle }: { a: Agent; teams: Team[]; open: b
             }}
           >
             {!a.department_id && <option value="">No team</option>}
-            {teams.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
+            <TeamOptions teams={teams} />
           </select>
         </Table.Cell>
         <Table.Cell>
@@ -330,11 +323,7 @@ function AgentsList() {
         <Input size="small" className="max-w-xs" placeholder="Search name, email or phone" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className={select} value={team} onChange={(e) => setTeam(e.target.value)}>
           <option value="">All teams</option>
-          {teams.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
+          <TeamOptions teams={teams} />
         </select>
         <Text size="small" className="ms-auto text-ui-fg-subtle">
           {shown.length} agents · wallets {sar(total("wallet_balance"))} · bought {sar(total("purchases_total"))} · customer sales {sar(total("sales_revenue"))}

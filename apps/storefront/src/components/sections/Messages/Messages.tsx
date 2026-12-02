@@ -47,7 +47,7 @@ export function Messages({
   providers,
   initialId,
 }: {
-  providers: { id: string; name: string }[]
+  providers: { id: string; name: string; department?: string | null; department_ar?: string | null }[]
   initialId: string | null
 }) {
   const { t, lang } = useI18n()
@@ -228,7 +228,13 @@ export function Messages({
               <span>{t("msg.to")}</span>
               <select value={newTo} onChange={(e) => setNewTo(e.target.value)} className="rounded-sm border bg-component px-2 py-1" data-testid="new-to">
                 <option value="">{t("msg.chooseProvider")}</option>
-                {providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                {[...new Set(providers.map((p) => (lang === "ar" ? p.department_ar || p.department : p.department) ?? ""))].map((dept) => (
+                  <optgroup key={dept} label={dept || t("msg.provider")}>
+                    {providers
+                      .filter((p) => ((lang === "ar" ? p.department_ar || p.department : p.department) ?? "") === dept)
+                      .map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                  </optgroup>
+                ))}
               </select>
             </label>
           ) : (

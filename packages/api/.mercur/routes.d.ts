@@ -566,19 +566,6 @@ export type Routes = {
         packages: typeof import("../src/api/admin/packages/route") & {
             $id: typeof import("../src/api/admin/packages/[id]/route");
         };
-        providerDocuments: {
-            $id: typeof import("../src/api/admin/provider-documents/[id]/route") & {
-                file: typeof import("../src/api/admin/provider-documents/[id]/file/route");
-            };
-        };
-        providers: typeof import("../src/api/admin/providers/route") & {
-            $sellerId: {
-                freeze: typeof import("../src/api/admin/providers/[seller_id]/freeze/route");
-                serviceTypes: {
-                    $id: typeof import("../src/api/admin/providers/[seller_id]/service-types/[id]/route");
-                };
-            };
-        };
         quoteRequests: typeof import("../src/api/admin/quote-requests/route") & {
             $id: typeof import("../src/api/admin/quote-requests/[id]/route");
         };
@@ -587,6 +574,11 @@ export type Routes = {
         };
         serviceTypes: typeof import("../src/api/admin/service-types/route") & {
             $id: typeof import("../src/api/admin/service-types/[id]/route");
+        };
+        teams: typeof import("../src/api/admin/teams/route") & {
+            $id: typeof import("../src/api/admin/teams/[id]/route") & {
+                freeze: typeof import("../src/api/admin/teams/[id]/freeze/route");
+            };
         };
         wallet: {
             topups: typeof import("../src/api/admin/wallet/topups/route");
@@ -1102,12 +1094,6 @@ export type Routes = {
             serviceTypes: typeof import("../src/api/vendor/provider-signup/service-types/route");
         };
         provider: {
-            documents: typeof import("../src/api/vendor/provider/documents/route") & {
-                $id: {
-                    file: typeof import("../src/api/vendor/provider/documents/[id]/file/route");
-                };
-                upload: typeof import("../src/api/vendor/provider/documents/upload/route");
-            };
             serviceTypes: typeof import("../src/api/vendor/provider/service-types/route");
         };
         serviceListings: typeof import("../src/api/vendor/service-listings/route") & {

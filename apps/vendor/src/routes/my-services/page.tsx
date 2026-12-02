@@ -17,7 +17,7 @@ import {
 } from "@medusajs/ui"
 import { SquaresPlus } from "@medusajs/icons"
 import type { RouteConfig } from "@mercurjs/dashboard-sdk"
-import { formatSar, openPrivateFile, PRICING_UNIT_LABELS, vendorApi, type ServiceTypeField } from "../../lib/api"
+import { formatSar, PRICING_UNIT_LABELS, vendorApi, type ServiceTypeField } from "../../lib/api"
 
 export const config: RouteConfig = {
   label: "My Services",
@@ -33,14 +33,11 @@ type ProviderType = {
   description: string | null
   fields: ServiceTypeField[]
   pricing_units: string[]
-  provider_status: "requested" | "approved" | "rejected" | null
-  admin_note: string | null
-  // approved | expired | frozen | requested | rejected, or null if not applied for
-  state: "requested" | "approved" | "rejected" | "frozen" | "expired" | null
-  valid_until: string | null
-  days_left: number | null
-  frozen_reason: string | null
+  // approved: the team can sell it; frozen: Labayak froze the team; account: the team isn't active
+  state: "approved" | "frozen" | "account"
 }
+
+type Department = { handle: string; name: string; name_ar: string | null }
 
 type Listing = {
   id: string
@@ -58,18 +55,8 @@ type Listing = {
   frozen: boolean
   frozen_reason: string | null
   // Why an approved service is off the marketplace, if it is.
-  blocked_by: "frozen" | "expired" | null
+  blocked_by: "frozen" | "department" | "account" | null
 }
-
-const typeStatus = {
-  requested: { color: "orange", label: "Waiting for review" },
-  approved: { color: "green", label: "Approved" },
-  rejected: { color: "red", label: "Not approved" },
-  frozen: { color: "blue", label: "Frozen by Labayak" },
-  expired: { color: "red", label: "Expired" },
-} as const
-
-const day = (d: string | null) => (d ? new Date(d).toLocaleDateString("en-GB") : "")
 
 const listingStatus = {
   pending: { color: "orange", label: "In review" },
@@ -81,7 +68,13 @@ function useProviderTypes() {
   return useQuery({
     queryKey: ["provider-service-types"],
     queryFn: () =>
-      vendorApi<{ account_status: string | null; service_types: ProviderType[] }>("/vendor/provider/service-types"),
+      vendorApi<{
+        account_status: string | null
+        department: Department | null
+        frozen: boolean
+        frozen_reason: string | null
+        service_types: ProviderType[]
+      }>("/vendor/provider/service-types"),
   })
 }
 
@@ -100,80 +93,54 @@ function AccountBanner({ status }: { status: string | null }) {
   )
 }
 
-function ServiceTypesSection({ types }: { types: ProviderType[] }) {
-  const qc = useQueryClient()
-  const apply = useMutation({
-    mutationFn: (id: string) =>
-      vendorApi("/vendor/provider/service-types", { method: "POST", body: { service_type_ids: [id] } }),
-    onSuccess: () => {
-      toast.success("Sent to Labayak for review")
-      qc.invalidateQueries({ queryKey: ["provider-service-types"] })
-    },
-    onError: (e: Error) => toast.error(e.message),
-  })
-
+function ServiceTypesSection({
+  types,
+  department,
+  frozen,
+  frozenReason,
+}: {
+  types: ProviderType[]
+  department: Department | null
+  frozen: boolean
+  frozenReason: string | null
+}) {
   return (
     <Container className="divide-y p-0">
       <div className="px-6 py-4">
-        <Heading level="h2">Types of services</Heading>
+        <div className="flex flex-wrap items-center gap-2">
+          <Heading level="h2">{department ? `Department: ${department.name}` : "Types of services"}</Heading>
+          {department?.name_ar ? <Text size="small" className="text-ui-fg-subtle" dir="rtl">{department.name_ar}</Text> : null}
+        </div>
         <Text size="small" className="text-ui-fg-subtle">
-          You can list services only in the types Labayak has approved for you.
+          {department
+            ? `Your team is in the ${department.name} department. You can list any of its service types below; no licences or approvals needed.`
+            : "Labayak hasn't placed your team in a department yet. Contact the Labayak admin."}
         </Text>
+        {frozen ? (
+          <Text size="small" className="mt-2 text-ui-fg-error">
+            Labayak has frozen your team's services: they are off the marketplace{frozenReason ? ` (${frozenReason})` : ""}. Contact Labayak to continue.
+          </Text>
+        ) : null}
       </div>
-      <NewServiceType />
-      <div className="grid gap-3 px-6 py-4 sm:grid-cols-2 lg:grid-cols-3">
-        {types.map((t) => {
-          const s = t.state ? typeStatus[t.state] : null
-          return (
-            <div key={t.id} className="flex flex-col gap-2 rounded-lg border border-ui-border-base p-3">
-              <div className="flex items-center justify-between gap-2">
-                <Text weight="plus">
-                  {t.name}
-                  {t.name_ar ? <span className="text-ui-fg-muted ms-2" dir="rtl">{t.name_ar}</span> : null}
-                </Text>
-                {s ? <Badge color={s.color} size="2xsmall">{s.label}</Badge> : null}
-              </div>
-              {t.admin_note && t.provider_status === "rejected" ? (
-                <Text size="xsmall" className="text-ui-fg-error">Note from Labayak: {t.admin_note}</Text>
-              ) : null}
-              {t.state === "approved" && t.valid_until ? (
-                <Text size="xsmall" className={t.days_left !== null && t.days_left <= 30 ? "text-ui-fg-error" : "text-ui-fg-subtle"}>
-                  Valid until {day(t.valid_until)}
-                  {t.days_left !== null && t.days_left <= 30 ? ` — ${t.days_left} days left. Send your updated documents below to renew.` : ""}
-                </Text>
-              ) : null}
-              {t.state === "expired" ? (
-                <Text size="xsmall" className="text-ui-fg-error">
-                  Your approval ran out on {day(t.valid_until)}. Your {t.name} services are off the marketplace until you send updated
-                  documents below and Labayak approves again.
-                </Text>
-              ) : null}
-              {t.state === "frozen" ? (
-                <Text size="xsmall" className="text-ui-fg-error">
-                  Your {t.name} services are off the marketplace{t.frozen_reason ? `: ${t.frozen_reason}` : "."} Contact Labayak to continue.
-                </Text>
-              ) : null}
-              {t.provider_status === null || t.provider_status === "rejected" ? (
-                <Button
-                  size="small"
-                  variant="secondary"
-                  className="self-start"
-                  isLoading={apply.isPending && apply.variables === t.id}
-                  onClick={() => apply.mutate(t.id)}
-                >
-                  {t.provider_status === "rejected" ? "Apply again" : "Apply"}
-                </Button>
-              ) : null}
-            </div>
-          )
-        })}
-      </div>
+      {department ? <NewServiceType department={department} /> : null}
+      {types.length ? (
+        <div className="flex flex-wrap gap-2 px-6 py-4" data-testid="department-types">
+          {types.map((t) => (
+            <span key={t.id} className="flex items-center gap-2 rounded-lg border border-ui-border-base px-3 py-2">
+              <Text size="small" weight="plus">{t.name}</Text>
+              {t.name_ar ? <Text size="xsmall" className="text-ui-fg-muted" dir="rtl">{t.name_ar}</Text> : null}
+            </span>
+          ))}
+        </div>
+      ) : department ? (
+        <Text size="small" className="px-6 py-4 text-ui-fg-subtle">No service types in {department.name} yet. Add the first one above.</Text>
+      ) : null}
     </Container>
   )
 }
 
-/** Providers can add a new kind of service to the catalogue. */
-function NewServiceType() {
+/** A team can add a new kind of service to its own department. */
+function NewServiceType({ department }: { department: Department }) {
   const qc = useQueryClient()
   const [open, setOpen] = useState(false)
   const [name, setName] = useState("")
@@ -182,7 +149,7 @@ function NewServiceType() {
   const create = useMutation({
     mutationFn: () => vendorApi("/vendor/service-types", { method: "POST", body: { name, name_ar: nameAr || null, pricing_units: [unit] } }),
     onSuccess: () => {
-      toast.success("Service type added. You can list services in it now.")
+      toast.success(`Service type added to ${department.name}. You can list services in it now.`)
       setName("")
       setNameAr("")
       setOpen(false)
@@ -458,7 +425,7 @@ function ListingsSection({ types, accountOpen }: { types: ProviderType[]; accoun
         <Text className="px-6 py-4 text-ui-fg-subtle">Loading…</Text>
       ) : listings.length === 0 ? (
         <Text className="px-6 py-6 text-ui-fg-subtle">
-          {canAdd ? "No services yet. Add your first one with its fee." : "You can add services once your account and a service type are approved."}
+          {canAdd ? "No services yet. Add your first one with its fee." : "You can add services once your team is active and in a department with service types."}
         </Text>
       ) : (
         <Table>
@@ -488,10 +455,12 @@ function ListingsSection({ types, accountOpen }: { types: ProviderType[]; accoun
                         <Text size="xsmall" className="text-ui-fg-error">
                           Frozen by Labayak{l.frozen_reason ? `: ${l.frozen_reason}` : ""}
                         </Text>
-                      ) : l.blocked_by === "expired" ? (
-                        <Text size="xsmall" className="text-ui-fg-error">Not selling: your approval for this service type has run out</Text>
+                      ) : l.blocked_by === "department" ? (
+                        <Text size="xsmall" className="text-ui-fg-error">Not selling: this service type belongs to another department now</Text>
                       ) : l.blocked_by === "frozen" ? (
-                        <Text size="xsmall" className="text-ui-fg-error">Not selling: this service type is frozen</Text>
+                        <Text size="xsmall" className="text-ui-fg-error">Not selling: Labayak has frozen your team</Text>
+                      ) : l.blocked_by === "account" ? (
+                        <Text size="xsmall" className="text-ui-fg-error">Not selling: your team account isn't active</Text>
                       ) : null}
                     </div>
                   </Table.Cell>
@@ -541,181 +510,6 @@ function ListingsSection({ types, accountOpen }: { types: ProviderType[]; accoun
   )
 }
 
-type ProviderDocument = {
-  id: string
-  service_type_id: string | null
-  title: string
-  licence_number: string | null
-  expires_on: string | null
-  has_file: boolean
-  file_name: string | null
-  note: string | null
-  status: "submitted" | "accepted" | "rejected"
-  admin_note: string | null
-  created_at: string
-}
-
-const docStatus = {
-  submitted: { color: "orange", label: "With Labayak" },
-  accepted: { color: "green", label: "Accepted" },
-  rejected: { color: "red", label: "Not accepted" },
-} as const
-
-const fileToBase64 = (file: File) =>
-  new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "")
-    reader.onerror = () => reject(new Error("Could not read the file"))
-    reader.readAsDataURL(file)
-  })
-
-/** Documents and licences: send new ones (for example to renew an expired approval). */
-function DocumentsSection({ types }: { types: ProviderType[] }) {
-  const qc = useQueryClient()
-  const mine = types.filter((t) => t.provider_status !== null)
-  const needsRenewal = types.find((t) => t.state === "expired") ?? types.find((t) => t.state === "approved" && t.days_left !== null && t.days_left <= 30)
-  const [form, setForm] = useState({ title: "", service_type_id: needsRenewal?.id ?? "none", licence_number: "", expires_on: "", note: "" })
-  const [file, setFile] = useState<File | null>(null)
-  const [fileKey, setFileKey] = useState(0)
-  const { data } = useQuery({
-    queryKey: ["provider-documents"],
-    queryFn: () => vendorApi<{ documents: ProviderDocument[] }>("/vendor/provider/documents"),
-  })
-  const typeName = new Map(types.map((t) => [t.id, t.name]))
-
-  const send = useMutation({
-    mutationFn: async () => {
-      let uploaded: { key: string; name: string } | null = null
-      if (file) {
-        if (file.size > 5 * 1024 * 1024) throw new Error("The file must be smaller than 5 MB")
-        const r = await vendorApi<{ file: { key: string; name: string } }>("/vendor/provider/documents/upload", {
-          method: "POST",
-          body: { filename: file.name, mime_type: file.type, content: await fileToBase64(file) },
-        })
-        uploaded = r.file
-      }
-      return vendorApi("/vendor/provider/documents", {
-        method: "POST",
-        body: {
-          title: form.title,
-          service_type_id: form.service_type_id === "none" ? null : form.service_type_id,
-          licence_number: form.licence_number || null,
-          expires_on: form.expires_on || null,
-          note: form.note || null,
-          file_key: uploaded?.key ?? null,
-          file_name: uploaded?.name ?? null,
-        },
-      })
-    },
-    onSuccess: () => {
-      toast.success("Sent to Labayak for review")
-      setForm((f) => ({ ...f, title: "", licence_number: "", expires_on: "", note: "" }))
-      setFile(null)
-      setFileKey((k) => k + 1)
-      qc.invalidateQueries({ queryKey: ["provider-documents"] })
-    },
-    onError: (e: Error) => toast.error(e.message),
-  })
-  const canSend = form.title.trim().length >= 2 && (!!file || form.licence_number.trim().length > 0)
-  const documents = data?.documents ?? []
-
-  return (
-    <Container className="divide-y p-0">
-      <div className="px-6 py-4">
-        <Heading level="h2">Documents and licences</Heading>
-        <Text size="small" className="text-ui-fg-subtle">
-          Send Labayak your licences and documents. When an approval runs out, send the updated ones here to continue selling.
-        </Text>
-      </div>
-      <div className="grid gap-3 px-6 py-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <Label>Document name</Label>
-          <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Transport licence 2027" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>For service type</Label>
-          <Select value={form.service_type_id} onValueChange={(v) => setForm({ ...form, service_type_id: v })}>
-            <Select.Trigger><Select.Value /></Select.Trigger>
-            <Select.Content>
-              <Select.Item value="none">General (whole account)</Select.Item>
-              {mine.map((t) => (
-                <Select.Item key={t.id} value={t.id}>{t.name}</Select.Item>
-              ))}
-            </Select.Content>
-          </Select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>Licence number</Label>
-          <Input value={form.licence_number} onChange={(e) => setForm({ ...form, licence_number: e.target.value })} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>Expiry date on the document</Label>
-          <Input type="date" value={form.expires_on} onChange={(e) => setForm({ ...form, expires_on: e.target.value })} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>File (PDF, JPG or PNG, up to 5 MB)</Label>
-          <input
-            key={fileKey}
-            type="file"
-            accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
-            className="txt-compact-small"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>Note (optional)</Label>
-          <Input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
-        </div>
-        <div className="sm:col-span-2">
-          <Button size="small" disabled={!canSend} isLoading={send.isPending} onClick={() => send.mutate()}>
-            Send to Labayak
-          </Button>
-          <Text size="xsmall" className="mt-1 text-ui-fg-subtle">Attach the file or enter the licence number.</Text>
-        </div>
-      </div>
-      {documents.length ? (
-        <Table>
-          <Table.Header>
-            <Table.Row>
-              <Table.HeaderCell>Document</Table.HeaderCell>
-              <Table.HeaderCell>For</Table.HeaderCell>
-              <Table.HeaderCell>Sent</Table.HeaderCell>
-              <Table.HeaderCell>Status</Table.HeaderCell>
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
-            {documents.map((d) => (
-              <Table.Row key={d.id}>
-                <Table.Cell>
-                  <div className="flex flex-col py-1">
-                    <Text size="small" weight="plus">{d.title}</Text>
-                    <Text size="xsmall" className="text-ui-fg-subtle">
-                      {[d.licence_number ? `Licence ${d.licence_number}` : null, d.expires_on ? `expires ${day(d.expires_on)}` : null].filter(Boolean).join(" · ")}
-                    </Text>
-                    {d.has_file ? (
-                      <button
-                        type="button"
-                        onClick={() => openPrivateFile(`/vendor/provider/documents/${d.id}/file`).catch((e: Error) => toast.error(e.message))}
-                        className="text-ui-fg-interactive txt-compact-xsmall text-start underline"
-                      >
-                        {d.file_name || "Open file"}
-                      </button>
-                    ) : null}
-                    {d.status === "rejected" && d.admin_note ? <Text size="xsmall" className="text-ui-fg-error">Note from Labayak: {d.admin_note}</Text> : null}
-                  </div>
-                </Table.Cell>
-                <Table.Cell>{d.service_type_id ? typeName.get(d.service_type_id) ?? "—" : "General"}</Table.Cell>
-                <Table.Cell>{day(d.created_at)}</Table.Cell>
-                <Table.Cell><Badge color={docStatus[d.status].color} size="2xsmall">{docStatus[d.status].label}</Badge></Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-        </Table>
-      ) : null}
-    </Container>
-  )
-}
-
 export default function MyServicesPage() {
   const { data, isLoading, error } = useProviderTypes()
   if (isLoading) return <Container><Text className="text-ui-fg-subtle">Loading…</Text></Container>
@@ -723,9 +517,8 @@ export default function MyServicesPage() {
   return (
     <div className="flex flex-col gap-3">
       <AccountBanner status={data.account_status} />
-      <ServiceTypesSection types={data.service_types} />
-      <ListingsSection types={data.service_types} accountOpen={data.account_status === "open"} />
-      <DocumentsSection types={data.service_types} />
+      <ServiceTypesSection types={data.service_types} department={data.department} frozen={data.frozen} frozenReason={data.frozen_reason} />
+      <ListingsSection types={data.service_types} accountOpen={data.account_status === "open" && !data.frozen} />
     </div>
   )
 }

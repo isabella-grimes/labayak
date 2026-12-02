@@ -1,6 +1,6 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { listAgents } from "../../../lib/agents"
-import { listDepartments } from "../../../lib/departments"
+import { listTeams } from "../../../lib/departments"
 import { WALLET_MODULE, WalletModuleService } from "../../../modules/wallet"
 
 /** GET /admin/agent-topups?status=pending — every agent's wallet top-ups, with the agent and its team. */
@@ -10,7 +10,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
   const [topups, agents, teams] = await Promise.all([
     wallet.listTopupRequests(status ? { status: status as any } : {}, { order: { created_at: "DESC" }, take: 300 }),
     listAgents(req.scope),
-    listDepartments(req.scope),
+    listTeams(req.scope),
   ])
   const byId = new Map(agents.map((a) => [a.id, a]))
   const names = new Map(teams.map((t) => [t.id, t.name]))
