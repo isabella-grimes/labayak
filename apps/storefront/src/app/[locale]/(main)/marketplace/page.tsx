@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import { PageTitle } from "@/components/sections/AgentWorkspace/List"
 import type { Metadata } from "next"
 import LocalizedClientLink from "@/components/molecules/LocalizedLink/LocalizedLink"
 import { getT } from "@/i18n/server"
@@ -45,7 +46,7 @@ async function Marketplace({ searchParams }: { searchParams: Search }) {
 
   return (
     <>
-      <h1 className="heading-xl text-primary">{t("mp.list.title")}</h1>
+      {IS_AGENTS_SITE ? <PageTitle text={t("mp.list.title")} /> : <h1 className="heading-xl text-primary">{t("mp.list.title")}</h1>}
       <p className="label-md mt-1 text-secondary">{t("mp.list.subtitle")}</p>
 
       <form className="mt-6 flex max-w-xl gap-2" action="" method="get" role="search">

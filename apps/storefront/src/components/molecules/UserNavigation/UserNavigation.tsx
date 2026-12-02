@@ -43,7 +43,7 @@ export const UserNavigation = () => {
   const isActive = (href: string) => path === href || path.endsWith(href)
 
   return (
-    <Card className="h-min">
+    <Card className="user-nav h-min">
       {navigationItems.map((item) => (
         <NavigationItem
           key={item.label}

@@ -21,7 +21,7 @@ async function ReviewsPageContent() {
 
   return (
     <main className="container" data-testid="profile-settings-page">
-      <div className="grid grid-cols-1 md:grid-cols-4 mt-6 gap-5 md:gap-8">
+      <div className="user-grid grid grid-cols-1 md:grid-cols-4 mt-6 gap-5 md:gap-8">
         <UserNavigation />
         <div className="md:col-span-3" data-testid="profile-settings-container">
           <h1 className="heading-md uppercase mb-8">Settings</h1>
