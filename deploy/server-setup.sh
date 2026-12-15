@@ -131,11 +131,34 @@ ADMIN_EMAIL="admin@$DOMAIN"
 
 say "Starting Postgres and Redis (reachable from this server only)"
 cd "$REPO"
-docker compose -p labayak -f deploy/docker-compose.server.yml up -d
+# A Postgres or Redis installed directly on the server would take the ports
+# Labayak's own containers need (and answer with the wrong password).
+for svc in postgresql redis-server; do
+  if systemctl is-active --quiet "$svc" 2>/dev/null; then
+    echo "  Stopping the server's own $svc service (Labayak runs its own in Docker)."
+    systemctl disable --now "$svc" >/dev/null 2>&1 || true
+  fi
+done
+DC="docker compose -p labayak -f deploy/docker-compose.server.yml"
+$DC up -d
 for _ in $(seq 1 40); do
-  docker compose -p labayak -f deploy/docker-compose.server.yml exec -T postgres pg_isready -U postgres >/dev/null 2>&1 && break
+  $DC exec -T postgres pg_isready -U postgres >/dev/null 2>&1 && break
   sleep 1
 done
+# Port 5432 must be Labayak's container, not something else on the server.
+if ss -ltnp 'sport = :5432' 2>/dev/null | grep -q . && ! ss -ltnp 'sport = :5432' 2>/dev/null | grep -q docker-proxy; then
+  die "Something other than Labayak's database is using port 5432 ($(ss -ltnp 'sport = :5432' | awk 'NR>1{print $NF}' | head -1)). Stop it, then run this script again."
+fi
+# The database keeps the password it was first created with. If the saved
+# password no longer matches (the secrets file was replaced), say how to fix it.
+# (Connect to the container's own network address: inside the container,
+# 127.0.0.1 is trusted without a password, so it would prove nothing.)
+if ! $DC exec -T -e PGPASSWORD="$POSTGRES_PASSWORD" postgres sh -c 'psql -h "$(hostname -i | cut -d" " -f1)" -U postgres -d labayak -tAc "select 1"' >/dev/null 2>&1; then
+  die "Labayak's database was created earlier with a different password than the one saved in $SECRETS.
+  On a new server with no data to keep, reset it and run this script again:
+    POSTGRES_PASSWORD=unused $DC down -v
+  (This deletes the Labayak database on this server.)"
+fi
 
 say "Installing packages"
 bun install
