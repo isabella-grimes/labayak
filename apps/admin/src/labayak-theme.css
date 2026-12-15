@@ -122,3 +122,12 @@ body::after {
 .dark img[src$="onboarding/illustration.svg"] {
   content: url("/dashboard/onboarding/illustration-night.svg");
 }
+
+/* User menu: hide Mercur's Documentation and Changelog links (they lead to
+   mercurjs.com, not Labayak) and the divider that only separated them. */
+a[role="menuitem"][href*="docs.mercurjs.com"],
+a[role="menuitem"][href*="mercurjs.com/updates"],
+[data-testid="sidebar-user-menu-separator-2"],
+[role="separator"]:has(+ a[role="menuitem"][href*="docs.mercurjs.com"]) {
+  display: none !important;
+}
