@@ -156,7 +156,7 @@ fi
 if ! $DC exec -T -e PGPASSWORD="$POSTGRES_PASSWORD" postgres sh -c 'psql -h "$(hostname -i | cut -d" " -f1)" -U postgres -d labayak -tAc "select 1"' >/dev/null 2>&1; then
   die "Labayak's database was created earlier with a different password than the one saved in $SECRETS.
   On a new server with no data to keep, reset it and run this script again:
-    $DC down -v
+    POSTGRES_PASSWORD=unused $DC down -v
   (This deletes the Labayak database on this server.)"
 fi
 
