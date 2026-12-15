@@ -42,7 +42,7 @@ export function LogoMark() {
       ref={ref}
       src="/labayak-mark.png"
       alt=""
-      width={35}
+      width={34}
       height={40}
       className="h-10 w-auto will-change-transform"
       decoding="async"
